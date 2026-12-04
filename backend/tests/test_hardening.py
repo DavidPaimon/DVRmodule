@@ -10,6 +10,7 @@ from app.core.allowed_actions import load_allowed_actions
 from app.core.crypto import csrf_token, make_fernet
 from app.core.ratelimit import LoginRateLimiter
 from app.core.session import Session, seal
+from app.core.store import MemoryStore
 from app.main import create_app
 from tests.conftest import CMS, make_settings, mock_login
 
@@ -96,7 +97,7 @@ def test_no_hsts_when_not_secure(client):
 
 
 def test_security_headers_on_500(logged, cms, monkeypatch):
-    monkeypatch.setattr("app.routers.cms._decrypt_fields", lambda *_: 1 / 0)
+    monkeypatch.setattr("app.core.passthrough.decrypt_fields", lambda *_: 1 / 0)
     cms.get(URL).respond(json={"a": 1})
     r = logged.get("/api/cms/StandardVehicleAction_list")
     assert r.status_code == 500 and r.headers["x-content-type-options"] == "nosniff"
@@ -147,29 +148,30 @@ def test_text_html_fallback_neutralized(logged, cms):
     assert "attachment" in r.headers["content-disposition"]
 
 
-def test_ratelimit_account_global_and_normalized():
-    rl = LoginRateLimiter(5, 3, 300)
-    rl.reserve("1.1.1.1", "Admin")
-    rl.reserve("2.2.2.2", "ADMIN")
-    rl.reserve("3.3.3.3", "ａｄｍｉｎ")  # fullwidth, NFKC
+async def test_ratelimit_account_global_and_normalized():
+    rl = LoginRateLimiter(MemoryStore(), 5, 3, 300)
+    await rl.reserve("1.1.1.1", "Admin")
+    await rl.reserve("2.2.2.2", "ADMIN")
+    await rl.reserve("3.3.3.3", "ａｄｍｉｎ")  # fullwidth, NFKC
     from app.core.errors import AppError
 
     with pytest.raises(AppError) as e:
-        rl.reserve("4.4.4.4", "admin")
-    assert e.value.status == 429
-    rl.reset("1.1.1.1", "admin")
-    rl.reserve("4.4.4.4", "admin")
+        await rl.reserve("4.4.4.4", "admin")
+    assert e.value.status == 429 and e.value.headers["Retry-After"]
+    await rl.reset("1.1.1.1", "admin")
+    await rl.reserve("4.4.4.4", "admin")
 
 
-def test_ratelimit_reserved_before_upstream_and_purged(client, cms):
-    import time
+async def test_ratelimit_window_expires():
+    import asyncio
 
-    rl = LoginRateLimiter(2, 10, 1)
+    store = MemoryStore()
+    rl = LoginRateLimiter(store, 2, 10, 1)
     for i in range(50):
-        rl.reserve("ip", f"user{i}")
-    time.sleep(1.1)
-    rl._purge(time.monotonic())
-    assert not rl._hits
+        await rl.reserve("ip", f"user{i}")
+    await asyncio.sleep(1.1)
+    await rl.reserve("ip", "user0")
+    await rl.reserve("ip", "user0")
 
 
 def test_concurrent_logins_cannot_exceed_limit(cms):
@@ -227,10 +229,10 @@ def test_logout_revokes_sid_and_me_cache(logged, cms):
     cms.get(f"{CMS}/StandardLoginAction_information.action").respond(json={})
     assert logged.get("/api/auth/me").status_code == 200
     stolen = logged.cookies.get("dvr_session")
-    state = logged.app.state
-    assert len(state.me_cache) == 1
+    store = logged.app.state.store
+    assert len(store._data) == 1
     assert logged.post("/api/auth/logout").status_code == 204
-    assert not state.me_cache and len(state.revoked) == 1
+    assert store._data and all(k.startswith("rv:") for k in store._data)
     logged.cookies.set("dvr_session", stolen)
     assert logged.get("/api/auth/me").json()["code"] == "unauthenticated"
 
