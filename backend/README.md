@@ -51,6 +51,7 @@ Las tres pasarelas comparten núcleo (`app/core/passthrough.py`): sesión, CSRF 
 | `EXTRA_ALLOWED_ACTIONS` / `EXTRA_ALLOWED_REST_PREFIXES` / `EXTRA_ALLOWED_GW` | `[]` | ampliaciones de allowlist (GW: `"gateway/2/9"`) |
 | `CMS_ALLOWED_HOSTS` | `[]` (= host de `CMS_BASE_URL`) | hosts válidos para `/api/gw` |
 | `CMS_GW_SCHEME` | http | esquema hacia los servidores C++ |
+| `CMS_GW_BODY_CONTENT_TYPE` | application/x-www-form-urlencoded; charset=UTF-8 | Content-Type con que `/api/gw` reenvía el cuerpo JSON |
 | `CMS_HTTPS_PORT_MAP` | vacío | con `https`: `"6603:16603;6604:16604"` |
 | `TRUSTED_PROXIES` | `[]` | IP/CIDR de proxies de confianza (lista JSON) |
 | `LOG_LEVEL` | INFO | nivel de logs JSON a stdout |

@@ -50,6 +50,7 @@ class CmsClient:
         params: list[tuple[str, str]] | None = None,
         data: list[tuple[str, str]] | None = None,
         json_body: Any = None,
+        json_content_type: str | None = None,
     ) -> httpx.Response:
         """`url` la construye siempre el servidor; el cliente nunca aporta host ni esquema."""
         query = list(params or [])
@@ -62,6 +63,10 @@ class CmsClient:
         if data is not None:
             content = urlencode(data)
             headers["Content-Type"] = "application/x-www-form-urlencoded"
+        if json_body is not None and json_content_type:
+            content = json.dumps(json_body, separators=(",", ":"), ensure_ascii=False).encode()
+            headers["Content-Type"] = json_content_type
+            json_body = None
         request = self.http.build_request(
             method, url, params=query, headers=headers, content=content, json=json_body,
         )

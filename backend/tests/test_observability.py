@@ -196,3 +196,18 @@ def test_rate_limit_ip_uses_forwarded_for_only_from_trusted_proxy(cms):
     assert any(k.startswith("rl:ip:1.2.3.4:") for k in trusted)
     assert keys("10.0.0.9")[0].startswith("rl:ip:10.0.0.9:")  # sin TRUSTED_PROXIES: socket
     assert keys("8.8.8.8", trusted_proxies=["10.0.0.0/8"])[0].startswith("rl:ip:8.8.8.8:")
+
+
+def test_unhandled_500_has_request_id_and_security_headers(cms):
+    app = create_app(make_settings())
+
+    @app.get("/api/boom")
+    async def boom():
+        raise RuntimeError("x")
+
+    with TestClient(app, raise_server_exceptions=False) as c:
+        r = c.get("/api/boom", headers={"X-Request-ID": "req-12345678"})
+    assert r.status_code == 500 and r.json()["code"] == "internal_error"
+    assert r.headers["x-request-id"] == "req-12345678"
+    assert r.headers["x-content-type-options"] == "nosniff"
+    assert r.headers["x-frame-options"] == "DENY"

@@ -172,3 +172,19 @@ def test_audit_log_has_context_and_no_secrets(gw, cms, log_stream):
     assert (line["group"], line["code"], line["dev_idno"], line["result"]) == (2, 9, "D1", "ok")
     assert "duration_ms" in line
     assert "JS1" not in out and "SECRETPW" not in out and "WEB1" not in out
+
+
+def test_json_body_forwarded_with_form_content_type(gw, cms):
+    cmd = cms.post("http://cms.test:6603/2/9").respond(json={"result": 0})
+    gw.post("/api/gw/gateway/2/9", json={"a": "ñ"})
+    req = cmd.calls.last.request
+    assert req.headers["content-type"] == "application/x-www-form-urlencoded; charset=UTF-8"
+    assert json.loads(req.content) == {"a": "ñ"}
+
+
+def test_body_content_type_configurable(make_logged, cms):
+    gw = make_logged(cms_gw_body_content_type="application/json")
+    cms.get(SERVERS).respond(json=servers_body())
+    cmd = cms.post("http://cms.test:6603/2/9").respond(json={"result": 0})
+    gw.post("/api/gw/gateway/2/9", json={"a": 1})
+    assert cmd.calls.last.request.headers["content-type"] == "application/json"

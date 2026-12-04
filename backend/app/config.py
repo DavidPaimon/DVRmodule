@@ -45,6 +45,7 @@ class Settings(BaseSettings):
     extra_allowed_gw: list[str] = []
     cms_allowed_hosts: list[str] = []
     cms_gw_scheme: str = "http"
+    cms_gw_body_content_type: str = "application/x-www-form-urlencoded; charset=UTF-8"
     cms_https_port_map: str = ""
     trusted_proxies: list[str] = []
     log_level: str = "INFO"

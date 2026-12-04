@@ -46,6 +46,7 @@ async def command(
             request.method, f"{base}/{group}/{code}", label=f"gw/{target}/{group}/{code}",
             upstream=f"gw_{target}", session=session, send_cookie=False,
             params=params, data=data, json_body=json_body,
+            json_content_type=request.app.state.settings.cms_gw_body_content_type,
         )
         return await relay_response(cms, upstream)
     except AppError as exc:

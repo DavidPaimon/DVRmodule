@@ -15,12 +15,13 @@ from app.core.cms_client import CmsClient
 from app.core.crypto import make_fernet
 from app.core.csrf import csrf_middleware
 from app.core.errors import AppError, error_body, store_unavailable_response
-from app.core.headers import SecurityHeadersMiddleware, security_headers
+from app.core.headers import SecurityHeadersMiddleware
 from app.core.logging import configure_logging
 from app.core.metrics import Metrics
 from app.core.observability import ObservabilityMiddleware
 from app.core.session import clear_session_cookies, renew_middleware
 from app.core.store import Store, StoreUnavailable, make_store
+from app.core.unhandled import UnhandledErrorMiddleware
 from app.routers import health
 
 log = logging.getLogger("dvr")
@@ -77,14 +78,6 @@ def build_base_app(
         code = "not_found" if exc.status_code == 404 else "http_error"
         return JSONResponse(error_body(code, str(exc.detail)), exc.status_code)
 
-    @app.exception_handler(Exception)
-    async def on_unexpected(request: Request, exc: Exception) -> JSONResponse:
-        log.error("unhandled %s on %s", type(exc).__name__, request.url.path, exc_info=exc)
-        return JSONResponse(
-            error_body("internal_error", "Error interno."), 500,
-            headers=security_headers(settings),
-        )
-
     app.middleware("http")(renew_middleware)
     app.middleware("http")(csrf_middleware)
     app.add_middleware(BodyLimitMiddleware, settings=settings)
@@ -96,6 +89,7 @@ def build_base_app(
         allow_headers=["Content-Type", "X-CSRF-Token", "X-Request-ID"],
     )
     app.add_middleware(SecurityHeadersMiddleware, settings=settings)
+    app.add_middleware(UnhandledErrorMiddleware, settings=settings)
     app.add_middleware(ObservabilityMiddleware, metrics=metrics)
 
     app.include_router(health.router, prefix="/api")
