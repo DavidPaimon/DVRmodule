@@ -223,6 +223,11 @@ def humanize(key):
     return w[:1].upper() + w[1:]
 
 
+def polish_title(t):
+    t = re.sub(r'\s*\b(RPT|Rpt)\b', '', t).replace('Millaje', 'Kilometraje').replace('millaje', 'kilometraje')
+    return re.sub(r'\s+', ' ', t).strip()
+
+
 def polish(label):
     for a, b in FIX:
         label = label.replace(a, b)
@@ -270,10 +275,12 @@ for idx, e in enumerate(entries):
         a['obj'] = obj
         a['target'] = t
         views.append(a)
-    label = REPORT_LABELS.get(e['name']) or LABELS.get(e['name']) or e['title'] or e['name']
-    group = [LABELS.get(n, n) for n in e['path'][:-1] if n != 'tongji']
+    label = REPORT_LABELS.get(e['name']) or polish_title(LABELS.get(e['name']) or e['title'] or e['name'])
+    titles = {x['name']: x['title'] for x in entries}
+    gl = lambda n: OVR.get('groups', {}).get(polish_title(REPORT_LABELS.get(n) or LABELS.get(n) or titles.get(n) or n)) or polish_title(REPORT_LABELS.get(n) or LABELS.get(n) or titles.get(n) or n)
+    group = [gl(n) for n in e['path'][:-1] if n != 'tongji']
     if root != 'tongji':
-        group = [LABELS.get(root, root)] + [g for g in group[1:]] if group else [LABELS.get(root, root)]
+        group = [gl(root)] + [g for g in group[1:]] if group else [gl(root)]
     entry = {
         'name': e['name'], 'label': label, 'root': root, 'group': group,
         'china': root in CHINA_ROOTS or 'chengwei' in e['name'].lower() or 'ChengWei' in e['url'],

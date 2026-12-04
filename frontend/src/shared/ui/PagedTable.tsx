@@ -120,7 +120,7 @@ export function PagedTable<T>({
               {rows.map((row, i) => (
                 <tr key={rowKey(row, i)}>
                   {columns.map((c) => (
-                    <td key={c.key} className="max-w-[22rem] px-4 py-3 align-top">
+                    <td key={c.key} className="min-w-[6rem] max-w-[22rem] px-4 py-3 align-top">
                       {c.render(row)}
                     </td>
                   ))}

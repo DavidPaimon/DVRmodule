@@ -241,5 +241,24 @@
    ]
   }
  },
- "special": {}
+ "special": {},
+ "groups": {
+  "Alarm Statistics": "Estadísticas de alarmas",
+  "Integrity_management": "Gestión de integridad",
+  "Passenger Statistics Report": "Estadísticas de pasajeros",
+  "Personalizar OperationReport": "Informes de operación personalizados",
+  "Load Report": "Carga",
+  "IO Alarm": "Alarmas de entradas (IO)",
+  "Door Magnetic Status Alarm": "Alarmas del sensor de puerta",
+  "G-Sensor": "Sensor G",
+  "RET de comportamiento del usuario": "Comportamiento de usuarios",
+  "Mango de seguridad activa": "Atención de alarmas de seguridad activa",
+  "Identificación del controlador": "Identificación del conductor",
+  "RPT de control conjunto de red": "Control conjunto de red",
+  "En Linea / Fuera de Linea": "En línea y sin conexión",
+  "Reporte de Manejo": "Estacionamiento y encendido",
+  "Conducir el comportamiento": "Comportamiento de conducción",
+  "Consulta de Data": "Consulta de datos",
+  "Giro adelante y atrás": "Giro adelante y atrás"
+ }
 }
