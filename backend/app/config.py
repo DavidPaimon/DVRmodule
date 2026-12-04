@@ -17,3 +17,10 @@ class Settings(BaseSettings):
     me_cache_ttl_seconds: int = 300
     login_max_attempts: int = 5
     login_window_seconds: int = 300
+    media_stream_port: int = 6604
+    media_lookup_port: int = 6605
+    media_storage_port: int = 6611
+    media_port_offset: int = 0  # 10000 si el CMS expone HTTPS como puerto+10000
+    media_max_streams_per_session: int = 12
+    media_max_download_bytes: int = 2 * 1024 * 1024 * 1024
+    media_max_image_bytes: int = 20 * 1024 * 1024

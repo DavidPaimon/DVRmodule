@@ -15,7 +15,7 @@ from app.core.csrf import csrf_middleware
 from app.core.errors import AppError, error_body
 from app.core.ratelimit import LoginRateLimiter
 from app.core.session import clear_session_cookies
-from app.routers import auth, cms, health
+from app.routers import auth, cms, health, media
 
 log = logging.getLogger("dvr")
 
@@ -80,7 +80,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["Content-Type", "X-CSRF-Token"],
     )
 
-    for router in (health.router, auth.router, cms.router):
+    for router in (health.router, auth.router, cms.router, media.router):
         app.include_router(router, prefix="/api")
     return app
 
