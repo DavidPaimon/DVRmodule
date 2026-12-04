@@ -1,6 +1,6 @@
 import type { FieldDef, ListScreenDef, ScreenDef, SettingsScreen } from '../engine/types'
 import { ALARM_CATALOG } from './alarmCatalog'
-import { num, opts, sel, text } from './dsl'
+import { opts, sel, text } from './dsl'
 
 const S = 'StandardServerAction_'
 
