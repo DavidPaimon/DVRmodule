@@ -27,3 +27,7 @@
 ## Tareas nuevas (orden del dueño vía DVRmodule, 2026-12-04): las sesiones de apoyo IMPLEMENTAN
 - A (cerrar fase 0 en feature/base: fix readCsrfToken, verde, humo real RO, audit, commit+push+merge --no-ff a developer): subagente Sonnet en curso.
 - B (fases 3 Gestión y 4 Reportes en worktree /home/paimon/Proyectos/DVRmodule-wt/gestion, rama feature/gestion): arrancar tras el merge de A (necesita allowed_actions.txt en developer). Plan: B1 gestion (CrudPage+catálogos 21) y B2 reportes (ReportPage+catálogo generado de 24/27) en paralelo, cada uno solo en frontend/src/features/<feature>/; shared/ui solo archivos nuevos (B1: FormField, ConfirmDialog; B2: DateRangePicker, VehiclePicker, ExportButton).
+
+## Actualización
+- A cerrada: feature/base 23d61ff, developer e29234d. Aviso enviado a DVRmodule (react-router 6→7 sin humo en navegador).
+- B en curso (feature/gestion, worktree gestion, developer fusionado): subagente Sonnet B1 fase 3 (features/gestion) y B2 fase 4 (features/reportes) en paralelo. Al cerrar ambos: verificar `git log`, build/test verde una vez, avisar a DVRmodule con hash + huecos.
