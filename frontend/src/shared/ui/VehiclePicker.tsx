@@ -49,17 +49,20 @@ export function VehiclePicker({ value, onChange, label = 'Vehículos', companyOn
 
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={buttonId} className="text-sm font-medium">
+      <span id={`${buttonId}-l`} className="text-sm font-medium">
         {label}
-      </label>
+      </span>
       <button
         id={buttonId}
+        aria-labelledby={`${buttonId}-l ${buttonId}-v`}
         type="button"
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
         className="flex min-h-touch w-full items-center justify-between gap-2 rounded border border-line bg-surface px-3 text-left text-base"
       >
-        <span className="min-w-0 truncate">{summary}</span>
+        <span id={`${buttonId}-v`} className="min-w-0 truncate">
+          {summary}
+        </span>
         <ChevronDown aria-hidden className="h-4 w-4 shrink-0 text-muted" />
       </button>
       {open && <PickerDialog value={value} onChange={onChange} onClose={() => setOpen(false)} companyOnly={companyOnly} />}

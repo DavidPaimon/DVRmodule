@@ -14,7 +14,7 @@ import { toast } from '../../shared/ui/toastStore'
 import { VehiclePicker } from '../../shared/ui/VehiclePicker'
 import type { VehicleSelection } from '../../shared/ui/vehicleSelection'
 import { useMediaQuery } from '../../shared/lib/useMediaQuery'
-import { buildParams } from './params'
+import { altDates, buildParams } from './params'
 import { fetchReportPage, requestExport, type FormParams } from './api'
 import { formatCell, inferColumns } from './format'
 import { loadFilters, rangeFor, saveFilters, spanOf } from './filtersStore'
@@ -33,6 +33,7 @@ const SELECT_LABEL: Record<ReportView['select'], string> = {
 interface Snapshot {
   view: string
   params: FormParams
+  alt: FormParams | null
 }
 
 function errorInfo(e: unknown): { denied: boolean; message: string } {
@@ -75,7 +76,8 @@ export default function ReportPage({ def }: { def: ReportDef }) {
   const consult = () => {
     if (!validate()) return
     saveFilters(def.name, { view: viewId, companyId: sel.companyId, ids: sel.ids, span: spanOf(range, view.dates) })
-    setSnap({ view: viewId, params: buildParams(view, range, sel) })
+    const alt = altDates(view)
+    setSnap({ view: viewId, params: buildParams(view, range, sel), alt: alt ? buildParams(view, range, sel, alt) : null })
     setPage(1)
     setDrawer(false)
   }
@@ -85,7 +87,14 @@ export default function ReportPage({ def }: { def: ReportDef }) {
     enabled: snap !== null && !!view.endpoint,
     placeholderData: keepPreviousData,
     retry: false,
-    queryFn: ({ signal }) => fetchReportPage(view.endpoint!, snap!.params, page, signal),
+    queryFn: async ({ signal }) => {
+      try {
+        return await fetchReportPage(view.endpoint!, snap!.params, page, signal)
+      } catch (e) {
+        if (e instanceof ApiError && e.details.cmsResult === 8 && snap!.alt) return fetchReportPage(view.endpoint!, snap!.alt, page, signal)
+        throw e
+      }
+    },
   })
 
   const runExport = async (format: ExportFormat) => {
@@ -136,7 +145,18 @@ export default function ReportPage({ def }: { def: ReportDef }) {
           </select>
         </label>
       )}
-      {view.dates !== 'none' && <DateRangePicker value={range} onChange={setRange} mode={view.dates} maxDays={view.maxDays} error={rangeError} />}
+      {view.dates !== 'none' && (
+        <DateRangePicker
+          value={range}
+          onChange={(r) => {
+            setRange(r)
+            setRangeError(undefined)
+          }}
+          mode={view.dates}
+          maxDays={view.maxDays}
+          error={rangeError}
+        />
+      )}
       <VehiclePicker label={SELECT_LABEL[view.select]} value={sel} onChange={setSel} companyOnly={view.select !== 'vehicle'} />
       <div className="flex flex-wrap gap-2">
         <Button type="submit" loading={query.isFetching && !data}>

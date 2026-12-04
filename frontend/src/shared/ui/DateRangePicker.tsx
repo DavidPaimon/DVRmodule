@@ -34,7 +34,7 @@ const INPUT_TYPE = { date: 'date', datetime: 'datetime-local', month: 'month' } 
 
 export function DateRangePicker({ value, onChange, mode = 'date', maxDays, error, className }: DateRangePickerProps) {
   const id = useId()
-  const problem = error ?? validateRange(value, mode, maxDays)
+  const problem = validateRange(value, mode, maxDays) ?? error
   const fieldClass = cn('min-h-touch w-full rounded border bg-surface px-3 text-base text-fg', problem ? 'border-danger' : 'border-line')
   const presets = PRESETS.filter((p) => !maxDays || p.days <= maxDays)
   return (

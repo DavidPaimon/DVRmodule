@@ -96,7 +96,8 @@ export type ExportOutcome = { kind: 'queued' } | { kind: 'file'; filename: strin
 export async function requestExport(action: string, params: FormParams, exportType: 1 | 2 | 3): Promise<ExportOutcome> {
   const res = await postForm(action, { ...params, xzOrPage: 1 }, { query: { exportType, excelType: exportType === 1 ? 1 : undefined } })
   const ctype = res.headers.get('content-type') ?? ''
-  if (!ctype.includes('json') && !ctype.startsWith('text/')) {
+  const attachment = /attachment/i.test(res.headers.get('content-disposition') ?? '')
+  if (attachment || (!ctype.includes('json') && !ctype.startsWith('text/'))) {
     const blob = await res.blob()
     const name = /filename\*?=(?:UTF-8'')?"?([^";]+)/i.exec(res.headers.get('content-disposition') ?? '')?.[1]
     const filename = name ? decodeURIComponent(name) : `reporte.${exportType === 1 ? 'xlsx' : exportType === 2 ? 'csv' : 'pdf'}`

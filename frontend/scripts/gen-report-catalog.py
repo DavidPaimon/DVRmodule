@@ -22,6 +22,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..'))
 ROOT = os.environ.get('DVR_ROOT', '/home/paimon/Proyectos/DVRmodule')
 MIRROR = ROOT + '/.analysis/mirror'
+MIRROR_AUTH = ROOT + '/.analysis/mirror_auth'  # re-espejo con sesión (archivos que antes daban 404)
+ROOTS = [MIRROR, MIRROR_AUTH]
 OUT = os.path.join(HERE, '..', 'src', 'features', 'reportes', 'catalog.generated.ts')
 
 spec = importlib.util.spec_from_file_location('report_table', ROOT + '/.analysis/tools/report_table.py')
@@ -80,13 +82,16 @@ for line in doc24.split('## Despachadores')[-1].splitlines():
 
 def resolve_page(base_dir, target):
     t = target.split('?')[0]
-    if t.startswith('/808gps/'):
-        p = MIRROR + t
-    elif '/' in t:
-        p = MIRROR + '/808gps/' + t
-    else:
-        p = MIRROR + '/808gps/' + base_dir + '/' + t
-    return p if os.path.isfile(p) else None
+    for root in ROOTS:
+        if t.startswith('/808gps/'):
+            p = root + t
+        elif '/' in t:
+            p = root + '/808gps/' + t
+        else:
+            p = root + '/808gps/' + base_dir + '/' + t
+        if os.path.isfile(p):
+            return p
+    return None
 
 
 def query_of(url):
@@ -136,10 +141,13 @@ def page_scripts(html_path):
     base = os.path.dirname(html_path)
     for src in re.findall(r'<script[^>]+src="([^"]+)"', rd(html_path)):
         src = src.split('?')[0]
-        p = MIRROR + src if src.startswith('/808gps/') else (MIRROR + '/808gps' + src if src.startswith('/') else os.path.normpath(os.path.join(base, src)))
-        if not os.path.isfile(p):
+        cands = [os.path.normpath(os.path.join(base, src))] if not src.startswith('/') else []
+        for root in ROOTS:
+            cands.append(root + src if src.startswith('/808gps/') else root + '/808gps' + src)
+        p = next((c for c in cands if os.path.isfile(c)), None)
+        if not p:
             continue
-        rel = os.path.relpath(p, MIRROR + '/808gps')
+        rel = next((os.path.relpath(p, r + '/808gps') for r in ROOTS if p.startswith(r + '/808gps/')), '')
         if rel.split('/')[0] in LOCAL_DIRS and os.path.basename(p) not in ('search_option.js', 'public.js', 'alarmManager.js', 'alarmTreeSelect.js'):
             out.append(p)
     return out
@@ -164,6 +172,11 @@ def analyze_page(path):
             break
     rest = re.search(r'(?:url|action|Action)\s*[:=]\s*[\'"](/(?!js/|808gps/)[A-Za-z][\w/]*/[\w/]+)[\'"]', src)
     a['rest'] = rest.group(1) if rest and not ep else None
+    STD = {'json', 'begintime', 'endtime', 'selCompanyId', 'vehicleType', 'toMap', 'sortname', 'sortorder', 'page', 'rp',
+           'vehiIds', 'objectType', 'month', 'day', 'hasGps', 'days', 'selCompanyLeave'}
+    for nm in re.findall(r"name:\s*'(\w+)'\s*,\s*value:", src):
+        if nm not in STD and nm not in extra:
+            extra[nm] = '0' if re.search(r'(Time|Mile|Length|Count|Value|Speed|Days|Num)$', nm) else ''
     a['endpoint'] = ep
     a['extra'] = extra
     em = re.search(r'(?:exportAction|reportForm\.action)\s*=\s*' + ACT, src)
@@ -177,8 +190,8 @@ def analyze_page(path):
     a['time_mode'] = tm.group(1) if tm else None
     a['week'] = bool(re.search(r'newOption\.isWeekMode\s*=\s*true', src))
     a['max_days'] = 7 if (a['week'] or re.search(r'getQuery(?:2)?DataNew\(\s*true', src)) else None
-    a['month'] = bool(re.search(r'smallTime\s*=\s*true|getQuery2DataNew', src)) or a['time_mode'] == '3'
-    a['time'] = bool(re.search(r'longTime\s*=\s*true', src)) or a['time_mode'] == '1'
+    a['month'] = bool(re.search(r'smallTime\s*=\s*true|getQuery2DataNew', src)) or a['time_mode'] == '3' or bool(re.search(r"new searchOption\(\s*[^,)]*,[^,)]*,[^,)]*,\s*true", src))
+    a['time'] = bool(re.search(r'longTime\s*=\s*true|new searchOption\(\s*[^,)]*,\s*true', src)) or a['time_mode'] == '1'
     a['no_date'] = bool(re.search(r'isNotDateCheck\s*=\s*true', src)) or ('begintime' not in html and 'begintime' not in src)
     a['charts'] = bool(re.search(r'echarts|Highcharts|highcharts', src, re.I))
     keys = re.findall(r'requireParam\.(vehiIdnos|companyIds|vehiIds|userIds|driverIds|devIdnos)', src)
@@ -200,10 +213,31 @@ def view_label(obj):
     return {'1': 'Por vehículo', '2': 'Por conductor o empresa', '0': 'General', '3': 'Vista 3', '7': 'Vista 7'}.get(obj, f'Vista {obj}')
 
 
+FIX = [('Controlador', 'Conductor'), ('controlador', 'conductor'), ('Finalizo', 'Fin'), ('Posicion', 'Posición'), ('Vehiculo', 'vehículo'), ('vehiculo', 'vehículo'),
+       ('Descripcion', 'Descripción'), ('Telefono', 'Teléfono'), ('Duracion', 'Duración'), ('Direccion', 'Dirección'), ('Numero', 'Número'), ('Informacion', 'Información'),
+       ('Nº.', ''), ('Nº', ''), ('Indice', 'N.º'), ('Operador', 'Operador')]
+
+
+def humanize(key):
+    w = re.sub(r'([a-z0-9])([A-Z])', r'\1 \2', key.replace('_', ' ')).strip().lower()
+    return w[:1].upper() + w[1:]
+
+
+def polish(label):
+    for a, b in FIX:
+        label = label.replace(a, b)
+    label = re.sub(r'\s+', ' ', re.sub(r'\bRPT\b|\bRpt\b', '', label)).strip()
+    # Frase en minúsculas salvo siglas y la primera letra (las traducciones automáticas vienen en Title Case)
+    words = label.split(' ')
+    out = [w if (i == 0 or w.isupper() or any(ch.isdigit() for ch in w) or w in ('GPS', 'ACC', 'SIM', 'IO')) else w.lower() for i, w in enumerate(words)]
+    r = ' '.join(out)
+    return r[:1].upper() + r[1:]
+
+
 def clean_cols(cols):
     out = []
     for c in cols:
-        lab = COLS_ES.get(c['key'], c['label'])
+        lab = COLS_ES.get(c['key']) or polish(c['label']) or humanize(c['key'])
         out.append({'key': c['key'], 'label': lab})
     return out
 
@@ -277,6 +311,9 @@ for idx, e in enumerate(entries):
         if v['export'] and not ok.fullmatch(v['export']):
             v['export'] = None
         vs.append(v)
+    if not vs:
+        vs.append({'id': '1', 'label': 'Por vehículo', 'endpoint': None, 'extra': {}, 'export': None, 'columns': [], 'select': 'vehicle',
+                   'selectKey': 'vehiIdnos', 'dates': 'date', 'maxDays': None, 'chart': False, 'pager': False})
     patch = PER.get(e['name'], {})
     entry['views'] = vs
     entry['kind'] = 'report' if any(v['endpoint'] for v in vs) else 'pending'
