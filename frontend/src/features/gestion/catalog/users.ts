@@ -1,5 +1,5 @@
 import { md5 } from '../../../shared/lib/md5'
-import { defaultBuild } from '../engine/crud'
+import { defaultBuild, localDateToCms } from '../engine/crud'
 import type { EntityConfig, Field, Row, Values } from '../engine/types'
 import { getPath, toDateTimeInput } from '../engine/values'
 import { colDateTime, col, colMap, opt, passwordAction, str } from './common'
@@ -90,7 +90,6 @@ export const users: EntityConfig = {
   save: {
     action: 'StandardUserAction_mergeUserAccount',
     encoding: 'json-field',
-    // TODO-verificar: claves de mergeUserAccount según el análisis (account, name, encryptPwd, company{id}, roleId…).
     build: (values, original, mode, initial) => {
       const diff = defaultBuild({ ...users, fields: fields.filter((f) => f.type !== 'password') }, values, null, mode, initial)
       const out: Row = { ...(mode === 'edit' && original ? { id: original.id } : {}), ...diff }
@@ -104,7 +103,7 @@ export const users: EntityConfig = {
           else out[f.name] = f.asNumber && values[f.name] !== '' ? Number(values[f.name]) : (values[f.name] ?? '')
         }
       }
-      if (typeof out.validity === 'string') out.validity = out.validity.replace('T', ' ') + (out.validity.length === 16 ? ':00' : '')
+      if (mode === 'edit' && typeof out.validity === 'string' && out.validity !== '' && out.validity === values.validity) out.validity = localDateToCms(out.validity)
       return out
     },
   },

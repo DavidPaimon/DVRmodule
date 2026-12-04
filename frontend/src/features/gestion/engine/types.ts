@@ -57,6 +57,8 @@ export interface Field {
   /** Solo se muestra en este modo (por defecto, ambos). */
   only?: 'create' | 'edit'
   default?: unknown
+  /** La fecha se envía como texto `AAAA-MM-DD` en lugar de la fecha ISO que usa el cliente original. */
+  dateRaw?: boolean
   /** Valor numérico en el registro aunque el control entregue texto. */
   asNumber?: boolean
   validate?: (value: unknown, values: Values, mode: Mode) => string | undefined
@@ -146,6 +148,8 @@ export interface EntityConfig {
     rest?: boolean
     idParam: string
     query?: Record<string, string>
+    /** Parámetros adicionales tomados de la fila: nombre del parámetro → campo de la fila. */
+    rowParams?: Record<string, string>
     /** Extrae el registro de la respuesta (por omisión, el único objeto no auxiliar). */
     pick?: (resp: Row) => Row
   }
@@ -153,9 +157,11 @@ export interface EntityConfig {
   toValues?: (record: Row) => Values
   save?: {
     action: string
+    /** Acción distinta para editar (si el CMS separa alta y edición). */
+    updateAction?: string
     rest?: boolean
     /** `json`: campo `json=` en un formulario (clásico del CMS); `body`: JSON crudo. */
-    encoding: 'json-field' | 'body'
+    encoding: 'json-field' | 'body' | 'form'
     query?: (values: Values, original: Row | null, mode: Mode) => Record<string, string> | Promise<Record<string, string>>
     /** Construye lo que se envía; por omisión, el original con solo los campos cambiados. */
     build?: (values: Values, original: Row | null, mode: Mode, initial: Values | null) => unknown | Promise<unknown>

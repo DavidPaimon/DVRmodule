@@ -25,10 +25,16 @@ export const banners: EntityConfig = {
     { name: 'position', label: 'Ubicación', type: 'select', options: POSICION, required: true, asNumber: true, default: '0' },
     { name: 'sortNo', label: 'Orden', type: 'select', options: [opt(1, '1'), opt(2, '2'), opt(3, '3')], required: true, asNumber: true, default: '1', hint: 'Hasta 3 imágenes por ubicación; cada orden se usa una sola vez.' },
   ],
-  find: { action: 'StandardBannerManagementAction_findBanner', idParam: 'id', pick: (resp) => (resp.banner ?? resp.info ?? resp) as Row },
-  save: { action: 'StandardBannerManagementAction_bannerOperat', encoding: 'json-field', query: (_v, o): Record<string, string> => (o ? { id: str(o, 'id') } : {}) },
+  find: { action: 'StandardBannerManagementAction_findBanner', idParam: 'id', pick: (resp) => (resp.info ?? {}) as Row },
+  save: {
+    action: 'StandardBannerManagementAction_bannerOperat',
+    encoding: 'json-field',
+    query: (_v, o): Record<string, string> => (o ? { id: str(o, 'id') } : {}),
+    // Claves del formulario original: id, PictureUrl (imagen actual, sin cambios), linkUrl, Sort, position.
+    build: (v, o) => ({ id: o?.id, PictureUrl: String(o?.imgUrl ?? '').replace(/\\/g, '/'), linkUrl: String(v.linkUrl ?? '').trim(), Sort: String(v.sortNo), position: String(v.position) }),
+  },
   noCreate: true,
   remove: { action: 'StandardBannerManagementAction_delBanner', idParam: 'id' },
   emptyHint: 'Todavía no hay banners. Para crear uno hay que subir una imagen, algo que esta versión aún no permite.',
-  notes: 'TODO-verificar: formulario inferido (el listado de prueba estaba vacío). La imagen no se puede cambiar desde aquí.',
+  notes: 'La imagen no se puede cambiar desde aquí.',
 }

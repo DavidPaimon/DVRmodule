@@ -9,7 +9,7 @@ const INDUSTRIA = [
 ]
 const t = (name: string, label: string, maxLength: number, extra: Partial<Field> = {}): Field => ({ name, label, type: 'text', maxLength, ...extra })
 
-/** TODO-verificar: las claves de mergeCompany se infieren de los nombres del registro que devuelve findCompany. */
+/** Claves de mergeCompany tomadas del formulario real del CMS (alta: abbreviation + encryptPwd; edición: accountID original). */
 const fields: Field[] = [
   t('name', 'Nombre de la empresa', 32, { required: true, section: 'Empresa' }),
   t('abbreviation', 'Cuenta principal', 20, { required: 'create', createOnly: true, noSpaces: true, section: 'Empresa', hint: 'Cuenta con la que ingresa la empresa. No se puede cambiar después.' }),
@@ -74,7 +74,6 @@ export const companies: EntityConfig = {
       const base = defaultBuild(companies, values, original, mode, initial)
       if (mode === 'create') {
         base.encryptPwd = md5(String(values.password))
-        base.accountID = base.abbreviation
       }
       delete base.password
       return base

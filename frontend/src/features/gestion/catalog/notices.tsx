@@ -55,7 +55,7 @@ export const notices: EntityConfig = {
     colDateTime('update_time', 'Actualizado'),
   ],
   fields,
-  find: { action: 'StandardAnnouncementNoticeAction_findInfo', idParam: 'id', query: { type: 'edit' } },
+  find: { action: 'StandardAnnouncementNoticeAction_findInfo', idParam: 'id', query: { type: 'edit' }, pick: (resp) => (resp.infos ?? {}) as Row },
   toValues: (rec) => ({
     title: str(rec, 'title'),
     content: htmlToText(rec.content ?? rec.addContent1),
@@ -67,7 +67,6 @@ export const notices: EntityConfig = {
     action: 'StandardAnnouncementNoticeAction_addInfo',
     encoding: 'json-field',
     query: (_v, o, m) => ({ id: o ? str(o, 'id') : '', type: m }),
-    // TODO-verificar: claves addTitle/addContent1/companyIds según el análisis del formulario original.
     build: (v) => ({
       addTitle: String(v.title).trim(),
       addContent1: textToStored(String(v.content)),

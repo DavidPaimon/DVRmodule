@@ -61,12 +61,12 @@ export function validateCatalog(cfg: EntityConfig): string[] {
   }
   endpoint(cfg.list?.action, cfg.list?.rest, 'list')
   if (cfg.find) {
-    endpoint(cfg.find.action, false, 'find')
+    endpoint(cfg.find.action, cfg.find.rest, 'find')
     if (!cfg.find.idParam) bad('find sin idParam')
   }
   if (cfg.save) {
     endpoint(cfg.save.action, cfg.save.rest, 'save')
-    if (cfg.save.encoding !== 'json-field' && cfg.save.encoding !== 'body') bad('save.encoding inválido')
+    if (!['json-field', 'body', 'form'].includes(cfg.save.encoding)) bad('save.encoding inválido')
   }
   if (cfg.remove) {
     endpoint(cfg.remove.action, cfg.remove.rest, 'remove')

@@ -1,6 +1,6 @@
 import { defaultBuild } from '../engine/crud'
 import type { EntityConfig, Field, Row } from '../engine/types'
-import { col, colClean, resolveVehicleId, str } from './common'
+import { col, colClean, str } from './common'
 
 const n = (name: string, label: string, maxLength: number, extra: Partial<Field> = {}): Field => ({ name, label, type: 'number', integer: true, min: 0, maxLength, required: true, ...extra })
 
@@ -32,18 +32,18 @@ export const upkeep: EntityConfig = {
     n('upkeepMileage', 'Cada cuántos kilómetros', 8),
     n('upkeepDay', 'Cada cuántos días', 3, { max: 999 }),
     n('recentUpkeepMileage', 'Kilometraje del último servicio', 8),
-    { name: 'recentUpkeepDay', label: 'Fecha del último servicio', type: 'date', required: true, default: new Date().toISOString().slice(0, 10) },
+    { name: 'recentUpkeepDay', label: 'Fecha del último servicio', type: 'date', dateRaw: true, required: true, default: new Date().toISOString().slice(0, 10) },
     n('remindDay', 'Días de aviso', 3, { max: 999 }),
   ],
   find: { action: 'upkeep_manage/getUpkeepById', rest: true, idParam: 'id', query: { toMap: '0' }, pick: (resp) => ((resp.data ?? resp) as Row) },
   save: {
     action: 'upkeep_manage/merge',
     rest: true,
-    encoding: 'body',
-    // TODO-verificar: el cuerpo exacto de /upkeep_manage/merge (el análisis lo da como {id?, vehicleId, …}).
+    encoding: 'form',
+    // El formulario original envía campos de formulario (no JSON) con vehicleId = placa elegida.
     build: async (v, o, m, i) => {
       const base = defaultBuild(upkeep, v, o, m, i)
-      const out: Row = { ...base, vehicleId: o ? (o.vehicleId ?? undefined) : Number(await resolveVehicleId(v.vehiIdNo)) }
+      const out: Row = { ...base, vehicleId: o ? (o.vehicleId ?? o.vehiIdNo) : String(v.vehiIdNo).trim() }
       if (o) out.id = o.id
       delete out.vehiIdNo
       return out

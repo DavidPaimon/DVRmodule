@@ -19,8 +19,7 @@ export const regions: EntityConfig = {
     { name: 'regionCode', label: 'Código', type: 'text', maxLength: 6, required: true, pattern: /^\d{6}$/, patternMessage: 'El código tiene 6 dígitos.' },
     { name: 'parentId', label: 'Región superior', type: 'select', source: 'regions', asNumber: true, hint: 'Vacío = región raíz.' },
   ],
-  find: { action: 'StandardRegionAction_getRegion', idParam: 'id', query: { type: 'edit' }, pick: (resp) => (resp.region ?? resp.info ?? {}) as Row },
+  find: { action: 'StandardRegionAction_getRegion', idParam: 'id', query: { type: 'edit' }, pick: (resp) => (resp.region ?? {}) as Row },
   save: { action: 'StandardRegionAction_mergeRegion', encoding: 'json-field' },
   remove: { action: 'StandardRegionAction_deleteRegion', idParam: 'id' },
-  notes: 'TODO-verificar: formulario inferido del código del CMS (el listado de prueba estaba vacío).',
 }

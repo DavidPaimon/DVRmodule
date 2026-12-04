@@ -17,6 +17,7 @@ export function pickRecord(resp: Row): Row {
 export async function loadRecord(cfg: EntityConfig, row: Row): Promise<Row> {
   if (!cfg.find) return row
   const params: Record<string, string> = { ...(cfg.find.query ?? {}), [cfg.find.idParam]: String(cfg.rowId(row)) }
+  for (const [param, key] of Object.entries(cfg.find.rowParams ?? {})) params[param] = String(row[key] ?? '')
   const resp = cfg.find.rest ? await readRest<Row>(cfg.find.action, params) : await cmsRead<Row>(cfg.find.action, params)
   return (cfg.find.pick ?? pickRecord)(resp)
 }
@@ -30,9 +31,16 @@ export function initialValues(cfg: EntityConfig, record: Row | null): Values {
   return cfg.toValues ? cfg.toValues(record) : recordToValues(record, cfg.fields)
 }
 
+/** El cliente original envía objetos Date (medianoche local, serializados en ISO UTC); se replica igual. */
+export function localDateToCms(v: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/.exec(v)
+  if (!m) return v
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] ?? 0), Number(m[5] ?? 0)).toISOString()
+}
+
 function encode(f: Field, v: unknown, original: unknown): unknown {
   if (f.type === 'checkbox') return f.asNumber || typeof original === 'number' ? (v ? 1 : 0) : Boolean(v)
-  if (f.type === 'date' || f.type === 'datetime') return isEmpty(v) ? (f.type === 'date' ? '1970-01-01' : '1970-01-01 00:00:00') : f.type === 'datetime' ? String(v).replace('T', ' ') + ':00' : String(v)
+  if (f.type === 'date' || f.type === 'datetime') return isEmpty(v) ? '' : f.dateRaw ? String(v) : localDateToCms(String(v))
   if (isEmpty(v)) return f.asNumber || f.type === 'number' ? null : ''
   if (f.type === 'number' || f.asNumber || f.type === 'company') return Number(String(v).replace(',', '.'))
   return typeof v === 'string' ? v.trim() : v
@@ -58,8 +66,10 @@ export async function saveEntity(cfg: EntityConfig, values: Values, original: Ro
   if (!save) throw new Error('Esta pantalla no permite guardar.')
   const payload = save.build ? await save.build(values, original, mode, initial) : defaultBuild(cfg, values, original, mode, initial)
   const query = await save.query?.(values, original, mode)
-  if (save.encoding === 'body') return postBody(save.action, payload, query)
-  return postJsonField(save.action, payload, query, { rest: save.rest })
+  const action = mode === 'edit' && save.updateAction ? save.updateAction : save.action
+  if (save.encoding === 'body') return postBody(action, payload, query)
+  if (save.encoding === 'form') return postForm(action, Object.fromEntries(Object.entries(payload as Row).map(([k, v]) => [k, v === null || v === undefined ? '' : String(v)])), query, { rest: save.rest })
+  return postJsonField(action, payload, query, { rest: save.rest })
 }
 
 /** Borrado: el CMS borra por GET (con la pasarela y su token CSRF); algunos REST por POST. */

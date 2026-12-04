@@ -58,8 +58,9 @@ const editDates: ActionSpec = {
     const dates: Record<string, string> = {}
     for (const f of FECHAS) if (values[f.name]) dates[f.name] = String(values[f.name])
     if (Object.keys(dates).length === 0) throw new UserFacingError('Elige al menos una fecha para actualizar.')
-    // TODO-verificar: forma exacta del cuerpo de editVehicleMaturitys (se infiere {vehiIds, …fechas} del análisis).
-    await postJsonField('StandardVehicleAction_editVehicleMaturitys', { vehiIds: rows.map((r) => str(r, 'vehiId')).join(','), ...dates })
+    // El formulario original envía la lista de filas con las fechas elegidas y el resto en null.
+    const blank = Object.fromEntries(FECHAS.map((f) => [f.name, null]))
+    await postJsonField('StandardVehicleAction_editVehicleMaturitys', rows.map((r) => ({ ...r, ...blank, ...dates })))
   },
 }
 

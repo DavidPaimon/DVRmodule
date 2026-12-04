@@ -40,9 +40,9 @@ export const menuGroups: EntityConfig = {
   find: { action: 'custom/menu/selectList', rest: true, idParam: 'id', pick: (resp) => (((resp.infos as Row[] | undefined)?.[0] ?? resp.data ?? {}) as Row) },
   save: {
     action: 'custom/menu/insert',
+    updateAction: 'custom/menu/update',
     rest: true,
     encoding: 'body',
-    // TODO-verificar: el alta usa /custom/menu/insert y la edición /custom/menu/update (cuerpo {groupName, groupValue, id?}).
     build: (v, o) => ({ groupName: String(v.groupName).trim(), groupValue: String(v.groupValue), ...(o ? { id: o.id } : {}) }),
   },
   remove: { action: 'custom/menu/deleteById', rest: true, method: 'GET', idParam: 'id' },

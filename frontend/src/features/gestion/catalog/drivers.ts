@@ -7,7 +7,7 @@ import { col, colDate, opt, str } from './common'
 const SEXO = [opt(1, 'Hombre'), opt(2, 'Mujer')]
 const t = (name: string, label: string, maxLength: number, extra: Partial<Field> = {}): Field => ({ name, label, type: 'text', maxLength, ...extra })
 
-/** TODO-verificar: formulario y respuesta de conductores inferidos del código (el listado del servidor de prueba estaba vacío). */
+/** Campos y claves tomados del código real del formulario de conductores del CMS. */
 const fields: Field[] = [
   t('name', 'Nombre', 30, { required: true, section: 'Datos personales' }),
   { name: 'sex', label: 'Sexo', type: 'select', options: SEXO, required: true, asNumber: true, default: '1', section: 'Datos personales' },
@@ -29,7 +29,7 @@ const fields: Field[] = [
   t('card', 'Tarjeta IC', 20, { advanced: true }),
   t('certificatesType', 'Tipo de certificado', 20, { advanced: true }),
   t('qualificationCertificateTatus', 'Estado del certificado de cualificación', 20, { advanced: true }),
-  t('transportCertificate', 'Certificado de transporte', 30, { advanced: true }),
+  t('roadTransport', 'Certificado de transporte', 30, { advanced: true }),
   t('supervisionCardNum', 'Número de tarjeta de supervisión', 20, { advanced: true }),
   t('nuclearAuthority', 'Autoridad emisora', 30, { advanced: true }),
   t('area', 'Zona', 20, { advanced: true }),
@@ -75,7 +75,7 @@ export const drivers: EntityConfig = {
     col('vehiIDNO', 'Placa'),
   ],
   fields,
-  find: { action: 'StandardDriverAction_findDriver', idParam: 'id', query: { type: 'edit' }, pick: (resp) => (resp.driver ?? resp.info ?? {}) as Row },
+  find: { action: 'StandardDriverAction_findDriver', idParam: 'id', query: { type: 'edit' }, pick: (resp) => (resp.driver ?? {}) as Row },
   save: {
     action: 'StandardDriverAction_mergeDriver',
     encoding: 'json-field',

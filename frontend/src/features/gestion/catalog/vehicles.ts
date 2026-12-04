@@ -29,6 +29,8 @@ const fields: Field[] = [
   { name: 'allowLogin', label: 'Permitir iniciar sesión con la placa', type: 'checkbox', asNumber: true, section: 'Servicio y límites' },
   // Dispositivo (solo al crear)
   txt('dev1.devIDNO', 'ID del dispositivo', 20, { required: 'create', noSpaces: true, only: 'create', section: 'Dispositivo', hint: 'Debe existir en Dispositivos o se crea junto con el vehículo.' }),
+  { name: 'dev1.devType', label: 'Tipo de dispositivo', type: 'select', options: [{ value: '7', label: 'Video' }, { value: '5', label: 'Posicionamiento' }], default: '7', only: 'create', section: 'Dispositivo' },
+  { name: 'dev1.chnCount', label: 'Canales de video', type: 'number', integer: true, min: 1, max: 16, default: '4', only: 'create', section: 'Dispositivo', hint: 'Un dispositivo de video necesita al menos un canal.' },
   txt('dev1.simCard', 'Número de SIM', 20, { only: 'create', noSpaces: true, section: 'Dispositivo' }),
   // Contacto y registro
   txt('linkPeople', 'Persona de contacto', 40, { advanced: true, section: 'Contacto' }),
@@ -105,14 +107,29 @@ export const vehicles: EntityConfig = {
   save: {
     action: 'StandardVehicleAction_mergeVehicleNew',
     encoding: 'json-field',
-    // TODO-verificar: forma de `relations` al crear (inferida de findVehicle); la edición conserva las relaciones originales.
+    // Estructura de `relations` tomada del formulario original (VehicleInfoNew.js); los nombres de canal se unen con comas (TODO-verificar contra un alta real).
     build: (values, original, mode, initial) => {
       const base = defaultBuild(vehicles, values, original, mode, initial)
       const dev = base.dev1 as Row | undefined
       delete base.dev1
       if (mode === 'create' && dev?.devIDNO) {
+        const video = Number(dev.devType) === 7
+        const channels = video ? Math.max(1, Number(dev.chnCount) || 1) : 0
+        const attr = Array.from({ length: channels }, (_, i) => i + 1)
+        base.chnCount = channels
+        base.chnName = attr.map((n) => `CH${n}`).join(',')
+        base.ioInCount = 0
+        base.ioOutCount = 0
+        base.tempCount = 0
         base.relations = [
-          { device: { devIDNO: dev.devIDNO, devType: 7, simInfo: dev.simCard ? { cardNum: dev.simCard } : null }, chnAttr: '', ioInAttr: '', ioOutAttr: '', tempAttr: '', module: 0, mainDev: 1 },
+          {
+            id: '',
+            device: { devIDNO: dev.devIDNO, serialID: '', model: '', actualCardNumber: '', devType: video ? 7 : 5, ifMainDefense: 0, ...(dev.simCard ? { simInfo: { cardNum: dev.simCard } } : {}) },
+            chnAttr: attr.join(','),
+            ioInAttr: '',
+            ioOutAttr: '',
+            tempAttr: '',
+          },
         ]
       }
       return base

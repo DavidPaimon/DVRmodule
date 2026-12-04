@@ -9,25 +9,19 @@ const num = (name: string, label: string, maxLength: number, extra: Partial<Fiel
 const plate = (): Field => t('vehiIdno', 'Placa', 20, { required: true, noSpaces: true, createOnly: true, hint: 'Debe existir en Vehículos.' })
 const range = (): Field[] => [
   { name: 'startTime', label: 'Vigente desde', type: 'date', required: true },
-  { name: 'endTime', label: 'Vigente hasta', type: 'date', required: true, read: ['endtime'] },
+  { name: 'endTime', label: 'Vigente hasta', type: 'date', required: true },
   num('reminderDays', 'Días de aviso antes del vencimiento', 6, { integer: true }),
 ]
 const remark = (): Field => ({ name: 'remark', label: 'Observaciones', type: 'textarea', maxLength: 128 })
 const rangeCheck = (what: string) => (v: Record<string, unknown>) =>
   v.startTime && v.endTime && String(v.endTime) < String(v.startTime) ? { endTime: `El rango de fechas ${what} no es válido: el fin es anterior al inicio.` } : {}
 
-/** El CMS escribe el fin de vigencia como `endtime`; se envían ambos nombres. */
-function withEndAlias(base: Row): Row {
-  if ('endTime' in base) return { ...base, endtime: base.endTime }
-  return base
-}
-
 const common = {
   gender: 'f' as const,
   list: { searchParam: 'name', searchPlaceholder: 'Placa' },
 }
 
-/** TODO-verificar: estas cuatro pantallas se infieren del análisis (listados de prueba vacíos); la alta acepta una placa a la vez. */
+/** Formularios y cargas útiles tomados del código real del CMS (mirror con sesión); la alta acepta una placa a la vez. */
 export const drivingCertificates: EntityConfig = {
   id: 'licencias-circulacion',
   menuName: 'AllDrivingCertificate',
@@ -68,12 +62,12 @@ export const drivingCertificates: EntityConfig = {
     num('approvedLoad', 'Carga aprobada', 9),
     remark(),
   ],
-  find: { action: 'StandardVehicleTravelAction_findVehicelTravel', idParam: 'vehiId', query: { type: 'edit' } },
+  find: { action: 'StandardVehicleTravelAction_findVehicelTravel', idParam: 'vehiId', query: { type: 'edit' }, pick: (resp) => (resp.safe ?? {}) as Row },
   save: {
     action: 'StandardVehicleTravelAction_mergeVehicleTravelNew',
     encoding: 'json-field',
     query: async (v, o) => ({ vehiId: o ? str(o, 'vehiId') : await resolveVehicleId(v.vehiIdno) }),
-    build: (v, o, m, i) => withEndAlias(defaultBuild(drivingCertificates, v, o, m, i)),
+    build: async (v, o, m, i) => ({ ...defaultBuild(drivingCertificates, v, o, m, i), vehiId: o ? o.vehiId : await resolveVehicleId(v.vehiIdno) }),
   },
   check: rangeCheck('de la licencia'),
   remove: { action: 'StandardVehicleTravelAction_deleteVehicelTravel', idParam: 'vehiId' },
@@ -110,12 +104,15 @@ export const transportCertificates: EntityConfig = {
     { name: 'assessmentExpiration', label: 'Vencimiento de la evaluación técnica', type: 'date' },
     remark(),
   ],
-  find: { action: 'StandardVehicleTransportAction_findVehicelTransport', idParam: 'vehiId', query: { type: 'edit' } },
+  find: { action: 'StandardVehicleTransportAction_findVehicelTransport', idParam: 'vehiId', query: { type: 'edit' }, rowParams: { vehiIdno: 'vehiIdno' }, pick: (resp) => (resp.safe ?? {}) as Row },
   save: {
     action: 'StandardVehicleTransportAction_mergeVehicleTransportNew',
     encoding: 'json-field',
-    query: async (v, o) => ({ vehiId: o ? str(o, 'vehiId') : await resolveVehicleId(v.vehiIdno) }),
-    build: (v, o, m, i) => withEndAlias(defaultBuild(transportCertificates, v, o, m, i)),
+    build: async (v, o, m, i) => ({
+      ...defaultBuild(transportCertificates, v, o, m, i),
+      vehiId: o ? o.vehiId : await resolveVehicleId(v.vehiIdno),
+      ...(o?.id !== undefined ? { id: o.id } : {}),
+    }),
   },
   check: rangeCheck('del certificado'),
   remove: { action: 'StandardVehicleTransportAction_deleteVehicelTransport', idParam: 'vehiId' },
@@ -147,28 +144,29 @@ export const insurances: EntityConfig = {
     plate(),
     t('safeCom', 'Aseguradora', 64, { required: true }),
     t('agent', 'Agente', 32),
-    { name: 'telePhone', label: 'Teléfono', type: 'phone', maxLength: 20, read: ['telephone'] },
+    { name: 'telephone', label: 'Teléfono', type: 'phone', maxLength: 20, read: ['telePhone'] },
     t('safeType', 'Tipo de seguro', 20),
     t('safeIdno', 'Número de póliza', 24, { required: true }),
     t('policyholderName', 'Tomador', 20),
     t('beneficiaryName', 'Beneficiario', 20),
     { name: 'startTime', label: 'Vigente desde', type: 'date', required: true },
-    { name: 'endTime', label: 'Vigente hasta', type: 'date', required: true, read: ['endtime'] },
+    { name: 'endTime', label: 'Vigente hasta', type: 'date', required: true },
     num('count', 'Días de aviso antes del vencimiento', 6, { integer: true }),
     num('price', 'Precio', 9),
     num('discount', 'Descuento (%)', 3, { max: 100 }),
     { name: 'safeCondition', label: 'Condiciones', type: 'textarea', maxLength: 128 },
     remark(),
   ],
-  find: { action: 'StandardVehicleSafeAction_findVehicelSafe', idParam: 'id', query: { type: 'edit' } },
+  find: { action: 'StandardVehicleSafeAction_findVehicelSafe', idParam: 'id', query: { type: 'edit' }, pick: (resp) => (resp.safe ?? {}) as Row },
   save: {
     action: 'StandardVehicleSafeAction_mergeVehicleSafeNew',
     encoding: 'json-field',
     build: async (v, o, m, i) => {
-      const base = withEndAlias(defaultBuild(insurances, v, o, m, i))
-      const price = Number(v.price)
-      if (Number.isFinite(price) && v.price !== '') base.actualPrice = Math.round(price * (1 - Number(v.discount || 0) / 100) * 100) / 100
-      if (m === 'create') base.vehiId = await resolveVehicleId(v.vehiIdno)
+      const base = defaultBuild(insurances, v, o, m, i)
+      // Precio real = precio × descuento / 100 (como calcula el formulario original).
+      if (v.price !== '' && v.discount !== '') base.actualPrice = (Number(v.price) * Number(v.discount)) / 100
+      if (m === 'create') base.vehiIdno = String(v.vehiIdno).trim()
+      if (o) base.id = o.id
       return base
     },
   },
@@ -204,7 +202,7 @@ export const repairs: EntityConfig = {
     num('repairFee', 'Costo', 7),
     remark(),
   ],
-  find: { action: 'StandardVehicleRepairAction_findVehicelRepair', idParam: 'id', query: { type: 'edit' } },
+  find: { action: 'StandardVehicleRepairAction_findVehicelRepair', idParam: 'id', query: { type: 'edit' }, rowParams: { vehiIdno: 'vehiIdno' }, pick: (resp) => (resp.safe ?? {}) as Row },
   toValues: (rec) => {
     const v = recordToValues(rec, repairs.fields)
     v.repairFee = typeof rec.repairFee === 'number' ? String(rec.repairFee / 100) : ''
@@ -215,10 +213,10 @@ export const repairs: EntityConfig = {
     encoding: 'json-field',
     query: (_v, o): Record<string, string> => (o ? { id: str(o, 'id') } : {}),
     build: async (v, o, m, i) => {
-      const base = withEndAlias(defaultBuild(repairs, v, o, m, i))
+      const base = defaultBuild(repairs, v, o, m, i)
       // El CMS guarda el costo ×100 como entero.
       if (m === 'create' || v.repairFee !== i?.repairFee) base.repairFee = v.repairFee === '' ? null : Math.round(Number(v.repairFee) * 100)
-      if (m === 'create') base.vehiId = await resolveVehicleId(v.vehiIdno)
+      base.vehiId = o ? o.vehiId : await resolveVehicleId(v.vehiIdno)
       return base
     },
   },
