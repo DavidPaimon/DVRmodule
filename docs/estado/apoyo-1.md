@@ -14,3 +14,6 @@ Luego: revisión, capturas PC/móvil, tests/lint/build, push.
 - Ola 2 en curso (Sonnet): C1 alarmas (monitoreo/alarms), C2 video/PTZ/comandos (monitoreo/video), D grupos+multi+AI+inicio (monitoreo-grupos, aimonitor, inicio), E reproducción (reproduccion).
 - Pendiente tras ola 2: integrar mocks monitoreo en mocks/handlers.ts (compartido; decidir), backend: ruta para /xz_center/*, alarmas 66/11, comandos C++ (/2/7,/2/5…), README backend con rutas media, allowed_actions.txt (ESPEC §1; no existe aún en esta rama), auditoría seguridad del proxy media, validación completa, capturas PC/móvil, 1 prueba de lectura real (GET/POST de statusEx: verificar).
 - Reglas extra: docs/ESPEC-TRANSVERSAL.md del repo principal (copia en scratchpad).
+- C1 alarmas commit. Huecos: 66/11 consume cola (aislado fetchAlarms), flags.userId asumido, faltan intercom popup, inspecciones, queryMeidaImg
+- C2 video commit. Hueco: interfono deshabilitado; PTZ confirma una vez por canal; LocationPage.test falla (placeholder reemplazado por alarmas) → arreglar en integración
+- Ola 3 lanzada: G (deviceSetting → features/dispositivo-remoto + docs/analisis/14b), H (reconcilia video/ y alarms/ con .analysis/mirror_auth), E avisado del mirror_auth. Allowlist: .analysis/allowed_actions_v2.txt → copiar a backend/app/core/allowed_actions.txt las acciones usadas (al final, script grep).
