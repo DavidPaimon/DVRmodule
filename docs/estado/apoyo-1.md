@@ -8,3 +8,9 @@ Ola 2: C alarmas+video/PTZ/comandos · D grupos/multi-seguimiento/AI/inicio · E
 Luego: revisión, capturas PC/móvil, tests/lint/build, push.
 ## Decisiones / huecos
 (ninguno aún)
+- cuenta (F) commit; hueco: /xz_center/* no pasa por pasarela (ACC_RE) → resolver en BFF
+## Actualización (ola 1 cerrada, ola 2 lanzada)
+- Commits: f8ca0d9 (proxy medios), 760f8b3 (cuenta), mediaUrl, 7ca7e3b (núcleo monitoreo + slots; location/extensions.ts importa alarms/register y video/register).
+- Ola 2 en curso (Sonnet): C1 alarmas (monitoreo/alarms), C2 video/PTZ/comandos (monitoreo/video), D grupos+multi+AI+inicio (monitoreo-grupos, aimonitor, inicio), E reproducción (reproduccion).
+- Pendiente tras ola 2: integrar mocks monitoreo en mocks/handlers.ts (compartido; decidir), backend: ruta para /xz_center/*, alarmas 66/11, comandos C++ (/2/7,/2/5…), README backend con rutas media, allowed_actions.txt (ESPEC §1; no existe aún en esta rama), auditoría seguridad del proxy media, validación completa, capturas PC/móvil, 1 prueba de lectura real (GET/POST de statusEx: verificar).
+- Reglas extra: docs/ESPEC-TRANSVERSAL.md del repo principal (copia en scratchpad).
