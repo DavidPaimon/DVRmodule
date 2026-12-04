@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { KeyRound, LogOut, User } from 'lucide-react'
-import { Button, Dialog } from '../../shared/ui'
+import { LogOut, User } from 'lucide-react'
+import { AccountDialogs, AccountMenuItems, UnreadBadge, type AccountPanel } from '../cuenta/AccountMenuItems'
 import { useAuth } from '../auth/store'
 
 export function UserMenu() {
@@ -9,7 +9,7 @@ export function UserMenu() {
   const signOut = useAuth((s) => s.signOut)
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
-  const [pwd, setPwd] = useState(false)
+  const [panel, setPanel] = useState<AccountPanel>(null)
   const root = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -36,25 +36,22 @@ export function UserMenu() {
         aria-expanded={open}
         aria-label={`Cuenta ${account}`}
         onClick={() => setOpen((o) => !o)}
-        className="flex min-h-touch items-center gap-2 rounded px-2 hover:bg-subtle"
+        className="relative flex min-h-touch items-center gap-2 rounded px-2 hover:bg-subtle"
       >
         <User aria-hidden className="h-5 w-5" />
         <span className="hidden max-w-[10rem] truncate text-sm md:inline">{account}</span>
+        <UnreadBadge />
       </button>
       {open && (
         <div role="menu" className="absolute right-0 top-full z-40 mt-1 w-56 overflow-hidden rounded-lg border border-line bg-surface py-1 shadow-pop">
           <p className="truncate px-4 py-2 text-xs text-muted">{account}</p>
-          <button
-            role="menuitem"
-            type="button"
-            className={item}
-            onClick={() => {
+          <AccountMenuItems
+            itemClass={item}
+            onPick={(p) => {
               setOpen(false)
-              setPwd(true)
+              setPanel(p)
             }}
-          >
-            <KeyRound aria-hidden className="h-4 w-4" /> Cambiar contraseña
-          </button>
+          />
           <button
             role="menuitem"
             type="button"
@@ -69,14 +66,7 @@ export function UserMenu() {
           </button>
         </div>
       )}
-      <Dialog
-        open={pwd}
-        onClose={() => setPwd(false)}
-        title="Cambiar contraseña"
-        footer={<Button onClick={() => setPwd(false)}>Entendido</Button>}
-      >
-        <p className="text-sm text-muted">Esta opción estará disponible próximamente.</p>
-      </Dialog>
+      <AccountDialogs panel={panel} onClose={() => setPanel(null)} />
     </div>
   )
 }
