@@ -1,8 +1,8 @@
 import logging
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import APIRouter, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -15,12 +15,14 @@ from app.core.csrf import csrf_middleware
 from app.core.errors import AppError, error_body
 from app.core.ratelimit import LoginRateLimiter
 from app.core.session import clear_session_cookies
-from app.routers import auth, cms, health, media
+from app.routers import auth, cms, health
 
 log = logging.getLogger("dvr")
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None, routers: Sequence[APIRouter] | None = None
+) -> FastAPI:
     settings = settings or Settings()  # type: ignore[call-arg]
 
     @asynccontextmanager
@@ -80,7 +82,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["Content-Type", "X-CSRF-Token"],
     )
 
-    for router in (health.router, auth.router, cms.router, media.router):
+    for router in routers or (health.router, auth.router, cms.router):
         app.include_router(router, prefix="/api")
     return app
 
