@@ -29,4 +29,9 @@ export const handlers = [
     if (!session) return HttpResponse.json({ code: 'unauthenticated', message: 'Sin sesión' }, { status: 401 })
     return HttpResponse.json({ account: session, privileges: [], menu, flags: {}, serverVersion: 'mock' })
   }),
+  http.get('/api/cms/:action', ({ request }) => {
+    if (!session) return HttpResponse.json({ code: 'session_expired', message: 'Sesión vencida' }, { status: 401 })
+    if (!request.headers.get('x-csrf-token')) return HttpResponse.json({ code: 'csrf_invalid', message: 'Falta el token CSRF' }, { status: 403 })
+    return HttpResponse.json({ result: 0 })
+  }),
 ]

@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import type { MenuNode } from '../../shared/api/types'
 import menu from './__fixtures__/menu.json'
-import { LABEL_ES, labelOf } from './labels'
+import { labelOf } from './labels'
 import { buildSections, findLeaf, ROOT_SECTION, SECTION_ORDER } from './menuMap'
 import { searchLeaves } from './search'
 
+const RAW_KEY = /^[a-z0-9]+([_-][a-zA-Z0-9]+)+$/
 const tree = menu as MenuNode[]
 
 function walk(nodes: MenuNode[], fn: (n: MenuNode, isLeaf: boolean) => void) {
@@ -53,19 +54,14 @@ describe('mapeo del menú de CMSV6', () => {
     const bad: string[] = []
     walk(tree, (n) => {
       const l = labelOf(n)
-      if (!l.trim() || /[㐀-鿿]/.test(l) || english.test(l)) bad.push(`${n.name} → ${l}`)
+      if (!l.trim() || RAW_KEY.test(l) || /[㐀-鿿]/.test(l) || english.test(l)) bad.push(`${n.name} → ${l}`)
     })
     expect(bad).toEqual([])
   })
 
-  it('el diccionario no tiene claves que no existan en el menú', () => {
-    const names = new Set<string>()
-    walk(tree, (n) => names.add(n.name))
-    expect(Object.keys(LABEL_ES).filter((k) => !names.has(k))).toEqual([])
-  })
-
-  it('usa la etiqueta del servidor cuando ya está en español', () => {
-    expect(labelOf({ name: 'AllCompanyInfo', lang: 'Empresa' })).toBe('Empresa')
+  it('resuelve por clave de idioma o por name', () => {
+    expect(labelOf({ name: 'licheng-summary', lang: 'report_liCheng_summary' })).toBe('Resumen de kilometraje')
+    expect(labelOf({ name: 'AllCompanyInfo', lang: 'company_information' })).toBe('Empresas')
   })
 
   it('con menú vacío no hay secciones', () => {
@@ -85,8 +81,8 @@ describe('mapeo del menú de CMSV6', () => {
   })
 
   it('acepta listSubPrivi como hijos', () => {
-    const s = buildSections([{ name: 'guize', listSubPrivi: [{ name: 'a', lang: 'Regla A' }] }], [])
-    expect(s[0]?.leaves.map((l) => l.label)).toEqual(['Regla A'])
+    const s = buildSections([{ name: 'guize', listSubPrivi: [{ name: 'licheng-summary', lang: 'report_liCheng_summary' }] }], [])
+    expect(s[0]?.leaves.map((l) => l.label)).toEqual(['Resumen de kilometraje'])
   })
 })
 

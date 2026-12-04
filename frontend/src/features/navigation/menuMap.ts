@@ -12,16 +12,16 @@ export type SectionId =
   | 'sistema'
   | 'otros'
 
-export const SECTION_META: Record<SectionId, { label: string }> = {
-  inicio: { label: 'Inicio' },
-  monitoreo: { label: 'Monitoreo' },
-  reproduccion: { label: 'Reproducción' },
-  seguridad: { label: 'Seguridad activa' },
-  reportes: { label: 'Reportes' },
-  gestion: { label: 'Gestión' },
-  reglas: { label: 'Reglas' },
-  sistema: { label: 'Sistema' },
-  otros: { label: 'Otros módulos' },
+export const SECTION_META: Record<SectionId, { label: string; short: string }> = {
+  inicio: { label: 'Inicio', short: 'Inicio' },
+  monitoreo: { label: 'Monitoreo', short: 'Monitoreo' },
+  reproduccion: { label: 'Reproducción', short: 'Videos' },
+  seguridad: { label: 'Seguridad activa', short: 'Seguridad' },
+  reportes: { label: 'Reportes', short: 'Reportes' },
+  gestion: { label: 'Gestión', short: 'Gestión' },
+  reglas: { label: 'Reglas', short: 'Reglas' },
+  sistema: { label: 'Sistema', short: 'Sistema' },
+  otros: { label: 'Otros módulos', short: 'Otros' },
 }
 
 export const SECTION_ORDER: SectionId[] = [
@@ -73,6 +73,7 @@ export interface MenuGroup {
 export interface Section {
   id: SectionId
   label: string
+  short: string
   groups: MenuGroup[]
   leaves: MenuLeaf[]
 }
@@ -140,7 +141,7 @@ export function buildSections(menu: MenuNode[], privileges: number[]): Section[]
 
   return SECTION_ORDER.filter((id) => bySection.has(id)).map((id) => {
     const groups = bySection.get(id) ?? []
-    return { id, label: SECTION_META[id].label, groups, leaves: groups.flatMap((g) => g.items) }
+    return { id, label: SECTION_META[id].label, short: SECTION_META[id].short, groups, leaves: groups.flatMap((g) => g.items) }
   })
 }
 
