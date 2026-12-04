@@ -6,7 +6,8 @@ Regla: una fase no está «terminada» hasta vaciar su lista o declarar el hueco
 - [ ] Selector de vehículos compartido (empresa → grupo → vehículo): hoy cada fase usa texto/ID. Crear en `shared/ui/VehiclePicker` y sustituir en fases 5, 6.
 - [ ] Helper único de fechas (hora servidor CMS ↔ local).
 - [ ] Unificar helpers `cms()`, `rest()`, `gw()`, `mediaUrl()`, `downloadBlob()` en `shared/api` (fase 5 creó los suyos en `features/seguridad/api.ts`; Apoyo 1 creó `shared/api/gw.ts` y `rest.ts`).
-- [ ] Añadir a la allowlist todas las `docs/acciones-pendientes-*.txt` (seguridad 23, reglas 22, sistema …).
+- [x] Integración 1 en `developer` 13a8b56: pasarelas `/api/rest` y `/api/gw`, Store/Redis, observabilidad, infra, allowlist 1115 acciones (seguridad + reglas). Falta sistema (67).
+- [ ] 21 acciones REST en `docs/acciones-rest-pendientes.md` → usarlas vía `rest()`.
 - [ ] react-router-dom 7 (en `developer`): repetir humo en navegador tras integrar.
 - [ ] Capturas PC 1366 / móvil 375 de TODAS las fases con lecturas reales (ningún subagente pudo tomarlas).
 - [ ] Verificación de formatos supuestos contra el CMS real en solo lectura (script determinista por fase, GO/NO-GO).
@@ -26,7 +27,14 @@ Regla: una fase no está «terminada» hasta vaciar su lista o declarar el hueco
 - [ ] Listado de reglas con paginación en servidor (hoy `rp=200`).
 - [ ] Fechas de tareas a hora local; editor Leaflet probado en navegador real.
 
-## Fase 7 · Sistema — en curso
+## Fase 7 · Sistema (`feature/sistema` 710d583; 62 pantallas: 49 funcionales, 13 bloqueadas; 110 tests)
+- [ ] 13 pantallas bloqueadas por usar REST fuera de `.action` (C4, C5, H3, L1, L2, N3, A5, A6, A7…) → desbloquear con `/api/rest`.
+- [ ] 67 acciones de `docs/acciones-pendientes-sistema.txt` → allowlist.
+- [ ] Etiquetas en inglés de C1–C3 (107 parámetros) → español.
+- [ ] Guardados compuestos y secretos omitidos (fusión en BFF); formatos `[INF]` sin verificar.
+- [ ] Alarmas de plataforma no editables (solo las 236 de seguridad activa); protocolo provincial; subida de imagen B1; selector de estación; pruebas de correo/SMS.
+- [ ] Supuestos: `commonManagement` 50 bits, bitmask de mapas ocultos.
+- [ ] Test intermitente de LoginPage por timeout (ajeno a la fase): estabilizar.
 ## Fases 1-2 · Monitoreo/Reproducción — en curso (Apoyo 1)
 ## Fases 3-4 · Gestión/Reportes — en curso (Apoyo 2)
 
