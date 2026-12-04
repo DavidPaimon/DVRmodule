@@ -1,0 +1,1878 @@
+[
+ {
+  "name": "safeDashboard",
+  "url": "SafeDashboardManagement/SafeDashboard2",
+  "privi": 24
+ },
+ {
+  "name": "weizhi",
+  "url": "LocationManagement/Location",
+  "privi": 25
+ },
+ {
+  "name": "group_monitor",
+  "privi": 31
+ },
+ {
+  "name": "safety_monitor",
+  "lang": "AI Safe",
+  "url": "safety-monitor/safety-monitor.html",
+  "privi": 28
+ },
+ {
+  "name": "playback",
+  "url": "SafeDashboardManagement/Playback.html?roleType=1",
+  "privi": 26
+ },
+ {
+  "name": "multi_track",
+  "privi": 32
+ },
+ {
+  "name": "safety",
+  "lang": "Seguridad activa",
+  "url": "SafeDashboardManagement/SafetyManagement.html",
+  "privi": 27,
+  "subPrivi": [
+   {
+    "name": "subiaoAlarmHandle",
+    "lang": "Mango de seguridad activa",
+    "subPrivi": [
+     {
+      "name": "safeAlarmHandle",
+      "lang": "Mango de seguridad activa",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?objectType=7"
+     },
+     {
+      "name": "safeAlarmAppeal",
+      "lang": "Active Safety Alarm Appeal",
+      "url": "StatisticalReports/alarmAppeal/safeAlarmAppeal.html?pageType=1"
+     },
+     {
+      "name": "safeAlarmAppealAudit",
+      "lang": "Active Safety Alarm Appeal Audit",
+      "url": "StatisticalReports/alarmAppeal/safeAlarmAppeal.html?pageType=2"
+     },
+     {
+      "name": "comprehensiveSafeKeyAlarmReport",
+      "lang": "Comprehensive Key Alarm RPT",
+      "url": "safeStatisticalReports/comprehensiveKeyAlarm/comprehensiveSafeKeyAlarmReport.html"
+     },
+     {
+      "name": "safeAlarm_performance",
+      "lang": "Consulta de seguridad activa",
+      "url": "StatisticalReports/safeAlarm_performance.html"
+     },
+     {
+      "name": "alarmFalsePositiveQuery",
+      "lang": "Alarm false positive query",
+      "url": "StatisticalReports/alarmFalsePositiveQuery/alarmFalsePositiveQuery.html"
+     },
+     {
+      "name": "ticketHandle",
+      "lang": "Ticket Handling",
+      "url": "StatisticalReports/ticketHandle/ticketHandle.html"
+     },
+     {
+      "name": "ticketFile",
+      "lang": "Ticket File",
+      "url": "StatisticalReports/ticketFile/ticketFile.html"
+     }
+    ]
+   },
+   {
+    "name": "driverAbnormal",
+    "lang": "Identificación del controlador RPT",
+    "subPrivi": [
+     {
+      "name": "drivingBehavior-unknow",
+      "lang": "Identificación del controlador RPT",
+      "url": "StatisticalReports/drivingBehavior_unknow.html?pageType=0"
+     },
+     {
+      "name": "safeAlarm-performance-driver",
+      "lang": "Consulta de evidencia de identificación del conductor",
+      "url": "StatisticalReports/drivingBehavior_unknow.html?pageType=3"
+     }
+    ]
+   },
+   {
+    "name": "subiaoSafety",
+    "lang": "Evidencia de seguridad activa",
+    "subPrivi": [
+     {
+      "name": "subiao-abnormality-report",
+      "lang": "Evidencia de conducción anormal",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?objectType=2"
+     },
+     {
+      "name": "subiao-tire-report",
+      "lang": "Evidencia de alarma de presión de neumáticos",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?objectType=3"
+     },
+     {
+      "name": "subiao-rear-report",
+      "lang": "Evidencia de vigilancia de puntos ciegos",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?objectType=4"
+     },
+     {
+      "name": "fierce-driving-report",
+      "lang": "Centro de pruebas de conducción intensa",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?objectType=11"
+     },
+     {
+      "name": "satellite-position-report",
+      "lang": "Centro de pruebas de posicionamiento de satélites",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?objectType=12"
+     },
+     {
+      "name": "intelligent-testing-report",
+      "lang": "Centro de pruebas de pruebas inteligentes",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?objectType=13"
+     },
+     {
+      "name": "driver-identification-evidence",
+      "lang": "Centro de pruebas de identificación de conductores",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?objectType=15"
+     },
+     {
+      "name": "vehicle-operation-monitoring-evidence",
+      "lang": "Centro de pruebas de supervisión de la operación del vehículo",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?objectType=16"
+     },
+     {
+      "name": "equipment-failure-monitoring-evidence",
+      "lang": "Centro de evidencia de monitoreo de fallas de equipos",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?objectType=17"
+     },
+     {
+      "name": "fierce-driving-io-report",
+      "lang": "IO Alarm Evidence Center",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?objectType=fierceDrivingIo"
+     }
+    ]
+   },
+   {
+    "name": "subiaoarmSummary",
+    "lang": "Análisis de alarma",
+    "subPrivi": [
+     {
+      "name": "subiao-companyArm-report",
+      "lang": "Análisis de alarmas empresariales",
+      "url": "StatisticalReports/companyArmSummary_subiao.html"
+     },
+     {
+      "name": "subiao-vehicleArm-report",
+      "lang": "Análisis de alarma del vehículo",
+      "url": "StatisticalReports/vehicleArmSummary_subiao.html"
+     },
+     {
+      "name": "subiao-driverArm-report",
+      "lang": "Análisis de alarma del controlador",
+      "url": "StatisticalReports/driverArmSummary_subiao.html"
+     },
+     {
+      "name": "subiao-vehicleType-report",
+      "lang": "Vehicle Types Analysis",
+      "url": "StatisticalReports/vehicleTypeSummary_subiao.html"
+     },
+     {
+      "name": "Unreported_attachment_alarm",
+      "lang": "Unreported attachment alarm analysis",
+      "url": "StatisticalReports/noAttachmentAlarmDetail/noAttachmentAlarmDetail.html"
+     },
+     {
+      "name": "Unalarmed_mileage_analysis",
+      "lang": "Unalarmed mileage analysis",
+      "url": "StatisticalReports/UnalarmedMileageAnalysis/UnalarmedMileageAnalysis.html"
+     }
+    ]
+   },
+   {
+    "name": "subiaoarmPortrait",
+    "lang": "Retrato de riesgo de seguridad activo",
+    "subPrivi": [
+     {
+      "name": "subiao-vehicleRiskPortrait",
+      "lang": "Riesgo del vehículo",
+      "url": "StatisticalReports/vehiclePortrait.html"
+     },
+     {
+      "name": "subiao-corporateRiskPortrait",
+      "lang": "Riesgo corporativo",
+      "url": "StatisticalReports/companyPortrait.html"
+     },
+     {
+      "name": "subiao-driverRiskPortrait",
+      "lang": "Riesgo del conductor",
+      "url": "StatisticalReports/driverPortrait.html"
+     },
+     {
+      "name": "subiao-driverGrade-report",
+      "lang": "Calificación del controlador RPT",
+      "url": "StatisticalReports/driverGradeSummary_subiao.html"
+     },
+     {
+      "name": "subiao-vehicleGrade-report",
+      "lang": "Calificación del vehículo RPT",
+      "url": "StatisticalReports/driverGradeSummary_subiao.html?objectType=1"
+     },
+     {
+      "name": "subiao-companyGrade-report",
+      "lang": "Informe de puntuación empresarial",
+      "url": "StatisticalReports/driverGradeSummary_subiao.html?objectType=2"
+     },
+     {
+      "name": "subiao-gradeStandard",
+      "lang": "Calificación",
+      "url": "StatisticalReports/gradeDesciption.html"
+     }
+    ]
+   },
+   {
+    "name": "subiaoarmReport",
+    "lang": "RPT de seguridad",
+    "subPrivi": [
+     {
+      "name": "subiao-companyConReport",
+      "lang": "Co.Control Rpt",
+      "url": "StatisticalReports/companyConReport.html"
+     },
+     {
+      "name": "subiao-companySafetyReport",
+      "lang": "Co.Safety Rpt",
+      "url": "StatisticalReports/companySafetyReport.html"
+     },
+     {
+      "name": "subiao-vehicleSafetyReport",
+      "lang": "Vehicle Safety Rpt",
+      "url": "StatisticalReports/vehicleSafetyReport.html"
+     },
+     {
+      "name": "subiao-companyComplexReport",
+      "lang": "CO. ComplexRpt",
+      "url": "StatisticalReports/companyComplexReport.html"
+     }
+    ]
+   },
+   {
+    "name": "cycle",
+    "lang": "Personalizar OperationReport",
+    "subPrivi": [
+     {
+      "name": "daily_rpt",
+      "lang": "Personalizar RPT diario",
+      "url": "StatisticalReports/exportDailyRpt.html"
+     },
+     {
+      "name": "weekly_rpt",
+      "lang": "Personalizar el RPT semanal",
+      "url": "StatisticalReports/exportWeeklyRpt.html"
+     },
+     {
+      "name": "monthly_rpt",
+      "lang": "Personalizar RPT mensual",
+      "url": "StatisticalReports/exportMonthlyRpt.html"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "dirtTruck",
+  "url": "DirtTruckManagement/StatisticalReports.html",
+  "privi": 55,
+  "subPrivi": [
+   {
+    "name": "dirtTruckBase",
+    "lang": "INFORMACIÓN BÁSICA",
+    "subPrivi": [
+     {
+      "name": "muckVehiCertificateManagement",
+      "lang": "Vehicle Certificate Management",
+      "url": "DirtTruckManagement/MuckVehiCertificate/AllMuckVehiCertificateInfo.html?objectType=7"
+     },
+     {
+      "name": "muckCertificateManagement",
+      "lang": "Muck Certificate Management",
+      "url": "DirtTruckManagement/muckCertificateManagement/muckCertificateManagement.html?objectType=7"
+     }
+    ]
+   },
+   {
+    "name": "dirtTruckCity",
+    "lang": "Gestión de la ciudad",
+    "subPrivi": [
+     {
+      "name": "siteManagement",
+      "lang": "Gestión del sitio",
+      "url": "DirtTruckManagement/siteManagement/siteManagement.html?objectType=7"
+     },
+     {
+      "name": "consumptionSiteManagement",
+      "lang": "Gestión del sitio de consumo",
+      "url": "DirtTruckManagement/consumptionSiteManagement/consumptionSiteManagement.html"
+     }
+    ]
+   },
+   {
+    "name": "dirtTruckOperation",
+    "lang": "Operación RPT",
+    "subPrivi": [
+     {
+      "name": "muck-truck-track",
+      "lang": "Detalle del estado operativo",
+      "url": "StatisticalReports/muck_track.html?rtype=3&objectType=1"
+     },
+     {
+      "name": "Report-Site-Excavation",
+      "lang": "Informe de excavación del sitio",
+      "url": "StatisticalReports/construction_unearthed.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "report-amount-soil-collected-consumer-site",
+      "lang": "Informe del campo del consumidor",
+      "url": "StatisticalReports/receiving_unearthed.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "report-certificate-record",
+      "lang": "Certificado emitido / Eliminar registro",
+      "url": "StatisticalReports/muck_certificate_record.html?rtype=2&objectType=1"
+     }
+    ]
+   },
+   {
+    "name": "dirtTruckTrips",
+    "lang": "Viaje RPT",
+    "subPrivi": [
+     {
+      "name": "Statistics-trip-statistics",
+      "lang": "Tabla estadística de viajes",
+      "url": "StatisticalReports/drivingBehavior_unknow.html?pageType=4"
+     },
+     {
+      "name": "Trip-statistics-summary-table",
+      "lang": "Tabla de resumen de estadísticas de viaje",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?rtype=2&objectType=23"
+     },
+     {
+      "name": "field_unearthed_volume_report",
+      "lang": "Field Unearthed Volume RPT",
+      "url": "StatisticalReports/muckTruckReport/field_unearthed_volume_report.html"
+     },
+     {
+      "name": "site_unearthed_volume_report",
+      "lang": "Site Unearthed Volume RPT",
+      "url": "StatisticalReports/muckTruckReport/site_unearthed_volume_report.html"
+     }
+    ]
+   },
+   {
+    "name": "dirtTruckViolation",
+    "lang": "Violación RPT",
+    "subPrivi": [
+     {
+      "name": "muck-truck-overload-summary",
+      "lang": "Resumen de alarma de sobrecarga de carga",
+      "url": "StatisticalReports/muck_overload_summary.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "muck-truck-overload-detail",
+      "lang": "Detalle de alarma de sobrecarga de carga",
+      "url": "StatisticalReports/muck_overload_detail.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "muck-truck-cover-summary",
+      "lang": "Resumen de apertura ilegal del área",
+      "url": "StatisticalReports/muck_cover_summary.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "muck-truck-cover-detail",
+      "lang": "Detalle de apertura ilegal del área",
+      "url": "StatisticalReports/muck_cover_detail.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "muck-truck-lift-summary",
+      "lang": "Resumen regional de levantamiento ilegal",
+      "url": "StatisticalReports/muck_lift_summary.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "muck-truck-lift-detail",
+      "lang": "Detalle de levantamiento ilegal regional",
+      "url": "StatisticalReports/muck_lift_detail.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "muck-truck-alarm-detail",
+      "lang": "Detalle de alarma",
+      "url": "StatisticalReports/muck_alarm_detail.html?rtype=2&objectType=1"
+     }
+    ]
+   },
+   {
+    "name": "EngineeringManagement",
+    "lang": "Gestión de ingeniería",
+    "subPrivi": [
+     {
+      "name": "Project_filing",
+      "lang": "Archivo de proyecto",
+      "url": "DirtTruckManagement/project_filing.html?rtype=2&objectType=1"
+     }
+    ]
+   },
+   {
+    "name": "approvalManagement",
+    "lang": "Gestión de aprobación",
+    "subPrivi": [
+     {
+      "name": "approval_process_management",
+      "lang": "gestión del proceso de aprobación",
+      "url": "DirtTruckManagement/approval_process_management.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "Engineering_approval",
+      "lang": "Aprobación de ingeniería",
+      "url": "DirtTruckManagement/engineering_approval.html?rtype=2&objectType=1"
+     }
+    ]
+   },
+   {
+    "name": "regulatoryAuthoritiesManagement",
+    "lang": "Autoridades reguladoras",
+    "subPrivi": [
+     {
+      "name": "Regulatory_authorities",
+      "lang": "Autoridades reguladoras",
+      "url": "OperationManagement/RegulatoryAuthorities.html?rtype=2&objectType=1"
+     }
+    ]
+   },
+   {
+    "name": "blackVehicleListReport",
+    "lang": "Informe de vehículo de la lista negra",
+    "subPrivi": [
+     {
+      "name": "blackVehicleListReportAlarm",
+      "lang": "Informe de acuerdo de alarma en la lista negra",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?objectType=blackVehicle"
+     },
+     {
+      "name": "blackVehicleListReportEvidence",
+      "lang": "Informe de evidencia de alarma en la lista negra",
+      "url": "DirtTruckManagement/blackVehicleListReportEvidence.html?objectType=blackVehicle"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "wisdomCar",
+  "url": "wisdomCarManagement/StatisticalReports.html",
+  "privi": 60,
+  "subPrivi": [
+   {
+    "name": "phoneOrder",
+    "lang": "CMS",
+    "subPrivi": [
+     {
+      "name": "phoneOrder-detail",
+      "lang": "CMS",
+      "url": "wisdomCarManagement/TaxiPhoneOrderManagement/taxiPhoneOrder.html?isWeb=1"
+     },
+     {
+      "name": "Common_car_appointment_locations",
+      "lang": "Ubicaciones de citas de autos comunes",
+      "url": "wisdomCarManagement/TaxiPhoneOrderManagement/common_car_appointment_locations.html?isWeb=1"
+     },
+     {
+      "name": "Smart_call_station_management",
+      "lang": "Gestión inteligente de la estación de llamada",
+      "url": "wisdomCarManagement/TaxiPhoneOrderManagement/Smart_call_station.html?isWeb=1"
+     },
+     {
+      "name": "Passenger_information_management",
+      "lang": "Gestión de información de pasajeros",
+      "url": "wisdomCarManagement/passenger_info_management.html"
+     }
+    ]
+   },
+   {
+    "name": "taxiOperationReport",
+    "lang": "Operación RPT",
+    "subPrivi": [
+     {
+      "name": "daily-operation",
+      "lang": "Estadísticas de operaciones diarias",
+      "url": "wisdomCarManagement/swtichVehiNetInPage.html?objectType=1"
+     },
+     {
+      "name": "monthly_operating",
+      "lang": "Estadísticas de operaciones mensuales",
+      "url": "wisdomCarManagement/swtichVehiNetInPage.html?objectType=2"
+     },
+     {
+      "name": "taxi_operation_data_summary",
+      "lang": "Resumen de datos de ingresos operativos",
+      "url": "wisdomCarManagement/swtichVehiNetInPage.html?objectType=7"
+     },
+     {
+      "name": "taxi_operation_data_detail",
+      "lang": "Detalle de datos de ingresos operativos",
+      "url": "wisdomCarManagement/swtichVehiNetInPage.html?objectType=6"
+     },
+     {
+      "name": "company_operating_high_low_peak",
+      "lang": "Ingresos máximos de la empresa",
+      "url": "wisdomCarManagement/taxi_company_operating_high_low_peak.html"
+     },
+     {
+      "name": "white_evening_shift_income",
+      "lang": "Ingresos de la noche blanca",
+      "url": "wisdomCarManagement/taxi_white_evening_shift_income.html"
+     },
+     {
+      "name": "operating_income_ranking",
+      "lang": "Clasificación de ingresos operativos",
+      "url": "wisdomCarManagement/operating_income_ranking.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "analysis_when_driving_employees",
+      "lang": "Análisis al conducir",
+      "url": "wisdomCarManagement/driver_hours_analysis.html?objectType=6"
+     },
+     {
+      "name": "transportDistanceDistribution",
+      "lang": "Distribución de la distancia del transporte",
+      "url": "wisdomCarManagement/transportDistanceDistribution/transportDistanceDistribution.html?objectType=4"
+     }
+    ]
+   },
+   {
+    "name": "Operation_statistics",
+    "lang": "Operation statistics",
+    "subPrivi": [
+     {
+      "name": "Vehicle_operation_time_statistics",
+      "lang": "Vehicle operation time statistics",
+      "url": "wisdomCarManagement/Vehicle_operation_time_statistics/Vehicle_operation_time_statistics.html"
+     },
+     {
+      "name": "Historical_load_factor_statistics",
+      "lang": "Historical load factor statistics",
+      "url": "wisdomCarManagement/Historical_load_factor/Historical_load_factor.html"
+     },
+     {
+      "name": "Mileage_summary_statistics",
+      "lang": "Mileage summary statistics",
+      "url": "StatisticalReports/licheng_summary.html?objectType=0&rtype=2&report_905=1"
+     },
+     {
+      "name": "Vehicle_online_rate_statistics",
+      "lang": "Vehicle online rate statistics",
+      "url": "wisdomCarManagement/Vehicle_online_rate/Vehicle_online_rate.html"
+     },
+     {
+      "name": "Working_vehicle_statistics",
+      "lang": "Working vehicle statistics",
+      "url": "wisdomCarManagement/Working_vehicle_statistics/Working_vehicle_statistics.html"
+     },
+     {
+      "name": "Exception_module_query",
+      "lang": "Exception module query",
+      "url": "wisdomCarManagement/Exception_module_query/Exception_module_query.html"
+     },
+     {
+      "name": "Group_operation_statistics",
+      "lang": "Group operation statistics",
+      "url": "wisdomCarManagement/Group_operation_statistics/Group_operation_statistics.html"
+     },
+     {
+      "name": "Group_operation_consolidation_statistics",
+      "lang": "Group operation consolidation statistics",
+      "url": "wisdomCarManagement/Group_operation_statistics/Group_operation_consolidation_statistics.html"
+     }
+    ]
+   },
+   {
+    "name": "taxiOrder",
+    "lang": "Pedido RPT",
+    "subPrivi": [
+     {
+      "name": "phone_Summer",
+      "lang": "Resumen de pedido de teléfono RPT",
+      "url": "wisdomCarManagement/swtichVehiNetInPage.html?objectType=5"
+     },
+     {
+      "name": "phone_Detail",
+      "lang": "Detalle de pedido telefónico RPT",
+      "url": "wisdomCarManagement/swtichVehiNetInPage.html?objectType=8"
+     },
+     {
+      "name": "OnDuty_Summer",
+      "lang": "Turno de verano RPT",
+      "url": "wisdomCarManagement/swtichVehiNetInPage.html?objectType=3"
+     },
+     {
+      "name": "OnDuty_Detail",
+      "lang": "Detalle de turno RPT",
+      "url": "wisdomCarManagement/swtichVehiNetInPage.html?objectType=4"
+     }
+    ]
+   },
+   {
+    "name": "taxiSupervisionReport",
+    "lang": "Regulación de la industria",
+    "subPrivi": [
+     {
+      "name": "taxi-hot-area",
+      "lang": "Detalle del punto de acceso",
+      "url": "wisdomCarManagement/hot_area.html"
+     },
+     {
+      "name": "taxi-gather-alarm",
+      "lang": "Recopilar detalles de alarma",
+      "url": "wisdomCarManagement/gather_alarm_detail.html"
+     },
+     {
+      "name": "Cross_regional_operation_schedule",
+      "lang": "Cross-regional operation schedule",
+      "url": "wisdomCarManagement/Cross_regional_operation_schedule.html"
+     },
+     {
+      "name": "taxi-supervision-lost",
+      "lang": "Búsqueda de propiedad perdida",
+      "url": "wisdomCarManagement/TaxiPhoneOrderManagement/taxiLostGoodsSearch.html?isWeb=1"
+     },
+     {
+      "name": "taxi-out-town",
+      "lang": "Gestión de fuera de la ciudad",
+      "url": "wisdomCarManagement/taxi_out_town.html"
+     },
+     {
+      "name": "taxi-emergency-plan",
+      "lang": "Emergency dispatch plan management",
+      "url": "wisdomCarManagement/taxi_emergency_plan.html"
+     },
+     {
+      "name": "taxi-emergency_dispatch_execution",
+      "lang": "Emergency dispatch execution",
+      "url": "wisdomCarManagement/emergency_dispatch_execution.html"
+     },
+     {
+      "name": "taxi-Emergency_dispatch_records",
+      "lang": "Emergency dispatch records",
+      "url": "wisdomCarManagement/emergency_dispatch_records.html"
+     },
+     {
+      "name": "Information_Release",
+      "lang": "Publicación de información",
+      "url": "wisdomCarManagement/Information_Release.html"
+     },
+     {
+      "name": "Enterprise_online_rate_monitoring",
+      "lang": "Enterprise online rate monitoring",
+      "url": "StatisticalReports/Enterprise_online_rate_monitoring.html?version=7.33.0.7_20240508"
+     },
+     {
+      "name": "Industry_data_analysis",
+      "lang": "Industry data analysis",
+      "url": "wisdomCarManagement/Industry_data_analysis/Industry_data_analysis.html"
+     }
+    ]
+   },
+   {
+    "name": "alarmStatistics",
+    "lang": "Alarm Statistics",
+    "subPrivi": [
+     {
+      "name": "Anti_hijacking_alarm_report",
+      "lang": "Anti-hijacking alarm report",
+      "url": "wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=1"
+     },
+     {
+      "name": "Vehicle_anti_theft_alarm_report",
+      "lang": "Vehicle anti-theft alarm report",
+      "url": "wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=2"
+     },
+     {
+      "name": "Passenger_Alarm_Report",
+      "lang": "Passenger Alarm Report",
+      "url": "wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=3"
+     },
+     {
+      "name": "Passengers_not_wearing_masks_alarm_report",
+      "lang": "Passengers not wearing masks alarm report",
+      "url": "wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=4"
+     },
+     {
+      "name": "Driver_not_wearing_a_mask_alarm_report",
+      "lang": "Driver not wearing a mask alarm report",
+      "url": "wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=7"
+     },
+     {
+      "name": "Driver_temperature_abnormality_alarm_report",
+      "lang": "Driver's temperature abnormality alarm report",
+      "url": "wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=5"
+     },
+     {
+      "name": "Passenger_temperature_abnormality_alarm_report",
+      "lang": "Passenger temperature abnormality alarm report",
+      "url": "wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=6"
+     },
+     {
+      "name": "Passenger_does_not_hit_the_meter_alarm_report",
+      "lang": "Passenger does not hit the meter alarm report",
+      "url": "wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=8"
+     },
+     {
+      "name": "Power_outage_alarm_report",
+      "lang": "Power outage alarm report",
+      "url": "wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=9"
+     },
+     {
+      "name": "Alarm_report_of_unbuckled_safety_belt",
+      "lang": "Alarm report of unbuckled safety belt",
+      "url": "wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=10"
+     },
+     {
+      "name": "Illegal_boarding_and_alighting_alarm_report",
+      "lang": "Illegal boarding and alighting alarm report",
+      "url": "wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=11"
+     }
+    ]
+   },
+   {
+    "name": "handOverManage",
+    "lang": "Gestión de traspasos",
+    "subPrivi": [
+     {
+      "name": "Shift_time_configuration",
+      "lang": "Shift time configuration",
+      "url": "wisdomCarManagement/Shift_time_configuration.html"
+     },
+     {
+      "name": "Shift_record",
+      "lang": "Shift record",
+      "url": "wisdomCarManagement/shift_record.html"
+     }
+    ]
+   },
+   {
+    "name": "Order_monitoring",
+    "lang": "Order monitoring",
+    "subPrivi": [
+     {
+      "name": "Agent_working_status_monitoring",
+      "lang": "Agent working status monitoring",
+      "url": "wisdomCarManagement/Agent_working_status_monitoring.html"
+     }
+    ]
+   },
+   {
+    "name": "Multimedia_management",
+    "lang": "Multimedia management",
+    "subPrivi": [
+     {
+      "name": "Capture_pictures",
+      "lang": "Capture pictures",
+      "url": "wisdomCarManagement/Capture_pictures.html"
+     },
+     {
+      "name": "Multimedia_retrieval",
+      "lang": "Multimedia retrieval",
+      "url": "wisdomCarManagement/Multimedia_retrieval.html"
+     }
+    ]
+   },
+   {
+    "name": "taxiQualityServiceReport",
+    "lang": "Calidad de servicio",
+    "subPrivi": [
+     {
+      "name": "taxi-complaint",
+      "lang": "Gestión de quejas",
+      "url": "wisdomCarManagement/taxi_complaint.html"
+     },
+     {
+      "name": "Driver_Complaint_Statistics",
+      "lang": "Driver Complaint Statistics",
+      "url": "wisdomCarManagement/driverViolationComplaints.html"
+     },
+     {
+      "name": "service_Evaluation_Details_Report",
+      "lang": "Detalles de la evaluación del servicio RPT",
+      "url": "wisdomCarManagement/swtichVehiNetInPage.html?objectType=9"
+     },
+     {
+      "name": "service_evaluation_summary_report",
+      "lang": "Resumen de evaluación del servicio RPT",
+      "url": "wisdomCarManagement/swtichVehiNetInPage.html?objectType=10"
+     }
+    ]
+   },
+   {
+    "name": "query_count",
+    "lang": "Estadísticas de consultas",
+    "subPrivi": [
+     {
+      "name": "Capacity_Statistics_of_Key_Regions",
+      "lang": "Capacity Statistics of Key Regions",
+      "url": "wisdomCarManagement/Capacity_Statistics_of_Key_Regions.html"
+     },
+     {
+      "name": "Comparison_of_hailing_and_cruise_cars",
+      "lang": "Comparison of car-hailing and cruise cars",
+      "url": "wisdomCarManagement/Comparison_of_hailing_and_cruise_cars.html"
+     }
+    ]
+   },
+   {
+    "name": "taxiDriverEvaluationReport",
+    "lang": "Gestión del índice de evaluación del conductor",
+    "subPrivi": [
+     {
+      "name": "Driver_indicator_version_management",
+      "lang": "Gestión de versiones del índice de evaluación del controlador",
+      "url": "wisdomCarManagement/Driver_indicator_version_management.html"
+     },
+     {
+      "name": "Driver_index_classification_management",
+      "lang": "Gestión de clasificación de índices de controladores",
+      "url": "wisdomCarManagement/Driver_index_classification_management.html"
+     },
+     {
+      "name": "Driver_index_item_management",
+      "lang": "Gestión de elementos del índice del controlador",
+      "url": "wisdomCarManagement/Driver_index_item_management.html"
+     },
+     {
+      "name": "Driver_evaluation_score_level_management",
+      "lang": "Gestión del nivel de puntuación de la evaluación del conductor",
+      "url": "wisdomCarManagement/evaluationRankManagement.html"
+     }
+    ]
+   },
+   {
+    "name": "Enterprise_evaluation_index_management",
+    "lang": "Gestión de índices de evaluación empresarial",
+    "subPrivi": [
+     {
+      "name": "Enterprise_index_version_management",
+      "lang": "Gestión de versiones del índice de evaluación empresarial",
+      "url": "wisdomCarManagement/Enterprise_index_version_management.html"
+     },
+     {
+      "name": "Enterprise_index_classification_management",
+      "lang": "Gestión de clasificación de índice empresarial",
+      "url": "wisdomCarManagement/Enterprise_index_classification_management.html"
+     },
+     {
+      "name": "Enterprise_index_item_management",
+      "lang": "Gestión de elementos de índice empresarial",
+      "url": "wisdomCarManagement/Enterprise_index_item_management.html"
+     },
+     {
+      "name": "Enterprise_Evaluation_Score_Management",
+      "lang": "Gestión del puntaje de evaluación empresarial",
+      "url": "wisdomCarManagement/enterpriseEvaluationRankManagement.html"
+     }
+    ]
+   },
+   {
+    "name": "Driver_credit_assessment",
+    "lang": "Evaluación crediticia del conductor",
+    "subPrivi": [
+     {
+      "name": "Driver_evaluation_score_record",
+      "lang": "Registro de puntuación de evaluación del conductor",
+      "url": "wisdomCarManagement/driver_evaluation_score_record.html"
+     },
+     {
+      "name": "Assessment_score_monthly_statistics",
+      "lang": "Monthly statistics of driver evaluation scores",
+      "url": "wisdomCarManagement/Assessment_score_monthly_statistics.html"
+     },
+     {
+      "name": "Driver_evaluation_cycle",
+      "lang": "Ciclo de evaluación del controlador",
+      "url": "wisdomCarManagement/Driver_evaluation_cycle.html"
+     },
+     {
+      "name": "Driver_evaluation_plan_management",
+      "lang": "Gestión del plan de evaluación del conductor",
+      "url": "wisdomCarManagement/Driver_evaluation_plan_management.html"
+     },
+     {
+      "name": "Driver_evaluation_result_management",
+      "lang": "Gestión de resultados de la evaluación del conductor",
+      "url": "wisdomCarManagement/Driver_evaluation_result_management.html"
+     }
+    ]
+   },
+   {
+    "name": "Corporate_reputation_assessment",
+    "lang": "Evaluación de la reputación corporativa",
+    "subPrivi": [
+     {
+      "name": "Enterprise_evaluation_score_record",
+      "lang": "Registro de puntuación de evaluación empresarial",
+      "url": "wisdomCarManagement/enterprise_evaluation_score_record.html"
+     },
+     {
+      "name": "Enterprise_evaluation_cycle",
+      "lang": "Ciclo de evaluación empresarial",
+      "url": "wisdomCarManagement/Enterprise_evaluation_cycle.html"
+     },
+     {
+      "name": "Enterprise_evaluation_plan_management",
+      "lang": "Gestión del plan de evaluación empresarial",
+      "url": "wisdomCarManagement/Enterprise_evaluation_plan_management.html"
+     },
+     {
+      "name": "Enterprise_evaluation_result_management",
+      "lang": "Gestión de resultados de evaluación empresarial",
+      "url": "wisdomCarManagement/Enterprise_evaluation_result_management.html"
+     }
+    ]
+   },
+   {
+    "name": "Driver_credit_abnormal_warning",
+    "lang": "Advertencia anormal de crédito del conductor",
+    "subPrivi": [
+     {
+      "name": "Driver_warning_threshold_setting",
+      "lang": "Configuración del umbral de advertencia del conductor",
+      "url": "wisdomCarManagement/Driver_warning_threshold_setting.html"
+     },
+     {
+      "name": "Driver_warning_monitoring",
+      "lang": "Supervisión de advertencias del conductor",
+      "url": "wisdomCarManagement/Driver_warning_monitoring.html"
+     },
+     {
+      "name": "Driver_warning_analysis",
+      "lang": "Análisis de advertencias del conductor",
+      "url": "wisdomCarManagement/Driver_warning_analysis.html"
+     }
+    ]
+   },
+   {
+    "name": "Enterprise_credit_abnormal_warning",
+    "lang": "Alerta temprana anormal de crédito empresarial",
+    "subPrivi": [
+     {
+      "name": "Enterprise_warning_threshold_setting",
+      "lang": "Configuración del umbral de advertencia empresarial",
+      "url": "wisdomCarManagement/Enterprise_warning_threshold_setting.html"
+     },
+     {
+      "name": "Enterprise_early_warning_monitoring",
+      "lang": "Monitoreo de alerta temprana empresarial",
+      "url": "wisdomCarManagement/Enterprise_early_warning_monitoring.html"
+     },
+     {
+      "name": "Enterprise_warning_analysis",
+      "lang": "Análisis de alerta temprana empresarial",
+      "url": "wisdomCarManagement/Enterprise_warning_analysis.html"
+     }
+    ]
+   },
+   {
+    "name": "Enterprise_violation_management",
+    "lang": "Enterprise violation management",
+    "subPrivi": [
+     {
+      "name": "Enterprise_violation_records",
+      "lang": "Enterprise violation records",
+      "url": "wisdomCarManagement/Enterprise_violation_records.html"
+     },
+     {
+      "name": "Enterprise_Violation_Statistics",
+      "lang": "Estadísticas de infracciones empresariales",
+      "url": "wisdomCarManagement/Enterprise_Violation_Statistics_905.html"
+     }
+    ]
+   },
+   {
+    "name": "Credit_information_release",
+    "lang": "Publicación de información crediticia",
+    "subPrivi": [
+     {
+      "name": "Driver_credit_information_release",
+      "lang": "Liberación de información crediticia del conductor",
+      "url": "wisdomCarManagement/Driver_credit_information_release.html"
+     },
+     {
+      "name": "Enterprise_credit_information_release",
+      "lang": "Publicación de información crediticia empresarial",
+      "url": "wisdomCarManagement/Enterprise_credit_information_release.html"
+     },
+     {
+      "name": "Driver_credit_information_inquiry",
+      "lang": "Consulta de información crediticia del conductor",
+      "url": "wechat/module/creditInfor/Driver_credit_information_inquiry.html?lang=zh"
+     },
+     {
+      "name": "Enterprise_credit_information_inquiry",
+      "lang": "Consulta de información crediticia empresarial",
+      "url": "wechat/module/creditInfor/Enterprise_credit_information_inquiry.html?lang=zh"
+     }
+    ]
+   },
+   {
+    "name": "reputation_query_statistics",
+    "lang": "Reputation query statistics",
+    "subPrivi": [
+     {
+      "name": "Driver_Credit_File",
+      "lang": "Archivo de crédito del conductor",
+      "url": "wisdomCarManagement/Driver_Credit_File.html"
+     },
+     {
+      "name": "Enterprise_credit_file",
+      "lang": "Archivo de crédito empresarial",
+      "url": "wisdomCarManagement/Enterprise_credit_file.html"
+     },
+     {
+      "name": "Driver_annual_reputation_distribution",
+      "lang": "Distribución de la reputación anual del conductor",
+      "url": "wisdomCarManagement/Driver_annual_reputation_distribution.html"
+     },
+     {
+      "name": "Corporate_annual_reputation_distribution",
+      "lang": "Distribución de reputación anual corporativa",
+      "url": "wisdomCarManagement/Corporate_annual_reputation_distribution.html"
+     },
+     {
+      "name": "Changes_in_driver_credibility_over_the_years",
+      "lang": "Cambios en la credibilidad del conductor a lo largo de los años",
+      "url": "wisdomCarManagement/Changes_in_driver_credibility_over_years.html"
+     },
+     {
+      "name": "Changes_in_corporate_reputation_over_the_years",
+      "lang": "Cambios en la reputación corporativa a lo largo de los años",
+      "url": "wisdomCarManagement/Changes_in_corporate_reputation_over_the_years.html"
+     },
+     {
+      "name": "Statistics_on_bad_behavior_of_drivers",
+      "lang": "Estadísticas sobre el mal comportamiento de los conductores",
+      "url": "wisdomCarManagement/Statistics_on_bad_behavior_of_drivers.html"
+     },
+     {
+      "name": "Statistics_of_corporate_bad_behavior",
+      "lang": "Estadísticas de mal comportamiento empresarial",
+      "url": "wisdomCarManagement/Statistics_of_corporate_bad_behavior.html"
+     }
+    ]
+   },
+   {
+    "name": "IntegrityManagement",
+    "lang": "Integrity_management",
+    "subPrivi": [
+     {
+      "name": "Driver_integrity_file",
+      "lang": "Archivo de integridad del controlador",
+      "url": "wisdomCarManagement/driver_integrity_management.html"
+     },
+     {
+      "name": "Passenger_integrity_management",
+      "lang": "Archivo de integridad del pasajero",
+      "url": "wisdomCarManagement/passenger_integrity_management.html"
+     },
+     {
+      "name": "Driver_bad_record",
+      "lang": "Registro incorrecto del conductor",
+      "url": "wisdomCarManagement/driver_bad_record.html"
+     },
+     {
+      "name": "Passenger_bad_record",
+      "lang": "Registro incorrecto del pasajero",
+      "url": "wisdomCarManagement/passenger_bad_record.html"
+     }
+    ]
+   },
+   {
+    "name": "Dynamic_audit_system",
+    "lang": "Sistema de auditoría dinámico",
+    "subPrivi": [
+     {
+      "name": "Audit_task_management",
+      "lang": "Gestión de tareas de auditoría",
+      "url": "wisdomCarManagement/audit_task_management.html"
+     },
+     {
+      "name": "Abnormal_vehicle_info_record",
+      "lang": "Registro de información del vehículo anormal",
+      "url": "wisdomCarManagement/abnormal_vehicle_info_record.html"
+     },
+     {
+      "name": "Abnormal_vehicle_reminder_record",
+      "lang": "Registro de recordatorio de vehículo anormal",
+      "url": "wisdomCarManagement/abnormalVehicleReminderRecord.html"
+     },
+     {
+      "name": "Online_info_query",
+      "lang": "Consulta de información en línea",
+      "url": "wisdomCarManagement/online_info_query.html"
+     },
+     {
+      "name": "Audit_task_account",
+      "lang": "Cuenta de tareas de auditoría",
+      "url": "wisdomCarManagement/audit_task_account.html"
+     },
+     {
+      "name": "Audit_list_management",
+      "lang": "Gestión de listas de auditoría",
+      "url": "wisdomCarManagement/auditListManagement.html"
+     }
+    ]
+   },
+   {
+    "name": "Cruise_car_freight_management",
+    "lang": "Gestión de transporte de mercancías de cruceros",
+    "subPrivi": [
+     {
+      "name": "Freight_plan_management",
+      "lang": "Gestión del plan de transporte",
+      "url": "wisdomCarManagement/Freight_plan_management.html"
+     },
+     {
+      "name": "Remote_price_adjustment_management",
+      "lang": "Gestión remota del ajuste de precios",
+      "url": "wisdomCarManagement/Remote_price_adjustment.html"
+     },
+     {
+      "name": "Issuing_remote_freight_documents",
+      "lang": "Emitir documentos de transporte a distancia",
+      "url": "wisdomCarManagement/Issuing_remote_freight_documents.html"
+     },
+     {
+      "name": "Tariff_plan_lock",
+      "lang": "Bloqueo del plan de tarifas",
+      "url": "wisdomCarManagement/Tariff_plan_lock.html"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "tongji",
+  "url": "StatisticalReports/StatisticalReports.html",
+  "privi": 2,
+  "subPrivi": [
+   {
+    "name": "licheng",
+    "lang": "Kilometraje",
+    "subPrivi": [
+     {
+      "name": "licheng-summary",
+      "lang": "Resumen de Kilometraje",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?rtype=2&objectType=10"
+     },
+     {
+      "name": "licheng-dayMonth-detail",
+      "lang": "Millaje día / mes RPT",
+      "url": "StatisticalReports/licheng_detail.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "report_liCheng_detail_monthly",
+      "lang": "Kilometraje Mensual",
+      "url": "StatisticalReports/pos_analy_unknow.html?pageType=3"
+     }
+    ]
+   },
+   {
+    "name": "driving",
+    "lang": "Conducir el comportamiento RPT",
+    "subPrivi": [
+     {
+      "name": "drivingBehavior-detail",
+      "lang": "Driving Behavior Query RPT",
+      "url": "StatisticalReports/drivingBehavior_detail.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "drivingBehavior-summary",
+      "lang": "Driving Driving Behavior Statistics RPT",
+      "url": "StatisticalReports/drivingBehavior_summary.html?rtype=2&objectType=1"
+     }
+    ]
+   },
+   {
+    "name": "park",
+    "lang": "Reporte de Manejo",
+    "subPrivi": [
+     {
+      "name": "park-summary",
+      "lang": "Resumen de Parqueo",
+      "url": "StatisticalReports/park_summary.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "park-detail",
+      "lang": "Detalle de Parqueo",
+      "url": "StatisticalReports/park_detail.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "acc-summary",
+      "lang": "ACC Ignition Statistics RPT",
+      "url": "StatisticalReports/acc_summary.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "acc-detail",
+      "lang": "ACC Ignition Query RPT",
+      "url": "StatisticalReports/acc_detail.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "Acc_ignition_day_statistics",
+      "lang": "ACC ignition day statistics",
+      "url": "StatisticalReports/AccIgnitionDayStatistics/AccIgnitionDayStatistics.html"
+     }
+    ]
+   },
+   {
+    "name": "driverReport",
+    "lang": "Driver RPT",
+    "subPrivi": [
+     {
+      "name": "driverReport-summary",
+      "lang": "Resumen de la tarjeta perforada del controlador",
+      "url": "StatisticalReports/drivingBehavior_unknow.html?pageType=1"
+     },
+     {
+      "name": "driverReport-detail",
+      "lang": "Detalle de la tarjeta perforada del controlador",
+      "url": "StatisticalReports/drivingBehavior_unknow.html?pageType=2"
+     },
+     {
+      "name": "identityCollectionRpt",
+      "lang": "Colección de identidades RPT",
+      "url": "StatisticalReports/driverInfoCollection.html?rtype=2"
+     }
+    ]
+   },
+   {
+    "name": "supervisionReportChengWei",
+    "lang": "RPT de control conjunto de red",
+    "subPrivi": [
+     {
+      "name": "supervision_chengwei_alarm",
+      "lang": "Procesamiento de alarma de clave",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?objectType=chengweiAlarm"
+     },
+     {
+      "name": "supervision_chengwei_offline",
+      "lang": "Procesamiento de desplazamiento sin conexión",
+      "url": "SupervisionReportChengWei/supervision_alarm.html?rtype=2&pageType=2"
+     },
+     {
+      "name": "supervision_chengwei_tired",
+      "lang": "Procesamiento de conducción por fatiga",
+      "url": "SupervisionReportChengWei/supervision_alarm.html?rtype=2&pageType=3"
+     },
+     {
+      "name": "supervision_chengwei_night",
+      "lang": "Procesamiento de operaciones matutinas",
+      "url": "SupervisionReportChengWei/supervision_alarm.html?rtype=2&pageType=4"
+     },
+     {
+      "name": "supervision_chengwei_speed",
+      "lang": "Procesamiento de exceso de velocidad",
+      "url": "SupervisionReportChengWei/supervision_alarmEx.html?rtype=2&pageType=5"
+     },
+     {
+      "name": "supervision_chengwei_speed_summary",
+      "lang": "Resumen de exceso de velocidad del vehículo",
+      "url": "SupervisionReportChengWei/supervision_overSpeed_summary.html?rtype=2"
+     },
+     {
+      "name": "supervision_chengwei_speed_summary_com",
+      "lang": "Resumen de exceso de velocidad de la empresa",
+      "url": "SupervisionReportChengWei/supervision_overSpeed_summary_company.html"
+     },
+     {
+      "name": "supervision_chengwei_unline",
+      "lang": "Vehículos fuera de línea",
+      "url": "SupervisionReportChengWei/supervision_unonline.html"
+     },
+     {
+      "name": "supervision_chengwei_violation",
+      "lang": "Resumen de infracciones de vehículos",
+      "url": "SupervisionReportChengWei/supervision_violation.html?rtype=2"
+     },
+     {
+      "name": "supervision_chengwei_violation_com",
+      "lang": "Resumen de infracciones de la empresa",
+      "url": "SupervisionReportChengWei/supervision_violation_company.html"
+     }
+    ]
+   },
+   {
+    "name": "pos_analy",
+    "lang": "Análisis de posicionamiento RPT",
+    "subPrivi": [
+     {
+      "name": "offline-detail",
+      "lang": "RPT detallado del vehículo sin conexión",
+      "url": "StatisticalReports/offline_detail.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "pos-passrate",
+      "lang": "RPT de velocidad de posicionamiento del vehículo",
+      "url": "StatisticalReports/vehi_pos_passrate.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "drift-rate",
+      "lang": "Tabla de estadísticas de deriva del vehículo",
+      "url": "StatisticalReports/vehi_drift_sum.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "drift-rate-detail",
+      "lang": "Medidor de desviación del vehículo",
+      "url": "StatisticalReports/vehi_drift_detail.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "company-drift-rate",
+      "lang": "Company Drift Rate Statistics Table",
+      "url": "StatisticalReports/company_drift_rate_sum.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "integrity-rate-sum",
+      "lang": "RPT de integridad de la pista del vehículo",
+      "url": "StatisticalReports/vehi_integrity_rate_sum.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "track-accross-sky",
+      "lang": "Incomplete Report Of Cross Sky Trajectory RPT",
+      "url": "StatisticalReports/trackAccrossSky/trackAccrossSky.html"
+     },
+     {
+      "name": "integrity-rate-detail",
+      "lang": "Detalle de pérdida de trayectoria del vehículo",
+      "url": "StatisticalReports/vehi_integrity_rate_detail.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "gps-online-rate-range",
+      "lang": "Online Rate Report",
+      "url": "StatisticalReports/pos_analy_unknow.html?rtype=2&objectType=1&pageType=5"
+     },
+     {
+      "name": "gps-online-rate",
+      "lang": "report_login_rate_detail",
+      "url": "StatisticalReports/pos_analy_unknow.html?rtype=2&objectType=1&pageType=2"
+     },
+     {
+      "name": "Monthly_report_on_online_rate",
+      "lang": "Informe mensual sobre la tarifa online",
+      "url": "StatisticalReports/pos_analy_unknow.html?pageType=1"
+     },
+     {
+      "name": "Online_rate_month_report",
+      "lang": "Informe mensual de tarifas en línea",
+      "url": "StatisticalReports/pos_analy_unknow.html?pageType=4"
+     },
+     {
+      "name": "data_analysis_month_report",
+      "lang": "Data Analysis Monthly Report",
+      "url": "StatisticalReports/dataAnalysisMonthReport/data_analysis_month_report.html?rtype=2&objectType=1"
+     }
+    ]
+   },
+   {
+    "name": "alarm",
+    "lang": "Alarmas",
+    "subPrivi": [
+     {
+      "name": "key-alarm-detail",
+      "lang": "Consulta de alarma de clave",
+      "url": "StatisticalReports/focus_alarm_detail.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "alarm-detail",
+      "lang": "Consulta",
+      "url": "StatisticalReports/alarm_detail.html?rtype=2&objectType=1"
+     }
+    ]
+   },
+   {
+    "name": "login",
+    "lang": "En Linea / Fuera de Linea",
+    "subPrivi": [
+     {
+      "name": "login-summary",
+      "lang": "Resumen",
+      "url": "StatisticalReports/login_summary.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "login-detail",
+      "lang": "Detalle",
+      "url": "StatisticalReports/login_detail.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "login_report_Statistics",
+      "lang": "Informe estadístico",
+      "url": "StatisticalReports/loginStatisticsSwitch.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "loginRate-detail",
+      "lang": "Estadísticas de tarifas en línea RPT diario",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?objectType=6"
+     },
+     {
+      "name": "loginRate_summary",
+      "lang": "Tabla resumen de tarifas en línea",
+      "url": "StatisticalReports/loginRateSummary.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "vehicle_offline",
+      "lang": "Vehicle Offline Report",
+      "url": "StatisticalReports/vehicleOffline/vehicle_offline.html"
+     }
+    ]
+   },
+   {
+    "name": "media",
+    "lang": "Multimedia",
+    "subPrivi": [
+     {
+      "name": "vehiclePhotos-detail",
+      "lang": "Photos (new)",
+      "url": "StatisticalReports/vehiclePhotos_detail.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "vehicleAudio-detail",
+      "lang": "Audio (new)",
+      "url": "StatisticalReports/vehicleAudio_detail.html?rtype=1&objectType=1"
+     },
+     {
+      "name": "vehicleVideo-detail",
+      "lang": "Video (New)",
+      "url": "StatisticalReports/vehicleVideo_detail.html?rtype=1&objectType=1"
+     }
+    ]
+   },
+   {
+    "name": "data",
+    "lang": "Consulta de Data",
+    "subPrivi": [
+     {
+      "name": "data-detail",
+      "lang": "Consulta de data Reportada",
+      "url": "StatisticalReports/data_detail.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "sms-detail-new",
+      "lang": "Issued Info Detail RPT",
+      "url": "StatisticalReports/sms_detail_new.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "sms-detail",
+      "lang": "Detalle de Info. Emitida",
+      "url": "StatisticalReports/sms_detail.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "driveRecorderQuery",
+      "lang": "Drive Recorder RPT",
+      "url": "StatisticalReports/driveRecorderQuery2.html?rtype=2&objectType=1"
+     }
+    ]
+   },
+   {
+    "name": "online",
+    "lang": "RET de comportamiento del usuario",
+    "subPrivi": [
+     {
+      "name": "userOnline-summary",
+      "lang": "OL Time Statistics RPT",
+      "url": "StatisticalReports/userOnline_summary.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "userOnline-detail",
+      "lang": "User Login Query RPT",
+      "url": "StatisticalReports/userOnline_detail.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "user-log",
+      "lang": "Registro de Acciones Usuario",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?rtype=2&objectType=8"
+     },
+     {
+      "name": "userOperation-summary",
+      "lang": "Resumen de acciones del usuario",
+      "url": "StatisticalReports/userOperation_summary.html"
+     },
+     {
+      "name": "userMedia-log",
+      "lang": "Detalles de los medios del usuario",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?rtype=2&objectType=9"
+     },
+     {
+      "name": "userMedia-summary",
+      "lang": "Resumen de medios del usuario",
+      "url": "StatisticalReports/userMedia_summary.html"
+     },
+     {
+      "name": "vehicleModify-detail",
+      "lang": "Mantenimiento del vehículo y registros de cambio",
+      "url": "StatisticalReports/vehicleModify_detail.html?rtype=2"
+     },
+     {
+      "name": "deviceModify-detail",
+      "lang": "Informe de cambio de dispositivo",
+      "url": "StatisticalReports/deviceModify_detail.html"
+     },
+     {
+      "name": "emailPushRecord",
+      "lang": "Registro de envío de correo",
+      "url": "StatisticalReports/email_push_record.html?rtype=2&objectType=1"
+     }
+    ]
+   },
+   {
+    "name": "fence",
+    "lang": "Geocerca",
+    "subPrivi": [
+     {
+      "name": "fence-summary",
+      "lang": "Geocerca Stadisticas",
+      "url": "StatisticalReports/fence_summary.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "fence-detail",
+      "lang": "Geocerca Tiempos",
+      "url": "StatisticalReports/fence_detail.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "fence-detail-plus",
+      "lang": "Entry and Exit Area Detail",
+      "url": "StatisticalReports/fence_detail_plus.html?rtype=2&objectType=1"
+     }
+    ]
+   },
+   {
+    "name": "oil",
+    "lang": "Combustible",
+    "subPrivi": [
+     {
+      "name": "oil-summary",
+      "lang": "Resumen de Combustible",
+      "url": "StatisticalReports/oil_summary.html?rtype=3&objectType=1"
+     },
+     {
+      "name": "oilTrack-detail",
+      "lang": "Detalle de Combustible",
+      "url": "StatisticalReports/oilTrack_detail.html?rtype=3&objectType=1"
+     },
+     {
+      "name": "oilException-detail",
+      "lang": "Combustible Abnormal",
+      "url": "StatisticalReports/oilException_detail.html?rtype=3&objectType=1"
+     },
+     {
+      "name": "oilTrack-curve",
+      "lang": "Curva de consumo de combustible RPT",
+      "url": "StatisticalReports/oilTrackCurve-page.html?rtype=3&objectType=1"
+     },
+     {
+      "name": "oilTrack-dayMonth-detail",
+      "lang": "Combustible diario / mensual RPT",
+      "url": "StatisticalReports/oilFuelDetail-page.html?rtype=2&objectType=1"
+     }
+    ]
+   },
+   {
+    "name": "temp",
+    "lang": "Temperatura RPT",
+    "subPrivi": [
+     {
+      "name": "temp-summary",
+      "lang": "Estadísticas de alarma de temperatura",
+      "url": "StatisticalReports/temp_summary.html?rtype=3&objectType=1"
+     },
+     {
+      "name": "tempTrack-detail",
+      "lang": "Programa de temperatura dinámica",
+      "url": "StatisticalReports/tempTrack_detail.html?rtype=3&objectType=1"
+     },
+     {
+      "name": "tempException-detail",
+      "lang": "Detalles de sobretemperatura de temperatura",
+      "url": "StatisticalReports/tempException_detail.html?rtype=3&objectType=1"
+     }
+    ]
+   },
+   {
+    "name": "forwardReverse",
+    "lang": "RPT hacia adelante y hacia atrás",
+    "subPrivi": [
+     {
+      "name": "forwardReverseDetail",
+      "lang": "Detalle hacia adelante y hacia atrás",
+      "url": "StatisticalReports/forwardReverseAlarmDetail.html?rtype=2"
+     },
+     {
+      "name": "forwardReverseSummary",
+      "lang": "Resumen inverso hacia adelante",
+      "url": "StatisticalReports/forwardReverseAlarmSummary.html?rtype=2"
+     },
+     {
+      "name": "forwardReverseTrackDetail",
+      "lang": "Detalle de la pista hacia adelante y hacia atrás",
+      "url": "StatisticalReports/forwardReverseTrackDetail.html"
+     }
+    ]
+   },
+   {
+    "name": "io",
+    "lang": "IO Alarm RPT",
+    "subPrivi": [
+     {
+      "name": "io-summary",
+      "lang": "IO Alarm Statistics RPT",
+      "url": "StatisticalReports/io_summary.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "io-detail",
+      "lang": "IO Alarm Query RPT",
+      "url": "StatisticalReports/io_detail.html?rtype=2&objectType=1"
+     }
+    ]
+   },
+   {
+    "name": "doorMagnetic",
+    "lang": "Door Magnetic Status Alarm RPT",
+    "subPrivi": [
+     {
+      "name": "door_magnetic_summary",
+      "lang": "Door Magnetic Status Alarm Summary",
+      "url": "StatisticalReports/doorMagnetic/door_magnetic_summary.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "door_magnetic_detail",
+      "lang": "Door Magnetic Status Alarm Detail",
+      "url": "StatisticalReports/doorMagnetic/door_magnetic_detail.html?rtype=2&objectType=1"
+     }
+    ]
+   },
+   {
+    "name": "gSensor",
+    "lang": "G-Sensor RPT",
+    "subPrivi": [
+     {
+      "name": "g_sensor-summary",
+      "lang": "Estadísticas de alarma del sensor G",
+      "url": "StatisticalReports/g_sensor_Alarm_summary.html?rtype=2&objectType=1"
+     },
+     {
+      "name": "g_sensor-detail",
+      "lang": "Detalle de alarma del sensor G",
+      "url": "StatisticalReports/g_sensor_Alarm_detail.html?rtype=2&objectType=1"
+     }
+    ]
+   },
+   {
+    "name": "load",
+    "lang": "Load Report",
+    "subPrivi": [
+     {
+      "name": "loadTrack-detail",
+      "lang": "Dynamic Load Track Detail",
+      "url": "StatisticalReports/loadTrack_detail.html?rtype=3&objectType=1"
+     },
+     {
+      "name": "loadException-detail",
+      "lang": "Load change schedule",
+      "url": "StatisticalReports/loadException_detail.html?rtype=3&objectType=1"
+     }
+    ]
+   },
+   {
+    "name": "passenger",
+    "lang": "Passenger Statistics Report",
+    "subPrivi": [
+     {
+      "name": "passenger-detail",
+      "lang": "Passenger Statistics Details (1078)",
+      "url": "StatisticalReports/passenger_detail.html?objectType=1"
+     },
+     {
+      "name": "passenger_summary",
+      "lang": "Passenger Statistics Summary Table (1078)",
+      "url": "StatisticalReports/passenger_summary.html?objectType=2"
+     },
+     {
+      "name": "people-summary",
+      "lang": "Resumen de estadísticas de pasajeros",
+      "url": "StatisticalReports/people_summary.html?rtype=3&objectType=1"
+     },
+     {
+      "name": "people-detail",
+      "lang": "Consulta de Estadísticas de Pasajeros",
+      "url": "StatisticalReports/people_detail.html?rtype=3&objectType=1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "yunying",
+  "url": "OperationManagement/OperationManagement.html",
+  "privi": 3,
+  "subPrivi": [
+   {
+    "name": "AllVehicleInfo",
+    "lang": "Vehiculo",
+    "url": "OperationManagement/AllVehicleInfo.html"
+   },
+   {
+    "name": "VehicleTeamZtree",
+    "lang": "Grupo",
+    "url": "OperationManagement/VehicleTeam_ztree.html"
+   },
+   {
+    "name": "AllDriverInfo",
+    "lang": "DriverInfo",
+    "url": "OperationManagement/AllDriverInfo.html"
+   },
+   {
+    "name": "AllUserInfo",
+    "lang": "Usuario",
+    "url": "OperationManagement/AllUserInfo.html"
+   },
+   {
+    "name": "AllRoleInfo",
+    "lang": "rol",
+    "url": "OperationManagement/AllRoleInfo.html"
+   },
+   {
+    "name": "AllCompanyInfo",
+    "lang": "Empresa",
+    "url": "OperationManagement/AllCompanyInfo.html"
+   },
+   {
+    "name": "AllRegionInfoV9",
+    "lang": "Información de la región",
+    "url": "OperationManagement/region/AllRegionInfoV9.html"
+   },
+   {
+    "name": "AllDeviceInfo",
+    "lang": "Dispositivo",
+    "url": "OperationManagement/AllDeviceInfo.html"
+   },
+   {
+    "name": "AllSIMInfo",
+    "lang": "Tarjeta SIM",
+    "url": "OperationManagement/AllSIMInfo.html"
+   },
+   {
+    "name": "AllDrivingCertificate",
+    "lang": "Licencias de Conducir",
+    "url": "OperationManagement/AllDrivingCertificate.html"
+   },
+   {
+    "name": "AllTransportCertificate",
+    "lang": "Manejo de Certificados de Transporte",
+    "url": "OperationManagement/AllTransportCertificate.html"
+   },
+   {
+    "name": "AllSafeInfo",
+    "lang": "Asegurador",
+    "url": "OperationManagement/AllSafeInfo.html"
+   },
+   {
+    "name": "AllVehicleRepair",
+    "lang": "Gestión de mantenimiento",
+    "url": "OperationManagement/AllVehicleRepair.html"
+   },
+   {
+    "name": "MaturityInfo",
+    "lang": "Expiration Reminder",
+    "url": "OperationManagement/MaturityInfo.html"
+   },
+   {
+    "name": "AnnouncementNotice",
+    "lang": "Aviso de anuncio",
+    "url": "OperationManagement/AnnouncementNotice.html"
+   },
+   {
+    "name": "BannerManagement",
+    "lang": "Gestión de banners",
+    "url": "OperationManagement/BannerManagement.html"
+   },
+   {
+    "name": "AllUpkeepInfo",
+    "lang": "Maintenance Management",
+    "url": "OperationManagement/UpkeepManage/AllUpkeepInfo.html"
+   },
+   {
+    "name": "customMenuGroup",
+    "lang": "Custom Menu Group",
+    "url": "OperationManagement/customMenuGroup/AllMenuGroup.html"
+   },
+   {
+    "name": "commonUseFunction",
+    "lang": "Common Use",
+    "url": "OperationManagement/commonUseFunction/AllFunction.html"
+   }
+  ]
+ },
+ {
+  "name": "guize",
+  "url": "RulesManagement/RulesManagement.html",
+  "privi": 5
+ },
+ {
+  "name": "waybill",
+  "url": "ElectronicWaybillManagement/ElectronicWaybillManagement.html",
+  "privi": 20,
+  "subPrivi": [
+   {
+    "name": "Department",
+    "lang": "Administración de departamento",
+    "url": "ElectronicWaybillManagement/Department.html"
+   },
+   {
+    "name": "approvalProcess",
+    "lang": "Approval Process",
+    "url": "ElectronicWaybillManagement/approvalProcess.html"
+   },
+   {
+    "name": "approvalProcessNew",
+    "lang": "Approval Process (Upgrade)",
+    "url": "ElectronicWaybillManagement/approvalProcessNew.html"
+   },
+   {
+    "name": "dispatchProcess",
+    "lang": "Dispatch process",
+    "url": "ElectronicWaybillManagement/dispatchProcess.html"
+   },
+   {
+    "name": "VehicleDynamic",
+    "lang": "Vehicle Dynamics",
+    "url": "ElectronicWaybillManagement/VehicleDynamic.html"
+   },
+   {
+    "name": "ApplyForUseCar",
+    "lang": "Aplicación del vehículo",
+    "url": "ElectronicWaybillManagement/ApplyForUseCar.html"
+   },
+   {
+    "name": "Examine",
+    "lang": "Road Bill Approval",
+    "url": "ElectronicWaybillManagement/Examine.html"
+   },
+   {
+    "name": "AllotCar",
+    "lang": "Programación del vehículo",
+    "url": "ElectronicWaybillManagement/AllotCar.html"
+   },
+   {
+    "name": "VehicleCard",
+    "lang": "Tarjeta perforada del vehículo",
+    "url": "ElectronicWaybillManagement/VehicleCard.html?objectType=1"
+   }
+  ]
+ },
+ {
+  "name": "server",
+  "url": "ServerManagement/ServerManagement.html",
+  "privi": 6
+ }
+]
