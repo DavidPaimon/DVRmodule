@@ -1,0 +1,361 @@
+- safeDashboard |  | SafeDashboardManagement/SafeDashboard2 | privi=24
+- weizhi |  | LocationManagement/Location | privi=25
+- group_monitor |  |  | privi=31
+- safety_monitor | AI Safe | safety-monitor/safety-monitor.html | privi=28
+- playback |  | SafeDashboardManagement/Playback.html?roleType=1 | privi=26
+- multi_track |  |  | privi=32
+- safety | Seguridad activa | SafeDashboardManagement/SafetyManagement.html | privi=27
+  - subiaoAlarmHandle | Mango de seguridad activa |  | privi=
+    - safeAlarmHandle | Mango de seguridad activa | StatisticalReports/swtichVehiNetInPage.html?objectType=7 | privi=
+    - safeAlarmAppeal | Active Safety Alarm Appeal | StatisticalReports/alarmAppeal/safeAlarmAppeal.html?pageType=1 | privi=
+    - safeAlarmAppealAudit | Active Safety Alarm Appeal Audit | StatisticalReports/alarmAppeal/safeAlarmAppeal.html?pageType=2 | privi=
+    - comprehensiveSafeKeyAlarmReport | Comprehensive Key Alarm RPT | safeStatisticalReports/comprehensiveKeyAlarm/comprehensiveSafeKeyAlarmReport.html | privi=
+    - safeAlarm_performance | Consulta de seguridad activa | StatisticalReports/safeAlarm_performance.html | privi=
+    - alarmFalsePositiveQuery | Alarm false positive query | StatisticalReports/alarmFalsePositiveQuery/alarmFalsePositiveQuery.html | privi=
+    - ticketHandle | Ticket Handling | StatisticalReports/ticketHandle/ticketHandle.html | privi=
+    - ticketFile | Ticket File | StatisticalReports/ticketFile/ticketFile.html | privi=
+  - driverAbnormal | Identificación del controlador RPT |  | privi=
+    - drivingBehavior-unknow | Identificación del controlador RPT | StatisticalReports/drivingBehavior_unknow.html?pageType=0 | privi=
+    - safeAlarm-performance-driver | Consulta de evidencia de identificación del conductor | StatisticalReports/drivingBehavior_unknow.html?pageType=3 | privi=
+  - subiaoSafety | Evidencia de seguridad activa |  | privi=
+    - subiao-abnormality-report | Evidencia de conducción anormal | StatisticalReports/swtichVehiNetInPage.html?objectType=2 | privi=
+    - subiao-tire-report | Evidencia de alarma de presión de neumáticos | StatisticalReports/swtichVehiNetInPage.html?objectType=3 | privi=
+    - subiao-rear-report | Evidencia de vigilancia de puntos ciegos | StatisticalReports/swtichVehiNetInPage.html?objectType=4 | privi=
+    - fierce-driving-report | Centro de pruebas de conducción intensa | StatisticalReports/swtichVehiNetInPage.html?objectType=11 | privi=
+    - satellite-position-report | Centro de pruebas de posicionamiento de satélites | StatisticalReports/swtichVehiNetInPage.html?objectType=12 | privi=
+    - intelligent-testing-report | Centro de pruebas de pruebas inteligentes | StatisticalReports/swtichVehiNetInPage.html?objectType=13 | privi=
+    - driver-identification-evidence | Centro de pruebas de identificación de conductores | StatisticalReports/swtichVehiNetInPage.html?objectType=15 | privi=
+    - vehicle-operation-monitoring-evidence | Centro de pruebas de supervisión de la operación del vehículo | StatisticalReports/swtichVehiNetInPage.html?objectType=16 | privi=
+    - equipment-failure-monitoring-evidence | Centro de evidencia de monitoreo de fallas de equipos | StatisticalReports/swtichVehiNetInPage.html?objectType=17 | privi=
+    - fierce-driving-io-report | IO Alarm Evidence Center | StatisticalReports/swtichVehiNetInPage.html?objectType=fierceDrivingIo | privi=
+  - subiaoarmSummary | Análisis de alarma |  | privi=
+    - subiao-companyArm-report | Análisis de alarmas empresariales | StatisticalReports/companyArmSummary_subiao.html | privi=
+    - subiao-vehicleArm-report | Análisis de alarma del vehículo | StatisticalReports/vehicleArmSummary_subiao.html | privi=
+    - subiao-driverArm-report | Análisis de alarma del controlador | StatisticalReports/driverArmSummary_subiao.html | privi=
+    - subiao-vehicleType-report | Vehicle Types Analysis | StatisticalReports/vehicleTypeSummary_subiao.html | privi=
+    - Unreported_attachment_alarm | Unreported attachment alarm analysis | StatisticalReports/noAttachmentAlarmDetail/noAttachmentAlarmDetail.html | privi=
+    - Unalarmed_mileage_analysis | Unalarmed mileage analysis | StatisticalReports/UnalarmedMileageAnalysis/UnalarmedMileageAnalysis.html | privi=
+  - subiaoarmPortrait | Retrato de riesgo de seguridad activo |  | privi=
+    - subiao-vehicleRiskPortrait | Riesgo del vehículo | StatisticalReports/vehiclePortrait.html | privi=
+    - subiao-corporateRiskPortrait | Riesgo corporativo | StatisticalReports/companyPortrait.html | privi=
+    - subiao-driverRiskPortrait | Riesgo del conductor | StatisticalReports/driverPortrait.html | privi=
+    - subiao-driverGrade-report | Calificación del controlador RPT | StatisticalReports/driverGradeSummary_subiao.html | privi=
+    - subiao-vehicleGrade-report | Calificación del vehículo RPT | StatisticalReports/driverGradeSummary_subiao.html?objectType=1 | privi=
+    - subiao-companyGrade-report | Informe de puntuación empresarial | StatisticalReports/driverGradeSummary_subiao.html?objectType=2 | privi=
+    - subiao-gradeStandard | Calificación | StatisticalReports/gradeDesciption.html | privi=
+  - subiaoarmReport | RPT de seguridad |  | privi=
+    - subiao-companyConReport | Co.Control Rpt | StatisticalReports/companyConReport.html | privi=
+    - subiao-companySafetyReport | Co.Safety Rpt | StatisticalReports/companySafetyReport.html | privi=
+    - subiao-vehicleSafetyReport | Vehicle Safety Rpt | StatisticalReports/vehicleSafetyReport.html | privi=
+    - subiao-companyComplexReport | CO. ComplexRpt | StatisticalReports/companyComplexReport.html | privi=
+  - cycle | Personalizar OperationReport |  | privi=
+    - daily_rpt | Personalizar RPT diario | StatisticalReports/exportDailyRpt.html | privi=
+    - weekly_rpt | Personalizar el RPT semanal | StatisticalReports/exportWeeklyRpt.html | privi=
+    - monthly_rpt | Personalizar RPT mensual | StatisticalReports/exportMonthlyRpt.html | privi=
+- dirtTruck |  | DirtTruckManagement/StatisticalReports.html | privi=55
+  - dirtTruckBase | INFORMACIÓN BÁSICA |  | privi=
+    - muckVehiCertificateManagement | Vehicle Certificate Management | DirtTruckManagement/MuckVehiCertificate/AllMuckVehiCertificateInfo.html?objectType=7 | privi=
+    - muckCertificateManagement | Muck Certificate Management | DirtTruckManagement/muckCertificateManagement/muckCertificateManagement.html?objectType=7 | privi=
+  - dirtTruckCity | Gestión de la ciudad |  | privi=
+    - siteManagement | Gestión del sitio | DirtTruckManagement/siteManagement/siteManagement.html?objectType=7 | privi=
+    - consumptionSiteManagement | Gestión del sitio de consumo | DirtTruckManagement/consumptionSiteManagement/consumptionSiteManagement.html | privi=
+  - dirtTruckOperation | Operación RPT |  | privi=
+    - muck-truck-track | Detalle del estado operativo | StatisticalReports/muck_track.html?rtype=3&objectType=1 | privi=
+    - Report-Site-Excavation | Informe de excavación del sitio | StatisticalReports/construction_unearthed.html?rtype=2&objectType=1 | privi=
+    - report-amount-soil-collected-consumer-site | Informe del campo del consumidor | StatisticalReports/receiving_unearthed.html?rtype=2&objectType=1 | privi=
+    - report-certificate-record | Certificado emitido / Eliminar registro | StatisticalReports/muck_certificate_record.html?rtype=2&objectType=1 | privi=
+  - dirtTruckTrips | Viaje RPT |  | privi=
+    - Statistics-trip-statistics | Tabla estadística de viajes | StatisticalReports/drivingBehavior_unknow.html?pageType=4 | privi=
+    - Trip-statistics-summary-table | Tabla de resumen de estadísticas de viaje | StatisticalReports/swtichVehiNetInPage.html?rtype=2&objectType=23 | privi=
+    - field_unearthed_volume_report | Field Unearthed Volume RPT | StatisticalReports/muckTruckReport/field_unearthed_volume_report.html | privi=
+    - site_unearthed_volume_report | Site Unearthed Volume RPT | StatisticalReports/muckTruckReport/site_unearthed_volume_report.html | privi=
+  - dirtTruckViolation | Violación RPT |  | privi=
+    - muck-truck-overload-summary | Resumen de alarma de sobrecarga de carga | StatisticalReports/muck_overload_summary.html?rtype=2&objectType=1 | privi=
+    - muck-truck-overload-detail | Detalle de alarma de sobrecarga de carga | StatisticalReports/muck_overload_detail.html?rtype=2&objectType=1 | privi=
+    - muck-truck-cover-summary | Resumen de apertura ilegal del área | StatisticalReports/muck_cover_summary.html?rtype=2&objectType=1 | privi=
+    - muck-truck-cover-detail | Detalle de apertura ilegal del área | StatisticalReports/muck_cover_detail.html?rtype=2&objectType=1 | privi=
+    - muck-truck-lift-summary | Resumen regional de levantamiento ilegal | StatisticalReports/muck_lift_summary.html?rtype=2&objectType=1 | privi=
+    - muck-truck-lift-detail | Detalle de levantamiento ilegal regional | StatisticalReports/muck_lift_detail.html?rtype=2&objectType=1 | privi=
+    - muck-truck-alarm-detail | Detalle de alarma | StatisticalReports/muck_alarm_detail.html?rtype=2&objectType=1 | privi=
+  - EngineeringManagement | Gestión de ingeniería |  | privi=
+    - Project_filing | Archivo de proyecto | DirtTruckManagement/project_filing.html?rtype=2&objectType=1 | privi=
+  - approvalManagement | Gestión de aprobación |  | privi=
+    - approval_process_management | gestión del proceso de aprobación | DirtTruckManagement/approval_process_management.html?rtype=2&objectType=1 | privi=
+    - Engineering_approval | Aprobación de ingeniería | DirtTruckManagement/engineering_approval.html?rtype=2&objectType=1 | privi=
+  - regulatoryAuthoritiesManagement | Autoridades reguladoras |  | privi=
+    - Regulatory_authorities | Autoridades reguladoras | OperationManagement/RegulatoryAuthorities.html?rtype=2&objectType=1 | privi=
+  - blackVehicleListReport | Informe de vehículo de la lista negra |  | privi=
+    - blackVehicleListReportAlarm | Informe de acuerdo de alarma en la lista negra | StatisticalReports/swtichVehiNetInPage.html?objectType=blackVehicle | privi=
+    - blackVehicleListReportEvidence | Informe de evidencia de alarma en la lista negra | DirtTruckManagement/blackVehicleListReportEvidence.html?objectType=blackVehicle | privi=
+- wisdomCar |  | wisdomCarManagement/StatisticalReports.html | privi=60
+  - phoneOrder | CMS |  | privi=
+    - phoneOrder-detail | CMS | wisdomCarManagement/TaxiPhoneOrderManagement/taxiPhoneOrder.html?isWeb=1 | privi=
+    - Common_car_appointment_locations | Ubicaciones de citas de autos comunes | wisdomCarManagement/TaxiPhoneOrderManagement/common_car_appointment_locations.html?isWeb=1 | privi=
+    - Smart_call_station_management | Gestión inteligente de la estación de llamada | wisdomCarManagement/TaxiPhoneOrderManagement/Smart_call_station.html?isWeb=1 | privi=
+    - Passenger_information_management | Gestión de información de pasajeros | wisdomCarManagement/passenger_info_management.html | privi=
+  - taxiOperationReport | Operación RPT |  | privi=
+    - daily-operation | Estadísticas de operaciones diarias | wisdomCarManagement/swtichVehiNetInPage.html?objectType=1 | privi=
+    - monthly_operating | Estadísticas de operaciones mensuales | wisdomCarManagement/swtichVehiNetInPage.html?objectType=2 | privi=
+    - taxi_operation_data_summary | Resumen de datos de ingresos operativos | wisdomCarManagement/swtichVehiNetInPage.html?objectType=7 | privi=
+    - taxi_operation_data_detail | Detalle de datos de ingresos operativos | wisdomCarManagement/swtichVehiNetInPage.html?objectType=6 | privi=
+    - company_operating_high_low_peak | Ingresos máximos de la empresa | wisdomCarManagement/taxi_company_operating_high_low_peak.html | privi=
+    - white_evening_shift_income | Ingresos de la noche blanca | wisdomCarManagement/taxi_white_evening_shift_income.html | privi=
+    - operating_income_ranking | Clasificación de ingresos operativos | wisdomCarManagement/operating_income_ranking.html?rtype=2&objectType=1 | privi=
+    - analysis_when_driving_employees | Análisis al conducir | wisdomCarManagement/driver_hours_analysis.html?objectType=6 | privi=
+    - transportDistanceDistribution | Distribución de la distancia del transporte | wisdomCarManagement/transportDistanceDistribution/transportDistanceDistribution.html?objectType=4 | privi=
+  - Operation_statistics | Operation statistics |  | privi=
+    - Vehicle_operation_time_statistics | Vehicle operation time statistics | wisdomCarManagement/Vehicle_operation_time_statistics/Vehicle_operation_time_statistics.html | privi=
+    - Historical_load_factor_statistics | Historical load factor statistics | wisdomCarManagement/Historical_load_factor/Historical_load_factor.html | privi=
+    - Mileage_summary_statistics | Mileage summary statistics | StatisticalReports/licheng_summary.html?objectType=0&rtype=2&report_905=1 | privi=
+    - Vehicle_online_rate_statistics | Vehicle online rate statistics | wisdomCarManagement/Vehicle_online_rate/Vehicle_online_rate.html | privi=
+    - Working_vehicle_statistics | Working vehicle statistics | wisdomCarManagement/Working_vehicle_statistics/Working_vehicle_statistics.html | privi=
+    - Exception_module_query | Exception module query | wisdomCarManagement/Exception_module_query/Exception_module_query.html | privi=
+    - Group_operation_statistics | Group operation statistics | wisdomCarManagement/Group_operation_statistics/Group_operation_statistics.html | privi=
+    - Group_operation_consolidation_statistics | Group operation consolidation statistics | wisdomCarManagement/Group_operation_statistics/Group_operation_consolidation_statistics.html | privi=
+  - taxiOrder | Pedido RPT |  | privi=
+    - phone_Summer | Resumen de pedido de teléfono RPT | wisdomCarManagement/swtichVehiNetInPage.html?objectType=5 | privi=
+    - phone_Detail | Detalle de pedido telefónico RPT | wisdomCarManagement/swtichVehiNetInPage.html?objectType=8 | privi=
+    - OnDuty_Summer | Turno de verano RPT | wisdomCarManagement/swtichVehiNetInPage.html?objectType=3 | privi=
+    - OnDuty_Detail | Detalle de turno RPT | wisdomCarManagement/swtichVehiNetInPage.html?objectType=4 | privi=
+  - taxiSupervisionReport | Regulación de la industria |  | privi=
+    - taxi-hot-area | Detalle del punto de acceso | wisdomCarManagement/hot_area.html | privi=
+    - taxi-gather-alarm | Recopilar detalles de alarma | wisdomCarManagement/gather_alarm_detail.html | privi=
+    - Cross_regional_operation_schedule | Cross-regional operation schedule | wisdomCarManagement/Cross_regional_operation_schedule.html | privi=
+    - taxi-supervision-lost | Búsqueda de propiedad perdida | wisdomCarManagement/TaxiPhoneOrderManagement/taxiLostGoodsSearch.html?isWeb=1 | privi=
+    - taxi-out-town | Gestión de fuera de la ciudad | wisdomCarManagement/taxi_out_town.html | privi=
+    - taxi-emergency-plan | Emergency dispatch plan management | wisdomCarManagement/taxi_emergency_plan.html | privi=
+    - taxi-emergency_dispatch_execution | Emergency dispatch execution | wisdomCarManagement/emergency_dispatch_execution.html | privi=
+    - taxi-Emergency_dispatch_records | Emergency dispatch records | wisdomCarManagement/emergency_dispatch_records.html | privi=
+    - Information_Release | Publicación de información | wisdomCarManagement/Information_Release.html | privi=
+    - Enterprise_online_rate_monitoring | Enterprise online rate monitoring | StatisticalReports/Enterprise_online_rate_monitoring.html?version=7.33.0.7_20240508 | privi=
+    - Industry_data_analysis | Industry data analysis | wisdomCarManagement/Industry_data_analysis/Industry_data_analysis.html | privi=
+  - alarmStatistics | Alarm Statistics |  | privi=
+    - Anti_hijacking_alarm_report | Anti-hijacking alarm report | wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=1 | privi=
+    - Vehicle_anti_theft_alarm_report | Vehicle anti-theft alarm report | wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=2 | privi=
+    - Passenger_Alarm_Report | Passenger Alarm Report | wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=3 | privi=
+    - Passengers_not_wearing_masks_alarm_report | Passengers not wearing masks alarm report | wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=4 | privi=
+    - Driver_not_wearing_a_mask_alarm_report | Driver not wearing a mask alarm report | wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=7 | privi=
+    - Driver_temperature_abnormality_alarm_report | Driver's temperature abnormality alarm report | wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=5 | privi=
+    - Passenger_temperature_abnormality_alarm_report | Passenger temperature abnormality alarm report | wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=6 | privi=
+    - Passenger_does_not_hit_the_meter_alarm_report | Passenger does not hit the meter alarm report | wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=8 | privi=
+    - Power_outage_alarm_report | Power outage alarm report | wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=9 | privi=
+    - Alarm_report_of_unbuckled_safety_belt | Alarm report of unbuckled safety belt | wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=10 | privi=
+    - Illegal_boarding_and_alighting_alarm_report | Illegal boarding and alighting alarm report | wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=11 | privi=
+  - handOverManage | Gestión de traspasos |  | privi=
+    - Shift_time_configuration | Shift time configuration | wisdomCarManagement/Shift_time_configuration.html | privi=
+    - Shift_record | Shift record | wisdomCarManagement/shift_record.html | privi=
+  - Order_monitoring | Order monitoring |  | privi=
+    - Agent_working_status_monitoring | Agent working status monitoring | wisdomCarManagement/Agent_working_status_monitoring.html | privi=
+  - Multimedia_management | Multimedia management |  | privi=
+    - Capture_pictures | Capture pictures | wisdomCarManagement/Capture_pictures.html | privi=
+    - Multimedia_retrieval | Multimedia retrieval | wisdomCarManagement/Multimedia_retrieval.html | privi=
+  - taxiQualityServiceReport | Calidad de servicio |  | privi=
+    - taxi-complaint | Gestión de quejas | wisdomCarManagement/taxi_complaint.html | privi=
+    - Driver_Complaint_Statistics | Driver Complaint Statistics | wisdomCarManagement/driverViolationComplaints.html | privi=
+    - service_Evaluation_Details_Report | Detalles de la evaluación del servicio RPT | wisdomCarManagement/swtichVehiNetInPage.html?objectType=9 | privi=
+    - service_evaluation_summary_report | Resumen de evaluación del servicio RPT | wisdomCarManagement/swtichVehiNetInPage.html?objectType=10 | privi=
+  - query_count | Estadísticas de consultas |  | privi=
+    - Capacity_Statistics_of_Key_Regions | Capacity Statistics of Key Regions | wisdomCarManagement/Capacity_Statistics_of_Key_Regions.html | privi=
+    - Comparison_of_hailing_and_cruise_cars | Comparison of car-hailing and cruise cars | wisdomCarManagement/Comparison_of_hailing_and_cruise_cars.html | privi=
+  - taxiDriverEvaluationReport | Gestión del índice de evaluación del conductor |  | privi=
+    - Driver_indicator_version_management | Gestión de versiones del índice de evaluación del controlador | wisdomCarManagement/Driver_indicator_version_management.html | privi=
+    - Driver_index_classification_management | Gestión de clasificación de índices de controladores | wisdomCarManagement/Driver_index_classification_management.html | privi=
+    - Driver_index_item_management | Gestión de elementos del índice del controlador | wisdomCarManagement/Driver_index_item_management.html | privi=
+    - Driver_evaluation_score_level_management | Gestión del nivel de puntuación de la evaluación del conductor | wisdomCarManagement/evaluationRankManagement.html | privi=
+  - Enterprise_evaluation_index_management | Gestión de índices de evaluación empresarial |  | privi=
+    - Enterprise_index_version_management | Gestión de versiones del índice de evaluación empresarial | wisdomCarManagement/Enterprise_index_version_management.html | privi=
+    - Enterprise_index_classification_management | Gestión de clasificación de índice empresarial | wisdomCarManagement/Enterprise_index_classification_management.html | privi=
+    - Enterprise_index_item_management | Gestión de elementos de índice empresarial | wisdomCarManagement/Enterprise_index_item_management.html | privi=
+    - Enterprise_Evaluation_Score_Management | Gestión del puntaje de evaluación empresarial | wisdomCarManagement/enterpriseEvaluationRankManagement.html | privi=
+  - Driver_credit_assessment | Evaluación crediticia del conductor |  | privi=
+    - Driver_evaluation_score_record | Registro de puntuación de evaluación del conductor | wisdomCarManagement/driver_evaluation_score_record.html | privi=
+    - Assessment_score_monthly_statistics | Monthly statistics of driver evaluation scores | wisdomCarManagement/Assessment_score_monthly_statistics.html | privi=
+    - Driver_evaluation_cycle | Ciclo de evaluación del controlador | wisdomCarManagement/Driver_evaluation_cycle.html | privi=
+    - Driver_evaluation_plan_management | Gestión del plan de evaluación del conductor | wisdomCarManagement/Driver_evaluation_plan_management.html | privi=
+    - Driver_evaluation_result_management | Gestión de resultados de la evaluación del conductor | wisdomCarManagement/Driver_evaluation_result_management.html | privi=
+  - Corporate_reputation_assessment | Evaluación de la reputación corporativa |  | privi=
+    - Enterprise_evaluation_score_record | Registro de puntuación de evaluación empresarial | wisdomCarManagement/enterprise_evaluation_score_record.html | privi=
+    - Enterprise_evaluation_cycle | Ciclo de evaluación empresarial | wisdomCarManagement/Enterprise_evaluation_cycle.html | privi=
+    - Enterprise_evaluation_plan_management | Gestión del plan de evaluación empresarial | wisdomCarManagement/Enterprise_evaluation_plan_management.html | privi=
+    - Enterprise_evaluation_result_management | Gestión de resultados de evaluación empresarial | wisdomCarManagement/Enterprise_evaluation_result_management.html | privi=
+  - Driver_credit_abnormal_warning | Advertencia anormal de crédito del conductor |  | privi=
+    - Driver_warning_threshold_setting | Configuración del umbral de advertencia del conductor | wisdomCarManagement/Driver_warning_threshold_setting.html | privi=
+    - Driver_warning_monitoring | Supervisión de advertencias del conductor | wisdomCarManagement/Driver_warning_monitoring.html | privi=
+    - Driver_warning_analysis | Análisis de advertencias del conductor | wisdomCarManagement/Driver_warning_analysis.html | privi=
+  - Enterprise_credit_abnormal_warning | Alerta temprana anormal de crédito empresarial |  | privi=
+    - Enterprise_warning_threshold_setting | Configuración del umbral de advertencia empresarial | wisdomCarManagement/Enterprise_warning_threshold_setting.html | privi=
+    - Enterprise_early_warning_monitoring | Monitoreo de alerta temprana empresarial | wisdomCarManagement/Enterprise_early_warning_monitoring.html | privi=
+    - Enterprise_warning_analysis | Análisis de alerta temprana empresarial | wisdomCarManagement/Enterprise_warning_analysis.html | privi=
+  - Enterprise_violation_management | Enterprise violation management |  | privi=
+    - Enterprise_violation_records | Enterprise violation records | wisdomCarManagement/Enterprise_violation_records.html | privi=
+    - Enterprise_Violation_Statistics | Estadísticas de infracciones empresariales | wisdomCarManagement/Enterprise_Violation_Statistics_905.html | privi=
+  - Credit_information_release | Publicación de información crediticia |  | privi=
+    - Driver_credit_information_release | Liberación de información crediticia del conductor | wisdomCarManagement/Driver_credit_information_release.html | privi=
+    - Enterprise_credit_information_release | Publicación de información crediticia empresarial | wisdomCarManagement/Enterprise_credit_information_release.html | privi=
+    - Driver_credit_information_inquiry | Consulta de información crediticia del conductor | wechat/module/creditInfor/Driver_credit_information_inquiry.html?lang=zh | privi=
+    - Enterprise_credit_information_inquiry | Consulta de información crediticia empresarial | wechat/module/creditInfor/Enterprise_credit_information_inquiry.html?lang=zh | privi=
+  - reputation_query_statistics | Reputation query statistics |  | privi=
+    - Driver_Credit_File | Archivo de crédito del conductor | wisdomCarManagement/Driver_Credit_File.html | privi=
+    - Enterprise_credit_file | Archivo de crédito empresarial | wisdomCarManagement/Enterprise_credit_file.html | privi=
+    - Driver_annual_reputation_distribution | Distribución de la reputación anual del conductor | wisdomCarManagement/Driver_annual_reputation_distribution.html | privi=
+    - Corporate_annual_reputation_distribution | Distribución de reputación anual corporativa | wisdomCarManagement/Corporate_annual_reputation_distribution.html | privi=
+    - Changes_in_driver_credibility_over_the_years | Cambios en la credibilidad del conductor a lo largo de los años | wisdomCarManagement/Changes_in_driver_credibility_over_years.html | privi=
+    - Changes_in_corporate_reputation_over_the_years | Cambios en la reputación corporativa a lo largo de los años | wisdomCarManagement/Changes_in_corporate_reputation_over_the_years.html | privi=
+    - Statistics_on_bad_behavior_of_drivers | Estadísticas sobre el mal comportamiento de los conductores | wisdomCarManagement/Statistics_on_bad_behavior_of_drivers.html | privi=
+    - Statistics_of_corporate_bad_behavior | Estadísticas de mal comportamiento empresarial | wisdomCarManagement/Statistics_of_corporate_bad_behavior.html | privi=
+  - IntegrityManagement | Integrity_management |  | privi=
+    - Driver_integrity_file | Archivo de integridad del controlador | wisdomCarManagement/driver_integrity_management.html | privi=
+    - Passenger_integrity_management | Archivo de integridad del pasajero | wisdomCarManagement/passenger_integrity_management.html | privi=
+    - Driver_bad_record | Registro incorrecto del conductor | wisdomCarManagement/driver_bad_record.html | privi=
+    - Passenger_bad_record | Registro incorrecto del pasajero | wisdomCarManagement/passenger_bad_record.html | privi=
+  - Dynamic_audit_system | Sistema de auditoría dinámico |  | privi=
+    - Audit_task_management | Gestión de tareas de auditoría | wisdomCarManagement/audit_task_management.html | privi=
+    - Abnormal_vehicle_info_record | Registro de información del vehículo anormal | wisdomCarManagement/abnormal_vehicle_info_record.html | privi=
+    - Abnormal_vehicle_reminder_record | Registro de recordatorio de vehículo anormal | wisdomCarManagement/abnormalVehicleReminderRecord.html | privi=
+    - Online_info_query | Consulta de información en línea | wisdomCarManagement/online_info_query.html | privi=
+    - Audit_task_account | Cuenta de tareas de auditoría | wisdomCarManagement/audit_task_account.html | privi=
+    - Audit_list_management | Gestión de listas de auditoría | wisdomCarManagement/auditListManagement.html | privi=
+  - Cruise_car_freight_management | Gestión de transporte de mercancías de cruceros |  | privi=
+    - Freight_plan_management | Gestión del plan de transporte | wisdomCarManagement/Freight_plan_management.html | privi=
+    - Remote_price_adjustment_management | Gestión remota del ajuste de precios | wisdomCarManagement/Remote_price_adjustment.html | privi=
+    - Issuing_remote_freight_documents | Emitir documentos de transporte a distancia | wisdomCarManagement/Issuing_remote_freight_documents.html | privi=
+    - Tariff_plan_lock | Bloqueo del plan de tarifas | wisdomCarManagement/Tariff_plan_lock.html | privi=
+- tongji |  | StatisticalReports/StatisticalReports.html | privi=2
+  - licheng | Kilometraje |  | privi=
+    - licheng-summary | Resumen de Kilometraje | StatisticalReports/swtichVehiNetInPage.html?rtype=2&objectType=10 | privi=
+    - licheng-dayMonth-detail | Millaje día / mes RPT | StatisticalReports/licheng_detail.html?rtype=2&objectType=1 | privi=
+    - report_liCheng_detail_monthly | Kilometraje Mensual | StatisticalReports/pos_analy_unknow.html?pageType=3 | privi=
+  - driving | Conducir el comportamiento RPT |  | privi=
+    - drivingBehavior-detail | Driving Behavior Query RPT | StatisticalReports/drivingBehavior_detail.html?rtype=2&objectType=1 | privi=
+    - drivingBehavior-summary | Driving Driving Behavior Statistics RPT | StatisticalReports/drivingBehavior_summary.html?rtype=2&objectType=1 | privi=
+  - park | Reporte de Manejo |  | privi=
+    - park-summary | Resumen de Parqueo | StatisticalReports/park_summary.html?rtype=2&objectType=1 | privi=
+    - park-detail | Detalle de Parqueo | StatisticalReports/park_detail.html?rtype=2&objectType=1 | privi=
+    - acc-summary | ACC Ignition Statistics RPT | StatisticalReports/acc_summary.html?rtype=2&objectType=1 | privi=
+    - acc-detail | ACC Ignition Query RPT | StatisticalReports/acc_detail.html?rtype=2&objectType=1 | privi=
+    - Acc_ignition_day_statistics | ACC ignition day statistics | StatisticalReports/AccIgnitionDayStatistics/AccIgnitionDayStatistics.html | privi=
+  - driverReport | Driver RPT |  | privi=
+    - driverReport-summary | Resumen de la tarjeta perforada del controlador | StatisticalReports/drivingBehavior_unknow.html?pageType=1 | privi=
+    - driverReport-detail | Detalle de la tarjeta perforada del controlador | StatisticalReports/drivingBehavior_unknow.html?pageType=2 | privi=
+    - identityCollectionRpt | Colección de identidades RPT | StatisticalReports/driverInfoCollection.html?rtype=2 | privi=
+  - supervisionReportChengWei | RPT de control conjunto de red |  | privi=
+    - supervision_chengwei_alarm | Procesamiento de alarma de clave | StatisticalReports/swtichVehiNetInPage.html?objectType=chengweiAlarm | privi=
+    - supervision_chengwei_offline | Procesamiento de desplazamiento sin conexión | SupervisionReportChengWei/supervision_alarm.html?rtype=2&pageType=2 | privi=
+    - supervision_chengwei_tired | Procesamiento de conducción por fatiga | SupervisionReportChengWei/supervision_alarm.html?rtype=2&pageType=3 | privi=
+    - supervision_chengwei_night | Procesamiento de operaciones matutinas | SupervisionReportChengWei/supervision_alarm.html?rtype=2&pageType=4 | privi=
+    - supervision_chengwei_speed | Procesamiento de exceso de velocidad | SupervisionReportChengWei/supervision_alarmEx.html?rtype=2&pageType=5 | privi=
+    - supervision_chengwei_speed_summary | Resumen de exceso de velocidad del vehículo | SupervisionReportChengWei/supervision_overSpeed_summary.html?rtype=2 | privi=
+    - supervision_chengwei_speed_summary_com | Resumen de exceso de velocidad de la empresa | SupervisionReportChengWei/supervision_overSpeed_summary_company.html | privi=
+    - supervision_chengwei_unline | Vehículos fuera de línea | SupervisionReportChengWei/supervision_unonline.html | privi=
+    - supervision_chengwei_violation | Resumen de infracciones de vehículos | SupervisionReportChengWei/supervision_violation.html?rtype=2 | privi=
+    - supervision_chengwei_violation_com | Resumen de infracciones de la empresa | SupervisionReportChengWei/supervision_violation_company.html | privi=
+  - pos_analy | Análisis de posicionamiento RPT |  | privi=
+    - offline-detail | RPT detallado del vehículo sin conexión | StatisticalReports/offline_detail.html?rtype=2&objectType=1 | privi=
+    - pos-passrate | RPT de velocidad de posicionamiento del vehículo | StatisticalReports/vehi_pos_passrate.html?rtype=2&objectType=1 | privi=
+    - drift-rate | Tabla de estadísticas de deriva del vehículo | StatisticalReports/vehi_drift_sum.html?rtype=2&objectType=1 | privi=
+    - drift-rate-detail | Medidor de desviación del vehículo | StatisticalReports/vehi_drift_detail.html?rtype=2&objectType=1 | privi=
+    - company-drift-rate | Company Drift Rate Statistics Table | StatisticalReports/company_drift_rate_sum.html?rtype=2&objectType=1 | privi=
+    - integrity-rate-sum | RPT de integridad de la pista del vehículo | StatisticalReports/vehi_integrity_rate_sum.html?rtype=2&objectType=1 | privi=
+    - track-accross-sky | Incomplete Report Of Cross Sky Trajectory RPT | StatisticalReports/trackAccrossSky/trackAccrossSky.html | privi=
+    - integrity-rate-detail | Detalle de pérdida de trayectoria del vehículo | StatisticalReports/vehi_integrity_rate_detail.html?rtype=2&objectType=1 | privi=
+    - gps-online-rate-range | Online Rate Report | StatisticalReports/pos_analy_unknow.html?rtype=2&objectType=1&pageType=5 | privi=
+    - gps-online-rate | report_login_rate_detail | StatisticalReports/pos_analy_unknow.html?rtype=2&objectType=1&pageType=2 | privi=
+    - Monthly_report_on_online_rate | Informe mensual sobre la tarifa online | StatisticalReports/pos_analy_unknow.html?pageType=1 | privi=
+    - Online_rate_month_report | Informe mensual de tarifas en línea | StatisticalReports/pos_analy_unknow.html?pageType=4 | privi=
+    - data_analysis_month_report | Data Analysis Monthly Report | StatisticalReports/dataAnalysisMonthReport/data_analysis_month_report.html?rtype=2&objectType=1 | privi=
+  - alarm | Alarmas |  | privi=
+    - key-alarm-detail | Consulta de alarma de clave | StatisticalReports/focus_alarm_detail.html?rtype=2&objectType=1 | privi=
+    - alarm-detail | Consulta | StatisticalReports/alarm_detail.html?rtype=2&objectType=1 | privi=
+  - login | En Linea / Fuera de Linea |  | privi=
+    - login-summary | Resumen | StatisticalReports/login_summary.html?rtype=2&objectType=1 | privi=
+    - login-detail | Detalle | StatisticalReports/login_detail.html?rtype=2&objectType=1 | privi=
+    - login_report_Statistics | Informe estadístico | StatisticalReports/loginStatisticsSwitch.html?rtype=2&objectType=1 | privi=
+    - loginRate-detail | Estadísticas de tarifas en línea RPT diario | StatisticalReports/swtichVehiNetInPage.html?objectType=6 | privi=
+    - loginRate_summary | Tabla resumen de tarifas en línea | StatisticalReports/loginRateSummary.html?rtype=2&objectType=1 | privi=
+    - vehicle_offline | Vehicle Offline Report | StatisticalReports/vehicleOffline/vehicle_offline.html | privi=
+  - media | Multimedia |  | privi=
+    - vehiclePhotos-detail | Photos (new) | StatisticalReports/vehiclePhotos_detail.html?rtype=2&objectType=1 | privi=
+    - vehicleAudio-detail | Audio (new) | StatisticalReports/vehicleAudio_detail.html?rtype=1&objectType=1 | privi=
+    - vehicleVideo-detail | Video (New) | StatisticalReports/vehicleVideo_detail.html?rtype=1&objectType=1 | privi=
+  - data | Consulta de Data |  | privi=
+    - data-detail | Consulta de data Reportada | StatisticalReports/data_detail.html?rtype=2&objectType=1 | privi=
+    - sms-detail-new | Issued Info Detail RPT | StatisticalReports/sms_detail_new.html?rtype=2&objectType=1 | privi=
+    - sms-detail | Detalle de Info. Emitida | StatisticalReports/sms_detail.html?rtype=2&objectType=1 | privi=
+    - driveRecorderQuery | Drive Recorder RPT | StatisticalReports/driveRecorderQuery2.html?rtype=2&objectType=1 | privi=
+  - online | RET de comportamiento del usuario |  | privi=
+    - userOnline-summary | OL Time Statistics RPT | StatisticalReports/userOnline_summary.html?rtype=2&objectType=1 | privi=
+    - userOnline-detail | User Login Query RPT | StatisticalReports/userOnline_detail.html?rtype=2&objectType=1 | privi=
+    - user-log | Registro de Acciones Usuario | StatisticalReports/swtichVehiNetInPage.html?rtype=2&objectType=8 | privi=
+    - userOperation-summary | Resumen de acciones del usuario | StatisticalReports/userOperation_summary.html | privi=
+    - userMedia-log | Detalles de los medios del usuario | StatisticalReports/swtichVehiNetInPage.html?rtype=2&objectType=9 | privi=
+    - userMedia-summary | Resumen de medios del usuario | StatisticalReports/userMedia_summary.html | privi=
+    - vehicleModify-detail | Mantenimiento del vehículo y registros de cambio | StatisticalReports/vehicleModify_detail.html?rtype=2 | privi=
+    - deviceModify-detail | Informe de cambio de dispositivo | StatisticalReports/deviceModify_detail.html | privi=
+    - emailPushRecord | Registro de envío de correo | StatisticalReports/email_push_record.html?rtype=2&objectType=1 | privi=
+  - fence | Geocerca |  | privi=
+    - fence-summary | Geocerca Stadisticas | StatisticalReports/fence_summary.html?rtype=2&objectType=1 | privi=
+    - fence-detail | Geocerca Tiempos | StatisticalReports/fence_detail.html?rtype=2&objectType=1 | privi=
+    - fence-detail-plus | Entry and Exit Area Detail | StatisticalReports/fence_detail_plus.html?rtype=2&objectType=1 | privi=
+  - oil | Combustible |  | privi=
+    - oil-summary | Resumen de Combustible | StatisticalReports/oil_summary.html?rtype=3&objectType=1 | privi=
+    - oilTrack-detail | Detalle de Combustible | StatisticalReports/oilTrack_detail.html?rtype=3&objectType=1 | privi=
+    - oilException-detail | Combustible Abnormal | StatisticalReports/oilException_detail.html?rtype=3&objectType=1 | privi=
+    - oilTrack-curve | Curva de consumo de combustible RPT | StatisticalReports/oilTrackCurve-page.html?rtype=3&objectType=1 | privi=
+    - oilTrack-dayMonth-detail | Combustible diario / mensual RPT | StatisticalReports/oilFuelDetail-page.html?rtype=2&objectType=1 | privi=
+  - temp | Temperatura RPT |  | privi=
+    - temp-summary | Estadísticas de alarma de temperatura | StatisticalReports/temp_summary.html?rtype=3&objectType=1 | privi=
+    - tempTrack-detail | Programa de temperatura dinámica | StatisticalReports/tempTrack_detail.html?rtype=3&objectType=1 | privi=
+    - tempException-detail | Detalles de sobretemperatura de temperatura | StatisticalReports/tempException_detail.html?rtype=3&objectType=1 | privi=
+  - forwardReverse | RPT hacia adelante y hacia atrás |  | privi=
+    - forwardReverseDetail | Detalle hacia adelante y hacia atrás | StatisticalReports/forwardReverseAlarmDetail.html?rtype=2 | privi=
+    - forwardReverseSummary | Resumen inverso hacia adelante | StatisticalReports/forwardReverseAlarmSummary.html?rtype=2 | privi=
+    - forwardReverseTrackDetail | Detalle de la pista hacia adelante y hacia atrás | StatisticalReports/forwardReverseTrackDetail.html | privi=
+  - io | IO Alarm RPT |  | privi=
+    - io-summary | IO Alarm Statistics RPT | StatisticalReports/io_summary.html?rtype=2&objectType=1 | privi=
+    - io-detail | IO Alarm Query RPT | StatisticalReports/io_detail.html?rtype=2&objectType=1 | privi=
+  - doorMagnetic | Door Magnetic Status Alarm RPT |  | privi=
+    - door_magnetic_summary | Door Magnetic Status Alarm Summary | StatisticalReports/doorMagnetic/door_magnetic_summary.html?rtype=2&objectType=1 | privi=
+    - door_magnetic_detail | Door Magnetic Status Alarm Detail | StatisticalReports/doorMagnetic/door_magnetic_detail.html?rtype=2&objectType=1 | privi=
+  - gSensor | G-Sensor RPT |  | privi=
+    - g_sensor-summary | Estadísticas de alarma del sensor G | StatisticalReports/g_sensor_Alarm_summary.html?rtype=2&objectType=1 | privi=
+    - g_sensor-detail | Detalle de alarma del sensor G | StatisticalReports/g_sensor_Alarm_detail.html?rtype=2&objectType=1 | privi=
+  - load | Load Report |  | privi=
+    - loadTrack-detail | Dynamic Load Track Detail | StatisticalReports/loadTrack_detail.html?rtype=3&objectType=1 | privi=
+    - loadException-detail | Load change schedule | StatisticalReports/loadException_detail.html?rtype=3&objectType=1 | privi=
+  - passenger | Passenger Statistics Report |  | privi=
+    - passenger-detail | Passenger Statistics Details (1078) | StatisticalReports/passenger_detail.html?objectType=1 | privi=
+    - passenger_summary | Passenger Statistics Summary Table (1078) | StatisticalReports/passenger_summary.html?objectType=2 | privi=
+    - people-summary | Resumen de estadísticas de pasajeros | StatisticalReports/people_summary.html?rtype=3&objectType=1 | privi=
+    - people-detail | Consulta de Estadísticas de Pasajeros | StatisticalReports/people_detail.html?rtype=3&objectType=1 | privi=
+- yunying |  | OperationManagement/OperationManagement.html | privi=3
+  - AllVehicleInfo | Vehiculo | OperationManagement/AllVehicleInfo.html | privi=
+  - VehicleTeamZtree | Grupo | OperationManagement/VehicleTeam_ztree.html | privi=
+  - AllDriverInfo | DriverInfo | OperationManagement/AllDriverInfo.html | privi=
+  - AllUserInfo | Usuario | OperationManagement/AllUserInfo.html | privi=
+  - AllRoleInfo | rol | OperationManagement/AllRoleInfo.html | privi=
+  - AllCompanyInfo | Empresa | OperationManagement/AllCompanyInfo.html | privi=
+  - AllRegionInfoV9 | Información de la región | OperationManagement/region/AllRegionInfoV9.html | privi=
+  - AllDeviceInfo | Dispositivo | OperationManagement/AllDeviceInfo.html | privi=
+  - AllSIMInfo | Tarjeta SIM | OperationManagement/AllSIMInfo.html | privi=
+  - AllDrivingCertificate | Licencias de Conducir | OperationManagement/AllDrivingCertificate.html | privi=
+  - AllTransportCertificate | Manejo de Certificados de Transporte | OperationManagement/AllTransportCertificate.html | privi=
+  - AllSafeInfo | Asegurador | OperationManagement/AllSafeInfo.html | privi=
+  - AllVehicleRepair | Gestión de mantenimiento | OperationManagement/AllVehicleRepair.html | privi=
+  - MaturityInfo | Expiration Reminder | OperationManagement/MaturityInfo.html | privi=
+  - AnnouncementNotice | Aviso de anuncio | OperationManagement/AnnouncementNotice.html | privi=
+  - BannerManagement | Gestión de banners | OperationManagement/BannerManagement.html | privi=
+  - AllUpkeepInfo | Maintenance Management | OperationManagement/UpkeepManage/AllUpkeepInfo.html | privi=
+  - customMenuGroup | Custom Menu Group | OperationManagement/customMenuGroup/AllMenuGroup.html | privi=
+  - commonUseFunction | Common Use | OperationManagement/commonUseFunction/AllFunction.html | privi=
+- guize |  | RulesManagement/RulesManagement.html | privi=5
+- waybill |  | ElectronicWaybillManagement/ElectronicWaybillManagement.html | privi=20
+  - Department | Administración de departamento | ElectronicWaybillManagement/Department.html | privi=
+  - approvalProcess | Approval Process | ElectronicWaybillManagement/approvalProcess.html | privi=
+  - approvalProcessNew | Approval Process (Upgrade) | ElectronicWaybillManagement/approvalProcessNew.html | privi=
+  - dispatchProcess | Dispatch process | ElectronicWaybillManagement/dispatchProcess.html | privi=
+  - VehicleDynamic | Vehicle Dynamics | ElectronicWaybillManagement/VehicleDynamic.html | privi=
+  - ApplyForUseCar | Aplicación del vehículo | ElectronicWaybillManagement/ApplyForUseCar.html | privi=
+  - Examine | Road Bill Approval | ElectronicWaybillManagement/Examine.html | privi=
+  - AllotCar | Programación del vehículo | ElectronicWaybillManagement/AllotCar.html | privi=
+  - VehicleCard | Tarjeta perforada del vehículo | ElectronicWaybillManagement/VehicleCard.html?objectType=1 | privi=
+- server |  | ServerManagement/ServerManagement.html | privi=6
