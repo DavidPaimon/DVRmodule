@@ -30,6 +30,8 @@ function Form({ screen, initial, onDirtyChange }: { screen: SettingsScreen; init
   const [baseline, setBaseline] = useState<Values>(initial.values)
   const [values, setValues] = useState<Values>(initial.values)
   const [secretSet, setSecretSet] = useState(initial.secretSet)
+  // Cambia tras guardar un secreto para que su control vuelva a mostrar la máscara.
+  const [rev, setRev] = useState(0)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [failed, setFailed] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState<string | null>(null)
@@ -68,6 +70,7 @@ function Form({ screen, initial, onDirtyChange }: { screen: SettingsScreen; init
       await cmsWrite(s.save.action, params)
       setBaseline((b) => ({ ...b, ...Object.fromEntries(s.fields.filter((f) => f.type !== 'secret').map((f) => [f.key, values[f.key]])) }))
       setSecretSet((o) => ({ ...o, ...Object.fromEntries([...changedSecrets].map((k) => [k, true])) }))
+      if (changedSecrets.size) setRev((r) => r + 1)
       setValues((o) => ({ ...o, ...Object.fromEntries([...changedSecrets].map((k) => [k, ''])) }))
       void qc.invalidateQueries({ queryKey: ['sistema', 'ajustes'], refetchType: 'none' })
       toast.success(s.save.success ?? `Se guardó «${s.title}» (${changes} ${changes === 1 ? 'cambio' : 'cambios'}).`)
@@ -116,6 +119,7 @@ function Form({ screen, initial, onDirtyChange }: { screen: SettingsScreen; init
               {fields.map((f) => (
                 <div key={f.key} className={WIDE.has(f.type) ? 'lg:col-span-2' : undefined}>
                   <FieldControl
+                    key={f.type === 'secret' ? `${f.key}:${rev}` : f.key}
                     field={f}
                     value={values[f.key]}
                     error={errors[f.key]}

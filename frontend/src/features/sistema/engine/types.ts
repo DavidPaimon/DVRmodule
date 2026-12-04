@@ -126,11 +126,10 @@ export interface ListScreenDef extends ScreenBase {
   kind: 'list'
   list: ListDef
 }
-export type CustomKey = 'overview' | 'servers' | 'oneClickIp' | 'online' | 'logs' | 'dbMaintenance'
+export type CustomKey = 'overview' | 'oneClickIp' | 'logs' | 'dbMaintenance'
 export interface CustomScreen extends ScreenBase {
   kind: 'custom'
   custom: CustomKey
-  param?: string
 }
 /** Pantalla cuyo servicio del CMS no está accesible desde la pasarela actual. */
 export interface BlockedScreen extends ScreenBase {

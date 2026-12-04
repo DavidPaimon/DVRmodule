@@ -39,8 +39,6 @@ function Detail({ screen, onOpen, onDirty }: { screen: ScreenDef; onOpen: (id: s
           return <LogsScreen />
         case 'dbMaintenance':
           return <DbMaintenanceScreen />
-        default:
-          return null
       }
   }
 }
