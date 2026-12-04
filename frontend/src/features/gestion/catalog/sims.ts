@@ -39,12 +39,9 @@ export const sims: EntityConfig = {
   columns: [
     col('cardNum', 'Número de SIM', 'cardNum', { primary: true }),
     col('vehiIDNO', 'Placa'),
-    col('devIDNO', 'Dispositivo'),
     colMap('status', 'Estado', ESTADO_SIM),
     colMap('install', 'Instalación', INSTALL_OPTIONS),
     col('companyName', 'Empresa', 'companyName'),
-    col('operator', 'Operadora'),
-    colDate('registrationTime', 'Registro'),
     colDate('endTime', 'Vencimiento'),
   ],
   fields,

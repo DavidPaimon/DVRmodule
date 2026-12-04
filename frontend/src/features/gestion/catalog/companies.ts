@@ -1,7 +1,7 @@
 import { md5 } from '../../../shared/lib/md5'
 import { defaultBuild } from '../engine/crud'
 import type { EntityConfig, Field, Row } from '../engine/types'
-import { col, colDateTime, colMap, opt, passwordAction, str } from './common'
+import { col, colMap, opt, passwordAction, str } from './common'
 
 const INDUSTRIA = [
   opt(1, 'Logística'), opt(2, 'Alquiler'), opt(10, 'Mercancías peligrosas'), opt(11, 'Pasajeros'), opt(12, 'Bus'), opt(13, 'Transporte por aplicación'), opt(3, 'Pasajeros (otro)'),
@@ -62,8 +62,6 @@ export const companies: EntityConfig = {
     col('accountName', 'Cuenta principal'),
     col('linkMan', 'Contacto'),
     col('linkPhone', 'Teléfono'),
-    col('area', 'Zona'),
-    colDateTime('updateTime', 'Actualizado'),
   ],
   fields,
   find: { action: 'StandardCompanyAction_findCompany', idParam: 'id', query: { type: 'edit' }, pick: (resp) => (resp.company ?? {}) as Row },

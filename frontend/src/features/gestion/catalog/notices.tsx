@@ -1,4 +1,4 @@
-import type { EntityConfig, Field } from '../engine/types'
+import type { EntityConfig, Field, Row } from '../engine/types'
 import { col, colDateTime, opt, str } from './common'
 import { ChecklistField } from '../engine/ChecklistField'
 

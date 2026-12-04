@@ -21,10 +21,7 @@ export const upkeep: EntityConfig = {
     col('upkeepMileage', 'Cada (km)'),
     col('upkeepDay', 'Cada (días)'),
     colClean('upkeepStatuStr', 'Estado'),
-    col('recentUpkeepMileage', 'Último servicio (km)'),
-    colClean('recentUpkeepDayStr', 'Último servicio (fecha)'),
     col('remindDay', 'Aviso (días)'),
-    col('nextUpkeepMileage', 'Próximo (km)'),
     colClean('nextUpkeepDayStr', 'Próxima fecha'),
   ],
   fields: [

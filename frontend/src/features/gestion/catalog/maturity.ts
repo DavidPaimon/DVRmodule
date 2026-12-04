@@ -2,7 +2,7 @@ import { UserFacingError } from '../engine/errors'
 import type { ActionSpec, EntityConfig, Field, Row, Values } from '../engine/types'
 import { postJsonField } from '../engine/transport'
 import { showDate } from '../engine/values'
-import { col, COLOR_PLACA, colMap, opt, str } from './common'
+import { col, opt, str } from './common'
 
 /** Textos de vencimiento que el CMS devuelve en chino, traducidos. */
 const FRASES: Record<string, string> = {
@@ -11,6 +11,9 @@ const FRASES: Record<string, string> = {
   无任何服务: 'Sin servicio',
   无到期日: 'Sin fecha',
   无保养: 'Sin mantenimiento',
+  无行驶证: 'Sin licencia de circulación',
+  无运输证: 'Sin certificado de operación',
+  无网约车证: 'Sin licencia en línea',
 }
 const ESTADOS: Record<string, string> = {
   行驶证已过期: 'Licencia de circulación vencida',
@@ -23,7 +26,7 @@ export function maturityText(value: unknown): string {
   const s = value === null || value === undefined ? '' : String(value).trim()
   if (!s) return '—'
   if (FRASES[s]) return FRASES[s] as string
-  if (/[㐀-鿿]/.test(s)) return 'Revisar'
+  if (/[㐀-鿿]/.test(s)) return '—'
   const shown = showDate(s)
   return shown === '—' && /^\d{4}-\d{2}-\d{2}/.test(s) ? 'Sin fecha' : /^\d{4}-\d{2}-\d{2}/.test(s) ? shown : s
 }
@@ -102,17 +105,11 @@ export const maturity: EntityConfig = {
   columns: [
     col('vehiIDNO', 'Placa', 'vehiIDNO', { primary: true }),
     col('companyName', 'Empresa'),
-    colMap('plateType', 'Color de la placa', COLOR_PLACA),
     { key: 'safe', header: 'Seguro', render: (r) => maturityText(r.safe) },
     { key: 'driving', header: 'Licencia de circulación', render: (r) => maturityText(r.driving) },
-    { key: 'operating', header: 'Certificado de operación', render: (r) => maturityText(r.operating) },
-    { key: 'repair', header: 'Reparación', render: (r) => maturityText(r.repair) },
     { key: 'service', header: 'Servicio', render: (r) => maturityText(r.service) },
-    { key: 'upkeep', header: 'Mantenimiento', render: (r) => maturityText(r.upkeepExpiredTime) },
     { key: 'sim', header: 'SIM', render: (r) => maturityText(r.sim) },
     { key: 'status', header: 'Estado', render: (r) => maturityStatus(r.status) },
-    col('linkPeople', 'Contacto'),
-    col('linkPhone', 'Teléfono'),
   ],
   fields: [],
   rowActions: [editDates],

@@ -80,8 +80,6 @@ export const users: EntityConfig = {
     col('pnm', 'Empresa'),
     colMap('stu', 'Estado', ESTADO_USUARIO),
     colDateTime('utm', 'Actualizado'),
-    col('phone', 'Teléfono'),
-    col('email', 'Correo'),
     col('roleStr', 'Rol'),
   ],
   fields,

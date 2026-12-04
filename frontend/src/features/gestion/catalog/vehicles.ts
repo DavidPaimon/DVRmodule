@@ -1,7 +1,7 @@
 import { defaultBuild } from '../engine/crud'
 import type { EntityConfig, Field, Row } from '../engine/types'
 import { getPath } from '../engine/values'
-import { COLOR_PLACA, ESTADO_VEHICULO, FILTRO_ESTADO_VEHICULO, TIPO_VEHICULO, col, colClean, colDate, colMap, passwordAction, str } from './common'
+import { COLOR_PLACA, ESTADO_VEHICULO, FILTRO_ESTADO_VEHICULO, TIPO_VEHICULO, col, colDate, colMap, passwordAction, str } from './common'
 
 const num = (name: string, label: string, extra: Partial<Field> = {}): Field => ({ name, label, type: 'number', ...extra })
 const txt = (name: string, label: string, maxLength: number, extra: Partial<Field> = {}): Field => ({ name, label, type: 'text', maxLength, ...extra })
@@ -95,12 +95,9 @@ export const vehicles: EntityConfig = {
     col('vid', 'Placa', 'vid', { primary: true }),
     { key: 'com', header: 'Empresa', render: (r) => str(r, 'com.level') === '2' ? str(r, 'com.companyName') || str(r, 'com.name') : str(r, 'com.name') || '—' },
     colMap('vehicleType', 'Tipo', TIPO_VEHICULO),
-    col('vehicleModel', 'Modelo'),
     { key: 'dev', header: 'Dispositivo', render: (r) => str((getPath(r, 'devList') as Row[] | undefined)?.[0] ?? {}, 'name') || '—' },
-    { key: 'sim', header: 'SIM', render: (r) => str((getPath(r, 'devList') as Row[] | undefined)?.[0] ?? {}, 'simInfo') || '—' },
     { key: 'stu', header: 'Estado', render: (r) => `${ESTADO_VEHICULO.find((o) => o.value === str(r, 'stu'))?.label ?? '—'} · ${r.ol === 1 ? 'En línea' : 'Fuera de línea'}` },
     colDate('itm', 'Instalación'),
-    colClean('stm', 'Fin de servicio'),
   ],
   fields,
   find: { action: 'StandardVehicleAction_findVehicle', idParam: 'id', query: { type: 'edit' }, pick: (resp) => (resp.vehicle ?? {}) as Row },

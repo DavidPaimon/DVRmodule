@@ -66,13 +66,10 @@ export const drivers: EntityConfig = {
   },
   columns: [
     col('name', 'Nombre', 'name', { primary: true }),
-    col('jobNum', 'Nº de trabajo'),
     col('contact', 'Teléfono'),
-    col('cardNumber', 'Documento'),
     col('licenseType', 'Categoría'),
     colDate('validity', 'Vence la licencia'),
     col('company', 'Empresa'),
-    col('vehiIDNO', 'Placa'),
   ],
   fields,
   find: { action: 'StandardDriverAction_findDriver', idParam: 'id', query: { type: 'edit' }, pick: (resp) => (resp.driver ?? {}) as Row },

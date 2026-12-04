@@ -35,15 +35,9 @@ export const drivingCertificates: EntityConfig = {
   list: { action: 'StandardVehicleTravelAction_loadVehicleTravels', ...common.list },
   columns: [
     col('vehiIdno', 'Placa', 'vehiIdno', { primary: true }),
-    col('companyName', 'Empresa'),
     colMap('plateType', 'Color de la placa', COLOR_PLACA),
-    col('travelNumber', 'Número de licencia'),
-    col('natureOfUse', 'Uso'),
-    col('brandModelNumber', 'Modelo'),
-    col('engineNumber', 'Motor'),
     colDate('startTime', 'Vigente desde'),
     colDate('endTime', 'Vence'),
-    col('reminderDays', 'Días de aviso'),
   ],
   fields: [
     plate(),
@@ -86,13 +80,8 @@ export const transportCertificates: EntityConfig = {
   list: { action: 'StandardVehicleTransportAction_loadVehicleTransports', ...common.list },
   columns: [
     col('vehiIdno', 'Placa', 'vehiIdno', { primary: true }),
-    col('companyName', 'Empresa'),
-    col('transportNumber', 'Número de certificado'),
-    col('businessScope', 'Actividad'),
-    col('swipeIssue', 'Autoridad emisora'),
     colDate('startTime', 'Vigente desde'),
     colDate('endTime', 'Vence'),
-    col('reminderDays', 'Días de aviso'),
   ],
   fields: [
     plate(),
@@ -133,12 +122,8 @@ export const insurances: EntityConfig = {
     col('vehiIdno', 'Placa', 'vehiIdno', { primary: true }),
     col('safeCom', 'Aseguradora'),
     col('safeIdno', 'Póliza'),
-    col('safeType', 'Tipo'),
-    col('policyholderName', 'Tomador'),
     colDate('startTime', 'Vigente desde'),
     colDate('endTime', 'Vence'),
-    col('actualPrice', 'Precio'),
-    col('count', 'Días de aviso'),
   ],
   fields: [
     plate(),
@@ -188,11 +173,9 @@ export const repairs: EntityConfig = {
   columns: [
     col('vehiIdno', 'Placa', 'vehiIdno', { primary: true }),
     col('repairType', 'Tipo'),
-    col('repairCompany', 'Taller'),
     colDate('startTime', 'Desde'),
     colDate('endTime', 'Hasta'),
     { key: 'repairFee', header: 'Costo', render: (r) => (typeof r.repairFee === 'number' ? (r.repairFee / 100).toLocaleString('es', { minimumFractionDigits: 2 }) : '—') },
-    col('reminderDays', 'Días de aviso'),
   ],
   fields: [
     plate(),
