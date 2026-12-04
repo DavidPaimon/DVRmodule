@@ -1,5 +1,4 @@
 import json
-import re
 from typing import Any
 from urllib.parse import parse_qsl
 
@@ -7,6 +6,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import JSONResponse, StreamingResponse
 from starlette.background import BackgroundTask
 
+from app.config import ACTION_RE
 from app.core.cms_client import CmsClient, check_result
 from app.core.crypto import cms_decrypt
 from app.core.errors import AppError
@@ -15,20 +15,24 @@ from app.core.session import Session, get_session
 router = APIRouter(prefix="/cms")
 SessionDep = Depends(get_session)
 
-ACTION_RE = re.compile(r"[A-Za-z]+Action_[A-Za-z0-9_]+")
-PASSTHROUGH_HEADERS = ("content-type", "content-disposition")
+CSP = "default-src 'none'; sandbox"
+ACTIVE_CONTENT = ("html", "svg", "xml")
 
 
-async def _read_body(request: Request, limit: int) -> bytes:
-    declared = request.headers.get("content-length")
-    if declared and declared.isdigit() and int(declared) > limit:
-        raise AppError(413, "payload_too_large", "Cuerpo demasiado grande.")
-    buf = bytearray()
-    async for chunk in request.stream():
-        buf += chunk
-        if len(buf) > limit:
-            raise AppError(413, "payload_too_large", "Cuerpo demasiado grande.")
-    return bytes(buf)
+def _safe_file_headers(ctype: str, disposition: str | None) -> dict[str, str]:
+    """Evita que el navegador ejecute contenido activo servido desde nuestro origen."""
+    headers = {"Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff"}
+    base = ctype.split(";")[0].strip().lower()
+    if ctype:
+        headers["Content-Type"] = ctype
+    if disposition:
+        headers["Content-Disposition"] = disposition
+    if any(kind in base for kind in ACTIVE_CONTENT):
+        if base == "text/html":
+            headers["Content-Type"] = "text/plain" + ctype[len(base):]
+        if not (disposition or "").lower().startswith("attachment"):
+            headers["Content-Disposition"] = "attachment"
+    return headers
 
 
 def _is_jsession(name: str) -> bool:
@@ -60,11 +64,13 @@ async def gateway(
 ) -> Response:
     if not ACTION_RE.fullmatch(action):
         raise AppError(400, "invalid_action", "Acción no permitida.")
+    if action not in request.app.state.allowed_actions:
+        raise AppError(403, "action_not_allowed", "Acción no permitida.")
     cms: CmsClient = request.app.state.cms
     params = [(k, v) for k, v in request.query_params.multi_items() if not _is_jsession(k)]
     data = json_body = None
     if request.method == "POST":
-        body = await _read_body(request, request.app.state.settings.max_request_body_bytes)
+        body = await request.body()
         ctype = request.headers.get("content-type", "").split(";")[0].strip().lower()
         if body and ctype == "application/x-www-form-urlencoded":
             pairs = parse_qsl(body.decode("utf-8", "replace"), keep_blank_values=True)
@@ -86,9 +92,12 @@ async def gateway(
     disposition = upstream.headers.get("content-disposition")
     jsonish = "json" in ctype or (ctype.startswith("text/") and not disposition)
     if not jsonish:
-        headers = {h: upstream.headers[h] for h in PASSTHROUGH_HEADERS if h in upstream.headers}
         return StreamingResponse(
-            upstream.aiter_raw(), headers=headers, background=BackgroundTask(upstream.aclose)
+            upstream.aiter_raw(),
+            headers=_safe_file_headers(
+                upstream.headers.get("content-type", ""), disposition
+            ),
+            background=BackgroundTask(upstream.aclose),
         )
 
     raw = await cms.read_bytes(upstream)
@@ -99,7 +108,7 @@ async def gateway(
             raise AppError(
                 502, "upstream_invalid_response", "Respuesta inválida del CMS."
             ) from None
-        return Response(raw, media_type=ctype or None)
+        return Response(raw, headers=_safe_file_headers(ctype, disposition))
     check_result(payload)
     if isinstance(payload, dict):
         _decrypt_fields(payload)

@@ -31,6 +31,7 @@ def make_settings(**kw) -> Settings:
         "allowed_origins": ["http://front.test"],
         "max_request_body_bytes": 1000,
         "max_upstream_json_bytes": 5000,
+        "extra_allowed_actions": ["StandardVehicleAction_list"],
     }
     return Settings(_env_file=None, **{**base, **kw})
 

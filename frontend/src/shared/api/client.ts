@@ -25,11 +25,14 @@ export function setUnauthorizedHandler(handler: UnauthorizedHandler | null): voi
 }
 
 export function readCsrfToken(): string | undefined {
+  // En producción (cookies seguras) el servidor usa el prefijo __Host-.
+  const hostName = `__Host-${CSRF_COOKIE}`
+  const found = new Map<string, string>()
   for (const part of document.cookie.split(';')) {
-    const [k, ...rest] = part.trim().split('=')
-    if (k === CSRF_COOKIE) return decodeURIComponent(rest.join('='))
+    const [k = '', ...rest] = part.trim().split('=')
+    if (k === hostName || k === CSRF_COOKIE) found.set(k, decodeURIComponent(rest.join('=')))
   }
-  return undefined
+  return found.get(hostName) ?? found.get(CSRF_COOKIE)
 }
 
 function buildUrl(path: string, query: RequestOptions['query']): string {

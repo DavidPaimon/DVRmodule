@@ -9,12 +9,15 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.config import Settings
+from app.core.allowed_actions import load_allowed_actions
+from app.core.bodylimit import BodyLimitMiddleware
 from app.core.cms_client import CmsClient
 from app.core.crypto import make_fernet
 from app.core.csrf import csrf_middleware
 from app.core.errors import AppError, error_body
+from app.core.headers import SecurityHeadersMiddleware, security_headers
 from app.core.ratelimit import LoginRateLimiter
-from app.core.session import clear_session_cookies
+from app.core.session import clear_session_cookies, renew_middleware
 from app.routers import auth, cms, health
 
 log = logging.getLogger("dvr")
@@ -22,6 +25,8 @@ log = logging.getLogger("dvr")
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()  # type: ignore[call-arg]
+    for noisy in ("httpx", "httpcore"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)  # sus URLs llevan el jsession
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -31,9 +36,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="DVRmodule BFF", lifespan=lifespan)
     app.state.settings = settings
-    app.state.fernet = make_fernet(settings.session_secret)
-    app.state.limiter = LoginRateLimiter(settings.login_max_attempts, settings.login_window_seconds)
+    app.state.fernet = make_fernet(settings.secrets)
+    app.state.limiter = LoginRateLimiter(
+        settings.login_max_attempts, settings.login_max_attempts_per_account,
+        settings.login_window_seconds,
+    )
     app.state.me_cache = {}
+    app.state.revoked = {}
+    app.state.allowed_actions = load_allowed_actions(settings.extra_allowed_actions)
 
     @app.exception_handler(AppError)
     async def on_app_error(request: Request, exc: AppError) -> JSONResponse:
@@ -57,20 +67,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.exception_handler(Exception)
     async def on_unexpected(request: Request, exc: Exception) -> JSONResponse:
         log.error("unhandled %s on %s", type(exc).__name__, request.url.path, exc_info=exc)
-        return JSONResponse(error_body("internal_error", "Error interno."), 500)
+        return JSONResponse(
+            error_body("internal_error", "Error interno."), 500,
+            headers=security_headers(settings),
+        )
 
-    @app.middleware("http")
-    async def csrf(request: Request, call_next):
-        return await csrf_middleware(request, call_next)
-
-    @app.middleware("http")
-    async def security_headers(request: Request, call_next):
-        response = await call_next(request)
-        response.headers.setdefault("X-Content-Type-Options", "nosniff")
-        response.headers.setdefault("Referrer-Policy", "no-referrer")
-        response.headers.setdefault("X-Frame-Options", "DENY")
-        response.headers.setdefault("Cache-Control", "no-store")
-        return response
+    app.middleware("http")(renew_middleware)
+    app.middleware("http")(csrf_middleware)
+    app.add_middleware(BodyLimitMiddleware, settings=settings)
 
     app.add_middleware(
         CORSMiddleware,
@@ -79,6 +83,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["GET", "POST", "OPTIONS"],
         allow_headers=["Content-Type", "X-CSRF-Token"],
     )
+    app.add_middleware(SecurityHeadersMiddleware, settings=settings)
 
     for router in (health.router, auth.router, cms.router):
         app.include_router(router, prefix="/api")

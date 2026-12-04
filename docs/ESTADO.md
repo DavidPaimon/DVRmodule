@@ -15,6 +15,16 @@ Actualizado: 2026-12-04 17:45. Tras /compact leer primero este archivo, luego `d
 | Apoyo 1 | fases 1-2 (monitoreo, reproducción, cuenta, proxy de medios) | `../DVRmodule-wt/monitoreo`, `feature/monitoreo` | `docs/estado/apoyo-1.md` |
 | Apoyo 2 | análisis 2x (en curso) → luego fases 3-4 (gestión, reportes) | `../DVRmodule-wt/gestion`, `feature/gestion` | `docs/estado/apoyo-2.md` |
 
+## Reparto vigente (18:05, orden del dueño: yo analizo/planifico/reviso; implementan Sonnet)
+- Apoyo 2: tarea A = cerrar fase 0 en repo principal (fix tipos client.ts, verde, humo real, pip-audit/npm audit, commit, `feature/base` → `developer`); tarea B = fases 3-4 en `../DVRmodule-wt/gestion`.
+- Apoyo 1: fases 1-2 en `../DVRmodule-wt/monitoreo`.
+- Subagentes Sonnet míos (worktrees desde 9f092c7): fase 5 `seguridad-activa` (a2cb53c…), fase 6 `reglas` (ab06a20…), fase 7 `sistema` (abf4654…). Cada uno deja `docs/acciones-pendientes-*.txt` para la allowlist.
+- Pendientes de encargar: fase 8 (otros módulos: 26, 27), fase 9 (escritorio: 30), fase 10 (integración, e2e, Docker+nginx, auditoría final, main).
+- Endurecimiento de seguridad del backend (11 fixes, 66 tests) está SIN commit en repo principal hasta que Apoyo 2 cierre la tarea A.
+- `docs/ESPEC-TRANSVERSAL.md`: reglas comunes de UX/seguridad/pruebas para todas las fases.
+- Aviso al dueño pendiente: Apoyo 2 hizo un GET sin parámetros a `StandardServerAction_alarmPushConfig` (endpoint de guardado); respondió rechazado y la lectura posterior no mostró cambios.
+- Integración: `allowed_actions.txt` se fusiona por unión; conflictos esperados solo ahí y en package.json/lock.
+
 ## Hecho (hash)
 - `e970602` base repo · `008c698` arquitectura · backend BFF (36 tests verdes, ruff limpio; verificado real en solo lectura: login, /me 345 privilegios/14 secciones, estado 912 equipos).
 - `3f56c3c` frontend base (55 tests, lint, build verdes; capturas PC/móvil OK).

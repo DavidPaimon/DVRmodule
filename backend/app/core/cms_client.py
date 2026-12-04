@@ -99,8 +99,11 @@ def check_result(data: Any) -> None:
         raise AppError(401, "session_expired", "La sesión del CMS expiró.")
     if result not in (None, 0):
         message = data.get("message")
+        clean = ""
+        if isinstance(message, str):
+            clean = "".join(c for c in message if c.isprintable())[:200]
         raise AppError(
-            422, "cms_error", message if isinstance(message, str) else "Error del CMS.",
+            422, "cms_error", clean or "Error del CMS.",
             extra={"cmsResult": result},
         )
 
