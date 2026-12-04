@@ -84,7 +84,7 @@ const nombreAlarma: ListScreenDef = {
       { key: 'oldAlarmName', header: 'Nombre inicial' },
     ],
     form: [
-      num('alarmType', 'Tipo de alarma (identificador)', { required: true, min: 1, help: 'Solo se pueden renombrar algunas alarmas, por ejemplo 620, 626, 706, 708, 710, 734 o 740.' }),
+      sel('alarmType', 'Alarma a renombrar', opts(['620', 'Llamada telefónica de alarma'], ['626', 'Conductor anormal'], ['708', 'Conductor no detectado'], ['710', 'Ambas manos fuera del volante'], ['706', 'Sin cinturón de seguridad'], ['734', 'Sonda bloqueada'], ['740', 'Sobrecarga del vehículo']), { required: true }),
       sel('langType', 'Idioma', LANGS, { required: true }),
       text('newName', 'Nombre nuevo', { required: true, maxLength: 40 }),
     ],

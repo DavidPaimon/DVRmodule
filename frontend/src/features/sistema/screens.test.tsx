@@ -46,7 +46,7 @@ describe('servidores', () => {
 
   it('alta: valida y envía el tipo de servidor', async () => {
     mockServers()
-    const calls = capture('StandardServerAction_save')
+    const calls = capture('StandardServerAction_add')
     renderUi(<ListScreen def={list('gateway')} />)
     const u = userEvent.setup()
     await screen.findByText('GW-Principal')

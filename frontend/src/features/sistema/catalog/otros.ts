@@ -34,6 +34,8 @@ const navegacion: ListScreenDef = {
       sel('menuShowLocation', 'Dónde se muestra', opts(['0', 'Cliente'], ['1', 'Web'], ['2', 'Cliente y web'], ['3', 'Terceros']), { required: true, default: '1' }),
       sel('menuOpenType', 'Cómo se abre', opts(['0', 'Ventana emergente'], ['1', 'Página nueva'], ['2', 'Dentro de la página']), { required: true, default: '1' }),
       text('menuDesc', 'Descripción', { maxLength: 255 }),
+      num('menuSort', 'Orden en el menú', { min: 0 }),
+      text('menuFatherName', 'Nombre del menú padre', { showIf: (v) => v.menuType === '1', maxLength: 64 }),
       text('menuFatherKey', 'Clave del menú padre', { showIf: (v) => v.menuType === '1', maxLength: 64, required: true }),
       sw('isAdminShow', 'Ocultar para el administrador'),
       sw('isMasterShow', 'Ocultar para la cuenta maestra'),

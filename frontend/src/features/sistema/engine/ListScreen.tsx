@@ -157,7 +157,7 @@ function RowForm({ def, row, onClose, onSaved }: { def: ListDef; row: Row | null
     setFailed('')
     try {
       const { params } = toParams(section, values)
-      await cmsWrite(def.saveAction, { ...def.saveParams, ...params, ...(row ? { [def.idKey]: row[def.idKey] as string | number } : {}) })
+      await cmsWrite(!row && def.addAction ? def.addAction : def.saveAction, { ...def.saveParams, ...params, ...(row ? { [def.idKey]: row[def.idKey] as string | number } : {}) })
       toast.success(row ? `Se guardaron los cambios de ${def.noun}.` : `Se agregó ${def.noun}.`)
       onSaved()
     } catch (e) {

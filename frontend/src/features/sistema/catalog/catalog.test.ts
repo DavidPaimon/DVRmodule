@@ -27,7 +27,7 @@ function fieldsOf(s: ScreenDef): FieldDef[] {
 
 function actionsOf(s: ScreenDef): string[] {
   if (s.kind === 'settings') return [s.load?.action ?? REPORT_CONFIG, ...s.sections.map((x) => x.save?.action)].filter((a): a is string => Boolean(a))
-  if (s.kind === 'list') return [s.list.action, s.list.saveAction, s.list.deleteAction].filter((a): a is string => Boolean(a))
+  if (s.kind === 'list') return [s.list.action, s.list.addAction, s.list.saveAction, s.list.deleteAction].filter((a): a is string => Boolean(a))
   if (s.kind === 'custom') {
     return {
       overview: ['StandardServerAction_allserver'],

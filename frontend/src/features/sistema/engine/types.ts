@@ -95,6 +95,8 @@ export interface ListDef {
   filter?: { key: string; label: string }
   form?: FieldDef[]
   addLabel?: string
+  /** Acción distinta para altas (el CMS separa `add` de `save`). */
+  addAction?: string
   saveAction?: string
   saveParams?: CmsParams
   deleteAction?: string
