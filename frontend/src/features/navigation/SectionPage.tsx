@@ -1,8 +1,10 @@
+import type { ComponentType } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 import { PageHeader } from '../../shared/ui'
 import type { SectionId } from './menuMap'
 import { NotFoundPage } from '../../app/NotFoundPage'
+import { featureFor } from '../../app/featureRegistry'
 import { useSections } from './useSections'
 
 export default function SectionPage({ fixed }: { fixed?: SectionId }) {
@@ -10,6 +12,8 @@ export default function SectionPage({ fixed }: { fixed?: SectionId }) {
   const id = fixed ?? params.seccion
   const section = useSections().find((s) => s.id === id)
   if (!section) return <NotFoundPage inShell />
+  const Cover = featureFor(`section:${section.id}`) as ComponentType | undefined
+  if (Cover) return <Cover />
 
   return (
     <div>
