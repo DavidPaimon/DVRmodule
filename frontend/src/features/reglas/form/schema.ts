@@ -117,7 +117,7 @@ function validateOne(f: Field, v: Value | undefined): string | undefined {
       if (items.length === 0) return f.required ? 'Elige al menos un tipo.' : undefined
       if (items.some((x) => !/^\d+$/.test(x))) return 'Usa solo códigos numéricos separados por coma.'
       if (new Set(items).size !== items.length) return 'Hay códigos repetidos.'
-      return items.length > f.max ? `Máximo ${f.max} tipos.` : undefined
+      return items.length > f.max ? `Máximo ${f.max} ${f.max === 1 ? 'tipo' : 'tipos'}.` : undefined
     }
     case 'channels':
       return f.required && (!Array.isArray(v) || v.length === 0) ? 'Elige al menos un canal.' : undefined

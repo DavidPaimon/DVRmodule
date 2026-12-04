@@ -35,7 +35,7 @@ function Group({ fields, values, errors, set }: { fields: Field[]; values: Value
 
 /** Formulario genérico dirigido por un esquema: valida en cliente y bloquea el doble envío. */
 export function SchemaForm({ fields, more = [], checks, initial, submitLabel, cancelLabel = 'Cancelar', onSubmit, onCancel, onValuesChange, children }: SchemaFormProps) {
-  const [values, setValues] = useState<Values>(initial)
+  const [values, setValues] = useState<Values>(() => ({ ...initial, ...Object.fromEntries([...fields, ...more].filter((f) => f.kind === 'secret').map((f) => [f.id, '']) ) }))
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)

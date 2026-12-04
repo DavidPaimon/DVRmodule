@@ -103,7 +103,7 @@ export function toGeometryPayload(shape: Shape): GeometryPayload {
   }
 }
 
-const nums = (s: string | undefined) => (s ?? '').split(',').map((x) => Number(x.trim())).filter(Number.isFinite)
+const nums = (s: string | undefined) => (s ?? '').split(',').filter((x) => x.trim() !== '').map((x) => Number(x))
 
 /** Lee la geometría de una marca del CMS. Devuelve `null` si no trae coordenadas utilizables. */
 export function shapeFromMarker(m: RawMarker): Shape | null {
@@ -114,6 +114,7 @@ export function shapeFromMarker(m: RawMarker): Shape | null {
   if (count === 0) return null
   const pts: LatLng[] = Array.from({ length: count }, (_, i) => [lats[i] as number, lons[i] as number])
   const radius = Number(m.radius ?? m.r ?? 0)
+  if (!pts.every((p) => Number.isFinite(p[0]) && Number.isFinite(p[1]))) return null
   const first = pts[0] as LatLng
   if (type === MARKER_TYPE.circle || type === MARKER_TYPE.circleLegacy) return radius > 0 ? { kind: 'circle', center: first, radius } : { kind: 'point', pos: first }
   if (type === MARKER_TYPE.route) return pts.length >= 2 ? { kind: 'route', points: pts } : null
