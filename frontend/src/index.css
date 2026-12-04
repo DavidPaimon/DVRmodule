@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 248 249 250;
+  --surface: 255 255 255;
+  --subtle: 241 243 245;
+  --line: 222 226 230;
+  --fg: 25 29 34;
+  --muted: 92 100 110;
+  --accent: 29 91 215;
+  --accent-fg: 255 255 255;
+  --danger: 190 38 38;
+  --success: 21 128 61;
+  --warning: 161 98 7;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --shadow-pop: 0 4px 16px rgb(0 0 0 / 0.12);
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --bg: 15 17 20;
+  --surface: 24 27 32;
+  --subtle: 33 37 43;
+  --line: 54 59 67;
+  --fg: 232 235 239;
+  --muted: 160 167 177;
+  --accent: 110 160 255;
+  --accent-fg: 10 14 22;
+  --danger: 248 113 113;
+  --success: 74 222 128;
+  --warning: 250 204 21;
+  --shadow-pop: 0 4px 16px rgb(0 0 0 / 0.5);
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-bg text-fg antialiased;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    overflow-x: hidden;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

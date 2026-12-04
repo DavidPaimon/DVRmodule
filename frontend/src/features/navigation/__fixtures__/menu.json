@@ -1,0 +1,2237 @@
+[
+ {
+  "name": "safeDashboard",
+  "url": "SafeDashboardManagement/SafeDashboard2",
+  "privi": 24,
+  "id": 0
+ },
+ {
+  "name": "weizhi",
+  "url": "LocationManagement/Location",
+  "privi": 25,
+  "id": 0
+ },
+ {
+  "name": "group_monitor",
+  "privi": 31,
+  "id": 0
+ },
+ {
+  "name": "safety_monitor",
+  "url": "safety-monitor/safety-monitor.html",
+  "privi": 28,
+  "id": 0
+ },
+ {
+  "name": "playback",
+  "url": "SafeDashboardManagement/Playback.html?roleType=1",
+  "privi": 26,
+  "id": 0
+ },
+ {
+  "name": "multi_track",
+  "privi": 32,
+  "id": 0
+ },
+ {
+  "name": "safety",
+  "url": "SafeDashboardManagement/SafetyManagement.html",
+  "privi": 27,
+  "id": 0,
+  "subPrivi": [
+   {
+    "name": "subiaoAlarmHandle",
+    "lang": "safetyHandle",
+    "id": 271,
+    "subPrivi": [
+     {
+      "name": "safeAlarmHandle",
+      "lang": "safetyHandle",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?objectType=7",
+      "id": 0
+     },
+     {
+      "name": "safeAlarmAppeal",
+      "lang": "safe_alarm_appeal",
+      "url": "StatisticalReports/alarmAppeal/safeAlarmAppeal.html?pageType=1",
+      "id": 0
+     },
+     {
+      "name": "safeAlarmAppealAudit",
+      "lang": "safe_alarm_appeal_audit",
+      "url": "StatisticalReports/alarmAppeal/safeAlarmAppeal.html?pageType=2",
+      "id": 0
+     },
+     {
+      "name": "comprehensiveSafeKeyAlarmReport",
+      "lang": "comprehensiveKeyAlarmReport",
+      "url": "safeStatisticalReports/comprehensiveKeyAlarm/comprehensiveSafeKeyAlarmReport.html",
+      "id": 0
+     },
+     {
+      "name": "safeAlarm_performance",
+      "lang": "safeAlarm_performance",
+      "url": "StatisticalReports/safeAlarm_performance.html",
+      "id": 0
+     },
+     {
+      "name": "alarmFalsePositiveQuery",
+      "lang": "alarm_false_positive_query",
+      "url": "StatisticalReports/alarmFalsePositiveQuery/alarmFalsePositiveQuery.html",
+      "id": 0
+     },
+     {
+      "name": "ticketHandle",
+      "lang": "ticket_handle",
+      "url": "StatisticalReports/ticketHandle/ticketHandle.html",
+      "id": 0
+     },
+     {
+      "name": "ticketFile",
+      "lang": "ticket_file",
+      "url": "StatisticalReports/ticketFile/ticketFile.html",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "driverAbnormal",
+    "lang": "report_subiao_safety_driver_abnormal",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "drivingBehavior-unknow",
+      "lang": "report_subiao_safety_driver_abnormal",
+      "url": "StatisticalReports/drivingBehavior_unknow.html?pageType=0",
+      "id": 0
+     },
+     {
+      "name": "safeAlarm-performance-driver",
+      "lang": "safeAlarm_performance_driver",
+      "url": "StatisticalReports/drivingBehavior_unknow.html?pageType=3",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "subiaoSafety",
+    "lang": "subiao_safety",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "subiao-abnormality-report",
+      "lang": "subiao_abnormality",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?objectType=2",
+      "id": 0
+     },
+     {
+      "name": "subiao-tire-report",
+      "lang": "subiao_tire",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?objectType=3",
+      "id": 0
+     },
+     {
+      "name": "subiao-rear-report",
+      "lang": "subiao_rear",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?objectType=4",
+      "id": 0
+     },
+     {
+      "name": "fierce-driving-report",
+      "lang": "fierce_driving",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?objectType=11",
+      "id": 0
+     },
+     {
+      "name": "satellite-position-report",
+      "lang": "satellite_position",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?objectType=12",
+      "id": 0
+     },
+     {
+      "name": "intelligent-testing-report",
+      "lang": "intelligent_testing_evidence_center",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?objectType=13",
+      "id": 0
+     },
+     {
+      "name": "driver-identification-evidence",
+      "lang": "driver_identification_evidence_center",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?objectType=15",
+      "id": 0
+     },
+     {
+      "name": "vehicle-operation-monitoring-evidence",
+      "lang": "vehicle_operation_monitoring_evidence_center",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?objectType=16",
+      "id": 0
+     },
+     {
+      "name": "equipment-failure-monitoring-evidence",
+      "lang": "equipment_failure_monitoring_evidence_center",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?objectType=17",
+      "id": 0
+     },
+     {
+      "name": "fierce-driving-io-report",
+      "lang": "safety_io",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?objectType=fierceDrivingIo",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "subiaoarmSummary",
+    "lang": "report_subiao_safety_arm",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "subiao-companyArm-report",
+      "lang": "subiao_companyArmSummary",
+      "url": "StatisticalReports/companyArmSummary_subiao.html",
+      "id": 0
+     },
+     {
+      "name": "subiao-vehicleArm-report",
+      "lang": "subiao_vehicleArmSummary",
+      "url": "StatisticalReports/vehicleArmSummary_subiao.html",
+      "id": 0
+     },
+     {
+      "name": "subiao-driverArm-report",
+      "lang": "subiao_driverArmSummary",
+      "url": "StatisticalReports/driverArmSummary_subiao.html",
+      "id": 0
+     },
+     {
+      "name": "subiao-vehicleType-report",
+      "lang": "vehicle_type_alarm_statistical_analysis",
+      "url": "StatisticalReports/vehicleTypeSummary_subiao.html",
+      "id": 0
+     },
+     {
+      "name": "Unreported_attachment_alarm",
+      "lang": "Unreported_attachment_alarm_analysis",
+      "url": "StatisticalReports/noAttachmentAlarmDetail/noAttachmentAlarmDetail.html",
+      "id": 0
+     },
+     {
+      "name": "Unalarmed_mileage_analysis",
+      "lang": "Unalarmed_mileage_analysis",
+      "url": "StatisticalReports/UnalarmedMileageAnalysis/UnalarmedMileageAnalysis.html",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "subiaoarmPortrait",
+    "lang": "safetyRiskPortrait",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "subiao-vehicleRiskPortrait",
+      "lang": "vehicleRiskPortrait",
+      "url": "StatisticalReports/vehiclePortrait.html",
+      "id": 0
+     },
+     {
+      "name": "subiao-corporateRiskPortrait",
+      "lang": "corporateRiskPortrait",
+      "url": "StatisticalReports/companyPortrait.html",
+      "id": 0
+     },
+     {
+      "name": "subiao-driverRiskPortrait",
+      "lang": "driverRiskPortrait",
+      "url": "StatisticalReports/driverPortrait.html",
+      "id": 0
+     },
+     {
+      "name": "subiao-driverGrade-report",
+      "lang": "subiao_driverGradeArmSummary",
+      "url": "StatisticalReports/driverGradeSummary_subiao.html",
+      "id": 0
+     },
+     {
+      "name": "subiao-vehicleGrade-report",
+      "lang": "subiao_vehicleGradeArmSummary",
+      "url": "StatisticalReports/driverGradeSummary_subiao.html?objectType=1",
+      "id": 0
+     },
+     {
+      "name": "subiao-companyGrade-report",
+      "lang": "Enterprise_Score_Report",
+      "url": "StatisticalReports/driverGradeSummary_subiao.html?objectType=2",
+      "id": 0
+     },
+     {
+      "name": "subiao-gradeStandard",
+      "lang": "grade_standard",
+      "url": "StatisticalReports/gradeDesciption.html",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "subiaoarmReport",
+    "lang": "safetyReport",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "subiao-companyConReport",
+      "lang": "companyConReport",
+      "url": "StatisticalReports/companyConReport.html",
+      "id": 0
+     },
+     {
+      "name": "subiao-companySafetyReport",
+      "lang": "companySafetyReport",
+      "url": "StatisticalReports/companySafetyReport.html",
+      "id": 0
+     },
+     {
+      "name": "subiao-vehicleSafetyReport",
+      "lang": "vehicleSafetyReport",
+      "url": "StatisticalReports/vehicleSafetyReport.html",
+      "id": 0
+     },
+     {
+      "name": "subiao-companyComplexReport",
+      "lang": "companyComplexReport",
+      "url": "StatisticalReports/companyComplexReport.html",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "cycle",
+    "lang": "customizeOperationReport",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "daily_rpt",
+      "lang": "customize_report_licheng_daily",
+      "url": "StatisticalReports/exportDailyRpt.html",
+      "id": 0
+     },
+     {
+      "name": "weekly_rpt",
+      "lang": "customize_report_licheng_weekly",
+      "url": "StatisticalReports/exportWeeklyRpt.html",
+      "id": 0
+     },
+     {
+      "name": "monthly_rpt",
+      "lang": "customize_report_licheng_monthly",
+      "url": "StatisticalReports/exportMonthlyRpt.html",
+      "id": 0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "dirtTruck",
+  "url": "DirtTruckManagement/StatisticalReports.html",
+  "privi": 55,
+  "id": 0,
+  "subPrivi": [
+   {
+    "name": "dirtTruckBase",
+    "lang": "dirtTruckBase",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "muckVehiCertificateManagement",
+      "lang": "muck_vehi_certificate_management",
+      "url": "DirtTruckManagement/MuckVehiCertificate/AllMuckVehiCertificateInfo.html?objectType=7",
+      "id": 0
+     },
+     {
+      "name": "muckCertificateManagement",
+      "lang": "muckCertificateManagement",
+      "url": "DirtTruckManagement/muckCertificateManagement/muckCertificateManagement.html?objectType=7",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "dirtTruckCity",
+    "lang": "dirtTruckCity",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "siteManagement",
+      "lang": "siteManagement",
+      "url": "DirtTruckManagement/siteManagement/siteManagement.html?objectType=7",
+      "id": 0
+     },
+     {
+      "name": "consumptionSiteManagement",
+      "lang": "consumptionSiteManagement",
+      "url": "DirtTruckManagement/consumptionSiteManagement/consumptionSiteManagement.html",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "dirtTruckOperation",
+    "lang": "dirt_truck_operation",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "muck-truck-track",
+      "lang": "muck_truck_track",
+      "url": "StatisticalReports/muck_track.html?rtype=3&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "Report-Site-Excavation",
+      "lang": "Daily_Monthly_Report_of_Site_Excavation",
+      "url": "StatisticalReports/construction_unearthed.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "report-amount-soil-collected-consumer-site",
+      "lang": "Daily_monthly_report_amount_soil_collected_consumer_site",
+      "url": "StatisticalReports/receiving_unearthed.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "report-certificate-record",
+      "lang": "muck_certificate_record",
+      "url": "StatisticalReports/muck_certificate_record.html?rtype=2&objectType=1",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "dirtTruckTrips",
+    "lang": "dirt_truck_trips",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "Statistics-trip-statistics",
+      "lang": "Statistics_of_trip_statistics",
+      "url": "StatisticalReports/drivingBehavior_unknow.html?pageType=4",
+      "id": 0
+     },
+     {
+      "name": "Trip-statistics-summary-table",
+      "lang": "Trip_statistics_summary_table",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?rtype=2&objectType=23",
+      "id": 0
+     },
+     {
+      "name": "field_unearthed_volume_report",
+      "lang": "field_unearthed_volume_report",
+      "url": "StatisticalReports/muckTruckReport/field_unearthed_volume_report.html",
+      "id": 0
+     },
+     {
+      "name": "site_unearthed_volume_report",
+      "lang": "site_unearthed_volume_report",
+      "url": "StatisticalReports/muckTruckReport/site_unearthed_volume_report.html",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "dirtTruckViolation",
+    "lang": "dirt_truck_violation",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "muck-truck-overload-summary",
+      "lang": "muck_truck_overload_summary",
+      "url": "StatisticalReports/muck_overload_summary.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "muck-truck-overload-detail",
+      "lang": "muck_truck_overload_detail",
+      "url": "StatisticalReports/muck_overload_detail.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "muck-truck-cover-summary",
+      "lang": "muck_truck_cover_summary",
+      "url": "StatisticalReports/muck_cover_summary.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "muck-truck-cover-detail",
+      "lang": "muck_truck_cover_detail",
+      "url": "StatisticalReports/muck_cover_detail.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "muck-truck-lift-summary",
+      "lang": "muck_truck_lift_summary",
+      "url": "StatisticalReports/muck_lift_summary.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "muck-truck-lift-detail",
+      "lang": "muck_truck_lift_detail",
+      "url": "StatisticalReports/muck_lift_detail.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "muck-truck-alarm-detail",
+      "lang": "muck_truck_alarm_detail",
+      "url": "StatisticalReports/muck_alarm_detail.html?rtype=2&objectType=1",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "EngineeringManagement",
+    "lang": "Engineering_Management",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "Project_filing",
+      "lang": "Project_filing",
+      "url": "DirtTruckManagement/project_filing.html?rtype=2&objectType=1",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "approvalManagement",
+    "lang": "approval_management",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "approval_process_management",
+      "lang": "approval_process_management",
+      "url": "DirtTruckManagement/approval_process_management.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "Engineering_approval",
+      "lang": "Engineering_approval",
+      "url": "DirtTruckManagement/engineering_approval.html?rtype=2&objectType=1",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "regulatoryAuthoritiesManagement",
+    "lang": "Regulatory_authorities",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "Regulatory_authorities",
+      "lang": "Regulatory_authorities",
+      "url": "OperationManagement/RegulatoryAuthorities.html?rtype=2&objectType=1",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "blackVehicleListReport",
+    "lang": "blackVehicleListReport",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "blackVehicleListReportAlarm",
+      "lang": "blackVehicleListAlarm",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?objectType=blackVehicle",
+      "id": 0
+     },
+     {
+      "name": "blackVehicleListReportEvidence",
+      "lang": "blackVehicleListEvidence",
+      "url": "DirtTruckManagement/blackVehicleListReportEvidence.html?objectType=blackVehicle",
+      "id": 0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "wisdomCar",
+  "url": "wisdomCarManagement/StatisticalReports.html",
+  "privi": 60,
+  "id": 0,
+  "subPrivi": [
+   {
+    "name": "phoneOrder",
+    "lang": "phone_order",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "phoneOrder-detail",
+      "lang": "phone_order",
+      "url": "wisdomCarManagement/TaxiPhoneOrderManagement/taxiPhoneOrder.html?isWeb=1",
+      "id": 0
+     },
+     {
+      "name": "Common_car_appointment_locations",
+      "lang": "Common_car_appointment_locations",
+      "url": "wisdomCarManagement/TaxiPhoneOrderManagement/common_car_appointment_locations.html?isWeb=1",
+      "id": 0
+     },
+     {
+      "name": "Smart_call_station_management",
+      "lang": "Smart_call_station_management",
+      "url": "wisdomCarManagement/TaxiPhoneOrderManagement/Smart_call_station.html?isWeb=1",
+      "id": 0
+     },
+     {
+      "name": "Passenger_information_management",
+      "lang": "Passenger_information_management",
+      "url": "wisdomCarManagement/passenger_info_management.html",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "taxiOperationReport",
+    "lang": "dirt_truck_operation",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "daily-operation",
+      "lang": "daily_operation_statistics",
+      "url": "wisdomCarManagement/swtichVehiNetInPage.html?objectType=1",
+      "id": 0
+     },
+     {
+      "name": "monthly_operating",
+      "lang": "monthly_operating_statistics",
+      "url": "wisdomCarManagement/swtichVehiNetInPage.html?objectType=2",
+      "id": 0
+     },
+     {
+      "name": "taxi_operation_data_summary",
+      "lang": "taxi_operation_data_summary_reoprt",
+      "url": "wisdomCarManagement/swtichVehiNetInPage.html?objectType=7",
+      "id": 0
+     },
+     {
+      "name": "taxi_operation_data_detail",
+      "lang": "taxi_operation_data_detail_report",
+      "url": "wisdomCarManagement/swtichVehiNetInPage.html?objectType=6",
+      "id": 0
+     },
+     {
+      "name": "company_operating_high_low_peak",
+      "lang": "company_operating_high_low_peak",
+      "url": "wisdomCarManagement/taxi_company_operating_high_low_peak.html",
+      "id": 0
+     },
+     {
+      "name": "white_evening_shift_income",
+      "lang": "white_evening_shift_income",
+      "url": "wisdomCarManagement/taxi_white_evening_shift_income.html",
+      "id": 0
+     },
+     {
+      "name": "operating_income_ranking",
+      "lang": "operating_income_ranking",
+      "url": "wisdomCarManagement/operating_income_ranking.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "analysis_when_driving_employees",
+      "lang": "analysis_when_driving_employees",
+      "url": "wisdomCarManagement/driver_hours_analysis.html?objectType=6",
+      "id": 0
+     },
+     {
+      "name": "transportDistanceDistribution",
+      "lang": "transportDistanceDistribution",
+      "url": "wisdomCarManagement/transportDistanceDistribution/transportDistanceDistribution.html?objectType=4",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "Operation_statistics",
+    "lang": "Operation_statistics",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "Vehicle_operation_time_statistics",
+      "lang": "Vehicle_operation_time_statistics",
+      "url": "wisdomCarManagement/Vehicle_operation_time_statistics/Vehicle_operation_time_statistics.html",
+      "id": 0
+     },
+     {
+      "name": "Historical_load_factor_statistics",
+      "lang": "Historical_load_factor_statistics",
+      "url": "wisdomCarManagement/Historical_load_factor/Historical_load_factor.html",
+      "id": 0
+     },
+     {
+      "name": "Mileage_summary_statistics",
+      "lang": "Mileage_summary_statistics",
+      "url": "StatisticalReports/licheng_summary.html?objectType=0&rtype=2&report_905=1",
+      "id": 0
+     },
+     {
+      "name": "Vehicle_online_rate_statistics",
+      "lang": "Vehicle_online_rate_statistics",
+      "url": "wisdomCarManagement/Vehicle_online_rate/Vehicle_online_rate.html",
+      "id": 0
+     },
+     {
+      "name": "Working_vehicle_statistics",
+      "lang": "Working_vehicle_statistics",
+      "url": "wisdomCarManagement/Working_vehicle_statistics/Working_vehicle_statistics.html",
+      "id": 0
+     },
+     {
+      "name": "Exception_module_query",
+      "lang": "Exception_module_query",
+      "url": "wisdomCarManagement/Exception_module_query/Exception_module_query.html",
+      "id": 0
+     },
+     {
+      "name": "Group_operation_statistics",
+      "lang": "Group_operation_statistics",
+      "url": "wisdomCarManagement/Group_operation_statistics/Group_operation_statistics.html",
+      "id": 0
+     },
+     {
+      "name": "Group_operation_consolidation_statistics",
+      "lang": "Group_operation_consolidation_statistics",
+      "url": "wisdomCarManagement/Group_operation_statistics/Group_operation_consolidation_statistics.html",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "taxiOrder",
+    "lang": "orderRpt",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "phone_Summer",
+      "lang": "Taxi_phone_Summer_Report",
+      "url": "wisdomCarManagement/swtichVehiNetInPage.html?objectType=5",
+      "id": 0
+     },
+     {
+      "name": "phone_Detail",
+      "lang": "Taxi_phone_Detail_Report",
+      "url": "wisdomCarManagement/swtichVehiNetInPage.html?objectType=8",
+      "id": 0
+     },
+     {
+      "name": "OnDuty_Summer",
+      "lang": "Taxi_OnDuty_Summer_Report",
+      "url": "wisdomCarManagement/swtichVehiNetInPage.html?objectType=3",
+      "id": 0
+     },
+     {
+      "name": "OnDuty_Detail",
+      "lang": "Taxi_OnDuty_Detail_Report",
+      "url": "wisdomCarManagement/swtichVehiNetInPage.html?objectType=4",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "taxiSupervisionReport",
+    "lang": "industryRegulation",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "taxi-hot-area",
+      "lang": "taxi_hot_area",
+      "url": "wisdomCarManagement/hot_area.html",
+      "id": 0
+     },
+     {
+      "name": "taxi-gather-alarm",
+      "lang": "taxi_gather_alarm",
+      "url": "wisdomCarManagement/gather_alarm_detail.html",
+      "id": 0
+     },
+     {
+      "name": "Cross_regional_operation_schedule",
+      "lang": "Cross_regional_operation_schedule",
+      "url": "wisdomCarManagement/Cross_regional_operation_schedule.html",
+      "id": 0
+     },
+     {
+      "name": "taxi-supervision-lost",
+      "lang": "taxi_supervision_lost_report",
+      "url": "wisdomCarManagement/TaxiPhoneOrderManagement/taxiLostGoodsSearch.html?isWeb=1",
+      "id": 0
+     },
+     {
+      "name": "taxi-out-town",
+      "lang": "taxi_out_town_report",
+      "url": "wisdomCarManagement/taxi_out_town.html",
+      "id": 0
+     },
+     {
+      "name": "taxi-emergency-plan",
+      "lang": "Emergency_dispatch_plan_management",
+      "url": "wisdomCarManagement/taxi_emergency_plan.html",
+      "id": 0
+     },
+     {
+      "name": "taxi-emergency_dispatch_execution",
+      "lang": "Emergency_dispatch_execution",
+      "url": "wisdomCarManagement/emergency_dispatch_execution.html",
+      "id": 0
+     },
+     {
+      "name": "taxi-Emergency_dispatch_records",
+      "lang": "Emergency_dispatch_records",
+      "url": "wisdomCarManagement/emergency_dispatch_records.html",
+      "id": 0
+     },
+     {
+      "name": "Information_Release",
+      "lang": "Information_Release",
+      "url": "wisdomCarManagement/Information_Release.html",
+      "id": 0
+     },
+     {
+      "name": "Enterprise_online_rate_monitoring",
+      "lang": "Enterprise_online_rate_monitoring",
+      "url": "StatisticalReports/Enterprise_online_rate_monitoring.html?version=7.33.0.7_20240508",
+      "id": 0
+     },
+     {
+      "name": "Industry_data_analysis",
+      "lang": "Industry_data_analysis",
+      "url": "wisdomCarManagement/Industry_data_analysis/Industry_data_analysis.html",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "alarmStatistics",
+    "lang": "Alarm_Statistics",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "Anti_hijacking_alarm_report",
+      "lang": "Anti_hijacking_alarm_report",
+      "url": "wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=1",
+      "id": 0
+     },
+     {
+      "name": "Vehicle_anti_theft_alarm_report",
+      "lang": "Vehicle_anti_theft_alarm_report",
+      "url": "wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=2",
+      "id": 0
+     },
+     {
+      "name": "Passenger_Alarm_Report",
+      "lang": "Passenger_Alarm_Report",
+      "url": "wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=3",
+      "id": 0
+     },
+     {
+      "name": "Passengers_not_wearing_masks_alarm_report",
+      "lang": "Passengers_not_wearing_masks_alarm_report",
+      "url": "wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=4",
+      "id": 0
+     },
+     {
+      "name": "Driver_not_wearing_a_mask_alarm_report",
+      "lang": "Driver_not_wearing_a_mask_alarm_report",
+      "url": "wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=7",
+      "id": 0
+     },
+     {
+      "name": "Driver_temperature_abnormality_alarm_report",
+      "lang": "Driver_temperature_abnormality_alarm_report",
+      "url": "wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=5",
+      "id": 0
+     },
+     {
+      "name": "Passenger_temperature_abnormality_alarm_report",
+      "lang": "Passenger_temperature_abnormality_alarm_report",
+      "url": "wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=6",
+      "id": 0
+     },
+     {
+      "name": "Passenger_does_not_hit_the_meter_alarm_report",
+      "lang": "Passenger_does_not_hit_the_meter_alarm_report",
+      "url": "wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=8",
+      "id": 0
+     },
+     {
+      "name": "Power_outage_alarm_report",
+      "lang": "Power_outage_alarm_report",
+      "url": "wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=9",
+      "id": 0
+     },
+     {
+      "name": "Alarm_report_of_unbuckled_safety_belt",
+      "lang": "Alarm_report_of_unbuckled_safety_belt",
+      "url": "wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=10",
+      "id": 0
+     },
+     {
+      "name": "Illegal_boarding_and_alighting_alarm_report",
+      "lang": "Illegal_boarding_and_alighting_alarm_report",
+      "url": "wisdomCarManagement/Anti_hijacking_alarm_report.html?rtype=2&pageType=11",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "handOverManage",
+    "lang": "handOverManage",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "Shift_time_configuration",
+      "lang": "Shift_time_configuration",
+      "url": "wisdomCarManagement/Shift_time_configuration.html",
+      "id": 0
+     },
+     {
+      "name": "Shift_record",
+      "lang": "Shift_record",
+      "url": "wisdomCarManagement/shift_record.html",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "Order_monitoring",
+    "lang": "Order_monitoring",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "Agent_working_status_monitoring",
+      "lang": "Agent_working_status_monitoring",
+      "url": "wisdomCarManagement/Agent_working_status_monitoring.html",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "Multimedia_management",
+    "lang": "Multimedia_management",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "Capture_pictures",
+      "lang": "Capture_pictures",
+      "url": "wisdomCarManagement/Capture_pictures.html",
+      "id": 0
+     },
+     {
+      "name": "Multimedia_retrieval",
+      "lang": "Multimedia_retrieval",
+      "url": "wisdomCarManagement/Multimedia_retrieval.html",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "taxiQualityServiceReport",
+    "lang": "Quality_of_Service",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "taxi-complaint",
+      "lang": "taxi_complaint_report",
+      "url": "wisdomCarManagement/taxi_complaint.html",
+      "id": 0
+     },
+     {
+      "name": "Driver_Complaint_Statistics",
+      "lang": "Driver_Complaint_Statistics",
+      "url": "wisdomCarManagement/driverViolationComplaints.html",
+      "id": 0
+     },
+     {
+      "name": "service_Evaluation_Details_Report",
+      "lang": "Service_Evaluation_Details_Report",
+      "url": "wisdomCarManagement/swtichVehiNetInPage.html?objectType=9",
+      "id": 0
+     },
+     {
+      "name": "service_evaluation_summary_report",
+      "lang": "Service_evaluation_summary_report",
+      "url": "wisdomCarManagement/swtichVehiNetInPage.html?objectType=10",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "query_count",
+    "lang": "query_count",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "Capacity_Statistics_of_Key_Regions",
+      "lang": "Capacity_Statistics_of_Key_Regions",
+      "url": "wisdomCarManagement/Capacity_Statistics_of_Key_Regions.html",
+      "id": 0
+     },
+     {
+      "name": "Comparison_of_hailing_and_cruise_cars",
+      "lang": "Comparison_of_car_hailing_and_cruise_cars",
+      "url": "wisdomCarManagement/Comparison_of_hailing_and_cruise_cars.html",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "taxiDriverEvaluationReport",
+    "lang": "Driver_evaluation_index_management",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "Driver_indicator_version_management",
+      "lang": "Driver_indicator_version_management",
+      "url": "wisdomCarManagement/Driver_indicator_version_management.html",
+      "id": 0
+     },
+     {
+      "name": "Driver_index_classification_management",
+      "lang": "Driver_index_classification_management",
+      "url": "wisdomCarManagement/Driver_index_classification_management.html",
+      "id": 0
+     },
+     {
+      "name": "Driver_index_item_management",
+      "lang": "Driver_index_item_management",
+      "url": "wisdomCarManagement/Driver_index_item_management.html",
+      "id": 0
+     },
+     {
+      "name": "Driver_evaluation_score_level_management",
+      "lang": "Driver_evaluation_score_level_management",
+      "url": "wisdomCarManagement/evaluationRankManagement.html",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "Enterprise_evaluation_index_management",
+    "lang": "Enterprise_evaluation_index_management",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "Enterprise_index_version_management",
+      "lang": "Enterprise_index_version_management",
+      "url": "wisdomCarManagement/Enterprise_index_version_management.html",
+      "id": 0
+     },
+     {
+      "name": "Enterprise_index_classification_management",
+      "lang": "Enterprise_index_classification_management",
+      "url": "wisdomCarManagement/Enterprise_index_classification_management.html",
+      "id": 0
+     },
+     {
+      "name": "Enterprise_index_item_management",
+      "lang": "Enterprise_index_item_management",
+      "url": "wisdomCarManagement/Enterprise_index_item_management.html",
+      "id": 0
+     },
+     {
+      "name": "Enterprise_Evaluation_Score_Management",
+      "lang": "Enterprise_Evaluation_Score_Management",
+      "url": "wisdomCarManagement/enterpriseEvaluationRankManagement.html",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "Driver_credit_assessment",
+    "lang": "Driver_credit_assessment",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "Driver_evaluation_score_record",
+      "lang": "Driver_evaluation_score_record",
+      "url": "wisdomCarManagement/driver_evaluation_score_record.html",
+      "id": 0
+     },
+     {
+      "name": "Assessment_score_monthly_statistics",
+      "lang": "Assessment_score_monthly_statistics",
+      "url": "wisdomCarManagement/Assessment_score_monthly_statistics.html",
+      "id": 0
+     },
+     {
+      "name": "Driver_evaluation_cycle",
+      "lang": "Driver_evaluation_cycle",
+      "url": "wisdomCarManagement/Driver_evaluation_cycle.html",
+      "id": 0
+     },
+     {
+      "name": "Driver_evaluation_plan_management",
+      "lang": "Driver_evaluation_plan_management",
+      "url": "wisdomCarManagement/Driver_evaluation_plan_management.html",
+      "id": 0
+     },
+     {
+      "name": "Driver_evaluation_result_management",
+      "lang": "Driver_evaluation_result_management",
+      "url": "wisdomCarManagement/Driver_evaluation_result_management.html",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "Corporate_reputation_assessment",
+    "lang": "Corporate_reputation_assessment",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "Enterprise_evaluation_score_record",
+      "lang": "Enterprise_evaluation_score_record",
+      "url": "wisdomCarManagement/enterprise_evaluation_score_record.html",
+      "id": 0
+     },
+     {
+      "name": "Enterprise_evaluation_cycle",
+      "lang": "Enterprise_evaluation_cycle",
+      "url": "wisdomCarManagement/Enterprise_evaluation_cycle.html",
+      "id": 0
+     },
+     {
+      "name": "Enterprise_evaluation_plan_management",
+      "lang": "Enterprise_evaluation_plan_management",
+      "url": "wisdomCarManagement/Enterprise_evaluation_plan_management.html",
+      "id": 0
+     },
+     {
+      "name": "Enterprise_evaluation_result_management",
+      "lang": "Enterprise_evaluation_result_management",
+      "url": "wisdomCarManagement/Enterprise_evaluation_result_management.html",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "Driver_credit_abnormal_warning",
+    "lang": "Driver_credit_abnormal_warning",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "Driver_warning_threshold_setting",
+      "lang": "Driver_warning_threshold_setting",
+      "url": "wisdomCarManagement/Driver_warning_threshold_setting.html",
+      "id": 0
+     },
+     {
+      "name": "Driver_warning_monitoring",
+      "lang": "Driver_warning_monitoring",
+      "url": "wisdomCarManagement/Driver_warning_monitoring.html",
+      "id": 0
+     },
+     {
+      "name": "Driver_warning_analysis",
+      "lang": "Driver_warning_analysis",
+      "url": "wisdomCarManagement/Driver_warning_analysis.html",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "Enterprise_credit_abnormal_warning",
+    "lang": "Enterprise_credit_abnormal_warning",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "Enterprise_warning_threshold_setting",
+      "lang": "Enterprise_warning_threshold_setting",
+      "url": "wisdomCarManagement/Enterprise_warning_threshold_setting.html",
+      "id": 0
+     },
+     {
+      "name": "Enterprise_early_warning_monitoring",
+      "lang": "Enterprise_early_warning_monitoring",
+      "url": "wisdomCarManagement/Enterprise_early_warning_monitoring.html",
+      "id": 0
+     },
+     {
+      "name": "Enterprise_warning_analysis",
+      "lang": "Enterprise_warning_analysis",
+      "url": "wisdomCarManagement/Enterprise_warning_analysis.html",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "Enterprise_violation_management",
+    "lang": "Enterprise_violation_management",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "Enterprise_violation_records",
+      "lang": "Enterprise_violation_records",
+      "url": "wisdomCarManagement/Enterprise_violation_records.html",
+      "id": 0
+     },
+     {
+      "name": "Enterprise_Violation_Statistics",
+      "lang": "Enterprise_Violation_Statistics",
+      "url": "wisdomCarManagement/Enterprise_Violation_Statistics_905.html",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "Credit_information_release",
+    "lang": "Credit_information_release",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "Driver_credit_information_release",
+      "lang": "Driver_credit_information_release",
+      "url": "wisdomCarManagement/Driver_credit_information_release.html",
+      "id": 0
+     },
+     {
+      "name": "Enterprise_credit_information_release",
+      "lang": "Enterprise_credit_information_release",
+      "url": "wisdomCarManagement/Enterprise_credit_information_release.html",
+      "id": 0
+     },
+     {
+      "name": "Driver_credit_information_inquiry",
+      "lang": "Driver_credit_information_inquiry",
+      "url": "wechat/module/creditInfor/Driver_credit_information_inquiry.html?lang=zh",
+      "id": 0
+     },
+     {
+      "name": "Enterprise_credit_information_inquiry",
+      "lang": "Enterprise_credit_information_inquiry",
+      "url": "wechat/module/creditInfor/Enterprise_credit_information_inquiry.html?lang=zh",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "reputation_query_statistics",
+    "lang": "reputation_query_statistics",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "Driver_Credit_File",
+      "lang": "Driver_Credit_File",
+      "url": "wisdomCarManagement/Driver_Credit_File.html",
+      "id": 0
+     },
+     {
+      "name": "Enterprise_credit_file",
+      "lang": "Enterprise_credit_file",
+      "url": "wisdomCarManagement/Enterprise_credit_file.html",
+      "id": 0
+     },
+     {
+      "name": "Driver_annual_reputation_distribution",
+      "lang": "Driver_annual_reputation_distribution",
+      "url": "wisdomCarManagement/Driver_annual_reputation_distribution.html",
+      "id": 0
+     },
+     {
+      "name": "Corporate_annual_reputation_distribution",
+      "lang": "Corporate_annual_reputation_distribution",
+      "url": "wisdomCarManagement/Corporate_annual_reputation_distribution.html",
+      "id": 0
+     },
+     {
+      "name": "Changes_in_driver_credibility_over_the_years",
+      "lang": "Changes_in_driver_credibility_over_the_years",
+      "url": "wisdomCarManagement/Changes_in_driver_credibility_over_years.html",
+      "id": 0
+     },
+     {
+      "name": "Changes_in_corporate_reputation_over_the_years",
+      "lang": "Changes_in_corporate_reputation_over_the_years",
+      "url": "wisdomCarManagement/Changes_in_corporate_reputation_over_the_years.html",
+      "id": 0
+     },
+     {
+      "name": "Statistics_on_bad_behavior_of_drivers",
+      "lang": "Statistics_on_bad_behavior_of_drivers",
+      "url": "wisdomCarManagement/Statistics_on_bad_behavior_of_drivers.html",
+      "id": 0
+     },
+     {
+      "name": "Statistics_of_corporate_bad_behavior",
+      "lang": "Statistics_of_corporate_bad_behavior",
+      "url": "wisdomCarManagement/Statistics_of_corporate_bad_behavior.html",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "IntegrityManagement",
+    "lang": "Integrity_management",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "Driver_integrity_file",
+      "lang": "Driver_integrity_file",
+      "url": "wisdomCarManagement/driver_integrity_management.html",
+      "id": 0
+     },
+     {
+      "name": "Passenger_integrity_management",
+      "lang": "Passenger_integrity_management",
+      "url": "wisdomCarManagement/passenger_integrity_management.html",
+      "id": 0
+     },
+     {
+      "name": "Driver_bad_record",
+      "lang": "Driver_bad_record",
+      "url": "wisdomCarManagement/driver_bad_record.html",
+      "id": 0
+     },
+     {
+      "name": "Passenger_bad_record",
+      "lang": "Passenger_bad_record",
+      "url": "wisdomCarManagement/passenger_bad_record.html",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "Dynamic_audit_system",
+    "lang": "Dynamic_supervision_and_inspection_system",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "Audit_task_management",
+      "lang": "Audit_task_management",
+      "url": "wisdomCarManagement/audit_task_management.html",
+      "id": 0
+     },
+     {
+      "name": "Abnormal_vehicle_info_record",
+      "lang": "Abnormal_vehicle_info_record",
+      "url": "wisdomCarManagement/abnormal_vehicle_info_record.html",
+      "id": 0
+     },
+     {
+      "name": "Abnormal_vehicle_reminder_record",
+      "lang": "Abnormal_vehicle_reminder_record",
+      "url": "wisdomCarManagement/abnormalVehicleReminderRecord.html",
+      "id": 0
+     },
+     {
+      "name": "Online_info_query",
+      "lang": "Online_info_query",
+      "url": "wisdomCarManagement/online_info_query.html",
+      "id": 0
+     },
+     {
+      "name": "Audit_task_account",
+      "lang": "Audit_task_account",
+      "url": "wisdomCarManagement/audit_task_account.html",
+      "id": 0
+     },
+     {
+      "name": "Audit_list_management",
+      "lang": "Audit_list_management",
+      "url": "wisdomCarManagement/auditListManagement.html",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "Cruise_car_freight_management",
+    "lang": "Cruise_car_freight_management",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "Freight_plan_management",
+      "lang": "Freight_plan_management",
+      "url": "wisdomCarManagement/Freight_plan_management.html",
+      "id": 0
+     },
+     {
+      "name": "Remote_price_adjustment_management",
+      "lang": "Remote_price_adjustment_management",
+      "url": "wisdomCarManagement/Remote_price_adjustment.html",
+      "id": 0
+     },
+     {
+      "name": "Issuing_remote_freight_documents",
+      "lang": "Issuing_remote_freight_documents",
+      "url": "wisdomCarManagement/Issuing_remote_freight_documents.html",
+      "id": 0
+     },
+     {
+      "name": "Tariff_plan_lock",
+      "lang": "Tariff_plan_lock",
+      "url": "wisdomCarManagement/Tariff_plan_lock.html",
+      "id": 0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "tongji",
+  "url": "StatisticalReports/StatisticalReports.html",
+  "privi": 2,
+  "id": 0,
+  "subPrivi": [
+   {
+    "name": "licheng",
+    "lang": "report_licheng_title",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "licheng-summary",
+      "lang": "report_liCheng_summary",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?rtype=2&objectType=10",
+      "id": 0
+     },
+     {
+      "name": "licheng-dayMonth-detail",
+      "lang": "report_liCheng_dayMonth_detail",
+      "url": "StatisticalReports/licheng_detail.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "report_liCheng_detail_monthly",
+      "lang": "report_liCheng_detail_monthly",
+      "url": "StatisticalReports/pos_analy_unknow.html?pageType=3",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "driving",
+    "lang": "driving_report",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "drivingBehavior-detail",
+      "lang": "report_driving_detail",
+      "url": "StatisticalReports/drivingBehavior_detail.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "drivingBehavior-summary",
+      "lang": "report_driving_summary",
+      "url": "StatisticalReports/drivingBehavior_summary.html?rtype=2&objectType=1",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "park",
+    "lang": "report_park_title",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "park-summary",
+      "lang": "report_park_summary",
+      "url": "StatisticalReports/park_summary.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "park-detail",
+      "lang": "report_park_detail",
+      "url": "StatisticalReports/park_detail.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "acc-summary",
+      "lang": "report_acc_summary",
+      "url": "StatisticalReports/acc_summary.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "acc-detail",
+      "lang": "report_acc_detail",
+      "url": "StatisticalReports/acc_detail.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "Acc_ignition_day_statistics",
+      "lang": "Acc_ignition_day_statistics",
+      "url": "StatisticalReports/AccIgnitionDayStatistics/AccIgnitionDayStatistics.html",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "driverReport",
+    "lang": "driver_report",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "driverReport-summary",
+      "lang": "driver_report_summary",
+      "url": "StatisticalReports/drivingBehavior_unknow.html?pageType=1",
+      "id": 0
+     },
+     {
+      "name": "driverReport-detail",
+      "lang": "driver_report_detail",
+      "url": "StatisticalReports/drivingBehavior_unknow.html?pageType=2",
+      "id": 0
+     },
+     {
+      "name": "identityCollectionRpt",
+      "lang": "identityCollectionRpt",
+      "url": "StatisticalReports/driverInfoCollection.html?rtype=2",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "supervisionReportChengWei",
+    "lang": "report_control_supervision_report_chengwei",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "supervision_chengwei_alarm",
+      "lang": "report_supervision_keyAlarm",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?objectType=chengweiAlarm",
+      "id": 0
+     },
+     {
+      "name": "supervision_chengwei_offline",
+      "lang": "report_supervision_offlineDisplacement",
+      "url": "SupervisionReportChengWei/supervision_alarm.html?rtype=2&pageType=2",
+      "id": 0
+     },
+     {
+      "name": "supervision_chengwei_tired",
+      "lang": "report_supervision_tiredAlarm",
+      "url": "SupervisionReportChengWei/supervision_alarm.html?rtype=2&pageType=3",
+      "id": 0
+     },
+     {
+      "name": "supervision_chengwei_night",
+      "lang": "report_supervision_nigthAlarm",
+      "url": "SupervisionReportChengWei/supervision_alarm.html?rtype=2&pageType=4",
+      "id": 0
+     },
+     {
+      "name": "supervision_chengwei_speed",
+      "lang": "report_supervision_overSpeedAlarm",
+      "url": "SupervisionReportChengWei/supervision_alarmEx.html?rtype=2&pageType=5",
+      "id": 0
+     },
+     {
+      "name": "supervision_chengwei_speed_summary",
+      "lang": "report_supervision_overSpeed_summary",
+      "url": "SupervisionReportChengWei/supervision_overSpeed_summary.html?rtype=2",
+      "id": 0
+     },
+     {
+      "name": "supervision_chengwei_speed_summary_com",
+      "lang": "report_supervision_overSpeed_summary_company",
+      "url": "SupervisionReportChengWei/supervision_overSpeed_summary_company.html",
+      "id": 0
+     },
+     {
+      "name": "supervision_chengwei_unline",
+      "lang": "report_supervision_unonline",
+      "url": "SupervisionReportChengWei/supervision_unonline.html",
+      "id": 0
+     },
+     {
+      "name": "supervision_chengwei_violation",
+      "lang": "report_supervision_violation",
+      "url": "SupervisionReportChengWei/supervision_violation.html?rtype=2",
+      "id": 0
+     },
+     {
+      "name": "supervision_chengwei_violation_com",
+      "lang": "report_supervision_violation_company",
+      "url": "SupervisionReportChengWei/supervision_violation_company.html",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "pos_analy",
+    "lang": "report_pos_analy",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "offline-detail",
+      "lang": "report_vehicle_offline_detail",
+      "url": "StatisticalReports/offline_detail.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "pos-passrate",
+      "lang": "report_vehicle_pos_passrate",
+      "url": "StatisticalReports/vehi_pos_passrate.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "drift-rate",
+      "lang": "report_drift_sum_title",
+      "url": "StatisticalReports/vehi_drift_sum.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "drift-rate-detail",
+      "lang": "report_drift_detail_title",
+      "url": "StatisticalReports/vehi_drift_detail.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "company-drift-rate",
+      "lang": "company_drift_rate_title",
+      "url": "StatisticalReports/company_drift_rate_sum.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "integrity-rate-sum",
+      "lang": "report_integrity_rate_sum_title",
+      "url": "StatisticalReports/vehi_integrity_rate_sum.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "track-accross-sky",
+      "lang": "incomplete_track_across_the_sky_rpt",
+      "url": "StatisticalReports/trackAccrossSky/trackAccrossSky.html",
+      "id": 0
+     },
+     {
+      "name": "integrity-rate-detail",
+      "lang": "report_integrity_rate_detail_title",
+      "url": "StatisticalReports/vehi_integrity_rate_detail.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "gps-online-rate-range",
+      "lang": "report_on_online_rate",
+      "url": "StatisticalReports/pos_analy_unknow.html?rtype=2&objectType=1&pageType=5",
+      "id": 0
+     },
+     {
+      "name": "gps-online-rate",
+      "lang": "Daily_report_on_online_rate",
+      "url": "StatisticalReports/pos_analy_unknow.html?rtype=2&objectType=1&pageType=2",
+      "id": 0
+     },
+     {
+      "name": "Monthly_report_on_online_rate",
+      "lang": "Monthly_report_on_online_rate",
+      "url": "StatisticalReports/pos_analy_unknow.html?pageType=1",
+      "id": 0
+     },
+     {
+      "name": "Online_rate_month_report",
+      "lang": "Online_rate_month_report",
+      "url": "StatisticalReports/pos_analy_unknow.html?pageType=4",
+      "id": 0
+     },
+     {
+      "name": "data_analysis_month_report",
+      "lang": "data_analysis_month_report",
+      "url": "StatisticalReports/dataAnalysisMonthReport/data_analysis_month_report.html?rtype=2&objectType=1",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "alarm",
+    "lang": "alarm_report",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "key-alarm-detail",
+      "lang": "Key_alarm_query",
+      "url": "StatisticalReports/focus_alarm_detail.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "alarm-detail",
+      "lang": "report_alarm_detail",
+      "url": "StatisticalReports/alarm_detail.html?rtype=2&objectType=1",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "login",
+    "lang": "report_login_title",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "login-summary",
+      "lang": "report_vehicle_login_sumary",
+      "url": "StatisticalReports/login_summary.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "login-detail",
+      "lang": "report_vehicle_login_detail",
+      "url": "StatisticalReports/login_detail.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "login_report_Statistics",
+      "lang": "login_report_Statistics_summary",
+      "url": "StatisticalReports/loginStatisticsSwitch.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "loginRate-detail",
+      "lang": "report_login_rate_detail",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?objectType=6",
+      "id": 0
+     },
+     {
+      "name": "loginRate_summary",
+      "lang": "Summary_table_of_online_rate",
+      "url": "StatisticalReports/loginRateSummary.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "vehicle_offline",
+      "lang": "vehicle_offline_report",
+      "url": "StatisticalReports/vehicleOffline/vehicle_offline.html",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "media",
+    "lang": "report_media",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "vehiclePhotos-detail",
+      "lang": "report_vehicle_photo_new",
+      "url": "StatisticalReports/vehiclePhotos_detail.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "vehicleAudio-detail",
+      "lang": "report_vehicle_audio_new",
+      "url": "StatisticalReports/vehicleAudio_detail.html?rtype=1&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "vehicleVideo-detail",
+      "lang": "report_vehicle_video_new",
+      "url": "StatisticalReports/vehicleVideo_detail.html?rtype=1&objectType=1",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "data",
+    "lang": "report_data",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "data-detail",
+      "lang": "report_data_query",
+      "url": "StatisticalReports/data_detail.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "sms-detail-new",
+      "lang": "report_sms_detail_new",
+      "url": "StatisticalReports/sms_detail_new.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "sms-detail",
+      "lang": "report_sms_detail",
+      "url": "StatisticalReports/sms_detail.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "driveRecorderQuery",
+      "lang": "driveRecorderQuery",
+      "url": "StatisticalReports/driveRecorderQuery2.html?rtype=2&objectType=1",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "online",
+    "lang": "userOnline_report",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "userOnline-summary",
+      "lang": "report_userOnline_summary",
+      "url": "StatisticalReports/userOnline_summary.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "userOnline-detail",
+      "lang": "report_userOnline_detail",
+      "url": "StatisticalReports/userOnline_detail.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "user-log",
+      "lang": "user_log",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?rtype=2&objectType=8",
+      "id": 0
+     },
+     {
+      "name": "userOperation-summary",
+      "lang": "report_userOperation_summary",
+      "url": "StatisticalReports/userOperation_summary.html",
+      "id": 0
+     },
+     {
+      "name": "userMedia-log",
+      "lang": "report_userMedia_log",
+      "url": "StatisticalReports/swtichVehiNetInPage.html?rtype=2&objectType=9",
+      "id": 0
+     },
+     {
+      "name": "userMedia-summary",
+      "lang": "report_userMedia_summary",
+      "url": "StatisticalReports/userMedia_summary.html",
+      "id": 0
+     },
+     {
+      "name": "vehicleModify-detail",
+      "lang": "report_vehicleModify_detail",
+      "url": "StatisticalReports/vehicleModify_detail.html?rtype=2",
+      "id": 0
+     },
+     {
+      "name": "deviceModify-detail",
+      "lang": "report_deviceModify_detail",
+      "url": "StatisticalReports/deviceModify_detail.html",
+      "id": 0
+     },
+     {
+      "name": "emailPushRecord",
+      "lang": "email_push_record",
+      "url": "StatisticalReports/email_push_record.html?rtype=2&objectType=1",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "fence",
+    "lang": "report_fence_title",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "fence-summary",
+      "lang": "report_fence_summary",
+      "url": "StatisticalReports/fence_summary.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "fence-detail",
+      "lang": "report_fence_detail",
+      "url": "StatisticalReports/fence_detail.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "fence-detail-plus",
+      "lang": "in_and_out_area_detail_report",
+      "url": "StatisticalReports/fence_detail_plus.html?rtype=2&objectType=1",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "oil",
+    "lang": "report_navOil",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "oil-summary",
+      "lang": "report_navOilSummary",
+      "url": "StatisticalReports/oil_summary.html?rtype=3&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "oilTrack-detail",
+      "lang": "report_navOilTrackDetail",
+      "url": "StatisticalReports/oilTrack_detail.html?rtype=3&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "oilException-detail",
+      "lang": "report_navOilExceptionDetail",
+      "url": "StatisticalReports/oilException_detail.html?rtype=3&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "oilTrack-curve",
+      "lang": "oilCurveRpt",
+      "url": "StatisticalReports/oilTrackCurve-page.html?rtype=3&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "oilTrack-dayMonth-detail",
+      "lang": "oildayMonth",
+      "url": "StatisticalReports/oilFuelDetail-page.html?rtype=2&objectType=1",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "temp",
+    "lang": "temp_report",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "temp-summary",
+      "lang": "report_temp_summary",
+      "url": "StatisticalReports/temp_summary.html?rtype=3&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "tempTrack-detail",
+      "lang": "report_temp_detail",
+      "url": "StatisticalReports/tempTrack_detail.html?rtype=3&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "tempException-detail",
+      "lang": "report_temp_detailException",
+      "url": "StatisticalReports/tempException_detail.html?rtype=3&objectType=1",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "forwardReverse",
+    "lang": "forwardReverse",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "forwardReverseDetail",
+      "lang": "forwardReverseDetailRpt",
+      "url": "StatisticalReports/forwardReverseAlarmDetail.html?rtype=2",
+      "id": 0
+     },
+     {
+      "name": "forwardReverseSummary",
+      "lang": "forwardReverseSummaryRpt",
+      "url": "StatisticalReports/forwardReverseAlarmSummary.html?rtype=2",
+      "id": 0
+     },
+     {
+      "name": "forwardReverseTrackDetail",
+      "lang": "forwardReverseTrackDetailRpt",
+      "url": "StatisticalReports/forwardReverseTrackDetail.html",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "io",
+    "lang": "io_report",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "io-summary",
+      "lang": "report_io_summary",
+      "url": "StatisticalReports/io_summary.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "io-detail",
+      "lang": "report_io_detail",
+      "url": "StatisticalReports/io_detail.html?rtype=2&objectType=1",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "doorMagnetic",
+    "lang": "door_magnetic_RPT",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "door_magnetic_summary",
+      "lang": "door_magnetic_summary",
+      "url": "StatisticalReports/doorMagnetic/door_magnetic_summary.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "door_magnetic_detail",
+      "lang": "door_magnetic_detail",
+      "url": "StatisticalReports/doorMagnetic/door_magnetic_detail.html?rtype=2&objectType=1",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "gSensor",
+    "lang": "gSensorReport",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "g_sensor-summary",
+      "lang": "G_SensorTable_Summary",
+      "url": "StatisticalReports/g_sensor_Alarm_summary.html?rtype=2&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "g_sensor-detail",
+      "lang": "G_SensorTable_Detail",
+      "url": "StatisticalReports/g_sensor_Alarm_detail.html?rtype=2&objectType=1",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "load",
+    "lang": "report_load",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "loadTrack-detail",
+      "lang": "report_navLoadTrackDetail",
+      "url": "StatisticalReports/loadTrack_detail.html?rtype=3&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "loadException-detail",
+      "lang": "report_navLoadExceptionDetail",
+      "url": "StatisticalReports/loadException_detail.html?rtype=3&objectType=1",
+      "id": 0
+     }
+    ]
+   },
+   {
+    "name": "passenger",
+    "lang": "passenger_statistics_report",
+    "id": 0,
+    "subPrivi": [
+     {
+      "name": "passenger-detail",
+      "lang": "passenger_detail_1078",
+      "url": "StatisticalReports/passenger_detail.html?objectType=1",
+      "id": 0
+     },
+     {
+      "name": "passenger_summary",
+      "lang": "passenger_summary_1078",
+      "url": "StatisticalReports/passenger_summary.html?objectType=2",
+      "id": 0
+     },
+     {
+      "name": "people-summary",
+      "lang": "report_people_summary",
+      "url": "StatisticalReports/people_summary.html?rtype=3&objectType=1",
+      "id": 0
+     },
+     {
+      "name": "people-detail",
+      "lang": "report_people_detail",
+      "url": "StatisticalReports/people_detail.html?rtype=3&objectType=1",
+      "id": 0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "yunying",
+  "url": "OperationManagement/OperationManagement.html",
+  "privi": 3,
+  "id": 0,
+  "subPrivi": [
+   {
+    "name": "AllVehicleInfo",
+    "lang": "vehicle_information",
+    "url": "OperationManagement/AllVehicleInfo.html",
+    "id": 0
+   },
+   {
+    "name": "VehicleTeamZtree",
+    "lang": "vehiTeam_management",
+    "url": "OperationManagement/VehicleTeam_ztree.html",
+    "id": 0
+   },
+   {
+    "name": "AllDriverInfo",
+    "lang": "driverInfo",
+    "url": "OperationManagement/AllDriverInfo.html",
+    "id": 0
+   },
+   {
+    "name": "AllUserInfo",
+    "lang": "user_information",
+    "url": "OperationManagement/AllUserInfo.html",
+    "id": 0
+   },
+   {
+    "name": "AllRoleInfo",
+    "lang": "role_management",
+    "url": "OperationManagement/AllRoleInfo.html",
+    "id": 0
+   },
+   {
+    "name": "AllCompanyInfo",
+    "lang": "company_information",
+    "url": "OperationManagement/AllCompanyInfo.html",
+    "id": 0
+   },
+   {
+    "name": "AllRegionInfoV9",
+    "lang": "region_information",
+    "url": "OperationManagement/region/AllRegionInfoV9.html",
+    "id": 0
+   },
+   {
+    "name": "AllDeviceInfo",
+    "lang": "device_management",
+    "url": "OperationManagement/AllDeviceInfo.html",
+    "id": 0
+   },
+   {
+    "name": "AllSIMInfo",
+    "lang": "SIM_card_information",
+    "url": "OperationManagement/AllSIMInfo.html",
+    "id": 0
+   },
+   {
+    "name": "AllDrivingCertificate",
+    "lang": "vehicle_drivinglicense",
+    "url": "OperationManagement/AllDrivingCertificate.html",
+    "id": 0
+   },
+   {
+    "name": "AllTransportCertificate",
+    "lang": "vehicle_tscertificatemanagement",
+    "url": "OperationManagement/AllTransportCertificate.html",
+    "id": 0
+   },
+   {
+    "name": "AllSafeInfo",
+    "lang": "vehiSafe_management",
+    "url": "OperationManagement/AllSafeInfo.html",
+    "id": 0
+   },
+   {
+    "name": "AllVehicleRepair",
+    "lang": "vehicle_repair",
+    "url": "OperationManagement/AllVehicleRepair.html",
+    "id": 0
+   },
+   {
+    "name": "MaturityInfo",
+    "lang": "expiration_reminder",
+    "url": "OperationManagement/MaturityInfo.html",
+    "id": 0
+   },
+   {
+    "name": "AnnouncementNotice",
+    "lang": "Announcement_Notice",
+    "url": "OperationManagement/AnnouncementNotice.html",
+    "id": 0
+   },
+   {
+    "name": "BannerManagement",
+    "lang": "Banner_Management",
+    "url": "OperationManagement/BannerManagement.html",
+    "id": 0
+   },
+   {
+    "name": "AllUpkeepInfo",
+    "lang": "upkeep_manage",
+    "url": "OperationManagement/UpkeepManage/AllUpkeepInfo.html",
+    "id": 0
+   },
+   {
+    "name": "customMenuGroup",
+    "lang": "customMenuGroup",
+    "url": "OperationManagement/customMenuGroup/AllMenuGroup.html",
+    "id": 0
+   },
+   {
+    "name": "commonUseFunction",
+    "lang": "commonUseFunction",
+    "url": "OperationManagement/commonUseFunction/AllFunction.html",
+    "id": 0
+   }
+  ]
+ },
+ {
+  "name": "guize",
+  "url": "RulesManagement/RulesManagement.html",
+  "privi": 5,
+  "id": 0
+ },
+ {
+  "name": "waybill",
+  "url": "ElectronicWaybillManagement/ElectronicWaybillManagement.html",
+  "privi": 20,
+  "id": 0,
+  "subPrivi": [
+   {
+    "name": "Department",
+    "lang": "department_management",
+    "url": "ElectronicWaybillManagement/Department.html",
+    "id": 0
+   },
+   {
+    "name": "approvalProcess",
+    "lang": "approval_process",
+    "url": "ElectronicWaybillManagement/approvalProcess.html",
+    "id": 0
+   },
+   {
+    "name": "approvalProcessNew",
+    "lang": "approval_process_update",
+    "url": "ElectronicWaybillManagement/approvalProcessNew.html",
+    "id": 0
+   },
+   {
+    "name": "dispatchProcess",
+    "lang": "dispatch_process",
+    "url": "ElectronicWaybillManagement/dispatchProcess.html",
+    "id": 0
+   },
+   {
+    "name": "VehicleDynamic",
+    "lang": "vehicle_dynamics",
+    "url": "ElectronicWaybillManagement/VehicleDynamic.html",
+    "id": 0
+   },
+   {
+    "name": "ApplyForUseCar",
+    "lang": "vehicle_application",
+    "url": "ElectronicWaybillManagement/ApplyForUseCar.html",
+    "id": 0
+   },
+   {
+    "name": "Examine",
+    "lang": "road_bill_approval",
+    "url": "ElectronicWaybillManagement/Examine.html",
+    "id": 0
+   },
+   {
+    "name": "AllotCar",
+    "lang": "vehicle_scheduling",
+    "url": "ElectronicWaybillManagement/AllotCar.html",
+    "id": 0
+   },
+   {
+    "name": "VehicleCard",
+    "lang": "vehicle_card",
+    "url": "ElectronicWaybillManagement/VehicleCard.html?objectType=1",
+    "id": 0
+   }
+  ]
+ },
+ {
+  "name": "server",
+  "url": "ServerManagement/ServerManagement.html",
+  "privi": 6,
+  "id": 0
+ }
+]

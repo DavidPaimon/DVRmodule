@@ -1,0 +1,120 @@
+import json
+import logging
+from http.cookiejar import DefaultCookiePolicy
+from http.cookies import CookieError, SimpleCookie
+from typing import Any
+from urllib.parse import urlencode
+
+import httpx
+
+from app.config import Settings
+from app.core.errors import AppError
+from app.core.session import Session
+
+log = logging.getLogger("dvr.cms")
+
+SESSION_EXPIRED_RESULTS = (5, 111002)
+
+
+class CmsClient:
+    def __init__(self, settings: Settings):
+        self.base = settings.cms_base_url.rstrip("/")
+        self.max_json = settings.max_upstream_json_bytes
+        self.http = httpx.AsyncClient(
+            timeout=httpx.Timeout(settings.cms_timeout_seconds),
+            follow_redirects=False,
+        )
+        # El cliente es compartido: ninguna cookie del CMS debe persistir entre usuarios.
+        self.http.cookies.jar.set_policy(DefaultCookiePolicy(allowed_domains=[]))
+
+    async def aclose(self) -> None:
+        await self.http.aclose()
+
+    async def send(
+        self,
+        method: str,
+        action: str,
+        *,
+        session: Session | None = None,
+        params: list[tuple[str, str]] | None = None,
+        data: list[tuple[str, str]] | None = None,
+        json_body: Any = None,
+    ) -> httpx.Response:
+        query = list(params or [])
+        headers: dict[str, str] = {}
+        if session:
+            query.append(("jsession", session.jsession))
+            headers["Cookie"] = f"JSESSIONID={session.cookie}"
+        content = None
+        if data is not None:
+            content = urlencode(data)
+            headers["Content-Type"] = "application/x-www-form-urlencoded"
+        request = self.http.build_request(
+            method, f"{self.base}/{action}.action", params=query, headers=headers,
+            content=content, json=json_body,
+        )
+        try:
+            response = await self.http.send(request, stream=True)
+        except httpx.HTTPError as exc:
+            log.warning("upstream %s failed: %s", action, type(exc).__name__)
+            raise AppError(502, "upstream_unavailable", "CMS no disponible.") from None
+        if response.status_code >= 300:
+            await response.aclose()
+            log.warning("upstream %s status %s", action, response.status_code)
+            raise AppError(502, "upstream_unavailable", "CMS no disponible.")
+        return response
+
+    async def read_bytes(self, response: httpx.Response) -> bytes:
+        buf = bytearray()
+        try:
+            async for chunk in response.aiter_bytes():
+                buf += chunk
+                if len(buf) > self.max_json:
+                    raise AppError(502, "upstream_too_large", "Respuesta del CMS demasiado grande.")
+        except httpx.HTTPError as exc:
+            log.warning("upstream read failed: %s", type(exc).__name__)
+            raise AppError(502, "upstream_unavailable", "CMS no disponible.") from None
+        finally:
+            await response.aclose()
+        return bytes(buf)
+
+    async def read_json(self, response: httpx.Response) -> Any:
+        raw = await self.read_bytes(response)
+        try:
+            return json.loads(raw)
+        except ValueError:
+            raise AppError(
+                502, "upstream_invalid_response", "Respuesta inválida del CMS."
+            ) from None
+
+    async def call_json(self, method: str, action: str, **kwargs: Any) -> Any:
+        return await self.read_json(await self.send(method, action, **kwargs))
+
+
+def check_result(data: Any) -> None:
+    if not isinstance(data, dict):
+        return
+    result = data.get("result")
+    if result in SESSION_EXPIRED_RESULTS:
+        raise AppError(401, "session_expired", "La sesión del CMS expiró.")
+    if result not in (None, 0):
+        message = data.get("message")
+        clean = ""
+        if isinstance(message, str):
+            clean = "".join(c for c in message if c.isprintable())[:200]
+        raise AppError(
+            422, "cms_error", clean or "Error del CMS.",
+            extra={"cmsResult": result},
+        )
+
+
+def extract_jsessionid(response: httpx.Response) -> str | None:
+    for header in response.headers.get_list("set-cookie"):
+        jar: SimpleCookie = SimpleCookie()
+        try:
+            jar.load(header)
+        except CookieError:
+            continue
+        if "JSESSIONID" in jar and jar["JSESSIONID"].value:
+            return jar["JSESSIONID"].value
+    return None
