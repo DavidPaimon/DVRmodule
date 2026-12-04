@@ -1,0 +1,4 @@
+.dvr-trail { stroke: rgb(var(--accent)); fill: none; stroke-width: 3; }
+.dvr-trail-extra { stroke: rgb(var(--muted)); fill: none; stroke-width: 2; stroke-dasharray: 2 5; }
+.dvr-pin { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 9999px; font: 600 12px/1.2 system-ui, sans-serif; white-space: nowrap; background: rgb(var(--surface)); color: rgb(var(--fg)); border: 2px solid rgb(var(--accent)); }
+.dvr-pin-end { border-style: dashed; }
