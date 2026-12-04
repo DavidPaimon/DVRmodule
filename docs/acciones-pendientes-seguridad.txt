@@ -1,0 +1,36 @@
+# Acciones que usa frontend/src/features/seguridad y NO están en backend/app/core/allowed_actions.txt.
+# Una por línea. Mantener el orden alfabético al pasarlas al archivo oficial.
+#
+# Notas para la sesión de backend:
+# 1) Las `Standard*SuBiao_*` (informes de seguridad activa) no cumplen ACTION_RE (`^[A-Za-z]+Action_[A-Za-z0-9_]+$`);
+#    el CMS las expone en `/report/StandardReportAlarmSuBiao_<método>.action`. Hay que ampliar la pasarela
+#    (patrón + prefijo /report/) o mapearlas a router propio. El front las llama a `/api/cms/<nombre>` (callCms en features/seguridad/api.ts).
+# 2) Las de apelación (`StandardAlarmAppeal_*`) son `/report/alarm_appeal/{loadAppealPage,save,audit}`; `save` y `audit`
+#    son HUECO del análisis 25 (endpoint y campos supuestos: save {guid|id, reason}, audit {id, result 4|1|3, comment}).
+# 3) `generateTicket` / `handleTicket` son HUECO del análisis 25 (supuestos: {guids, content} y {id, result}).
+# 4) `StandardLastSafetyAlarm_list` = `/LastSafetyAlarm/list` (respondió result 10001 en la prueba; params por confirmar).
+# 5) Lecturas con GET: getVehicleScore, getDriverScore, getCompanyPortrait, getGradeStandard y los *ReportEx; el resto va por POST con cuerpo JSON.
+# 6) Medios: el front pide `/api/media/alarm?k=image|video&fl=<ruta>&fo=<offset>&fs=<tamaño>&guid=<guid>[&dl=1]` (proxy pendiente, otra sesión).
+StandardAlarmAppeal_audit
+StandardAlarmAppeal_loadAppealPage
+StandardAlarmAppeal_save
+StandardChuanBiaoVehicleTypeAlarm_list
+StandardLastSafetyAlarm_list
+StandardReportAlarmSuBiao_alarmEvidence
+StandardReportAlarmSuBiao_detail
+StandardReportAlarmSuBiao_driverDetail
+StandardReportAlarmSuBiao_getCompanyArmAnalyze
+StandardReportAlarmSuBiao_getCompanyComplexReportEx
+StandardReportAlarmSuBiao_getCompanyPortrait
+StandardReportAlarmSuBiao_getCompanyReportEx
+StandardReportAlarmSuBiao_getCompanySafetyReportEx
+StandardReportAlarmSuBiao_getDriverArmAnalyze
+StandardReportAlarmSuBiao_getDriverGrade
+StandardReportAlarmSuBiao_getDriverScore
+StandardReportAlarmSuBiao_getGradeStandard
+StandardReportAlarmSuBiao_getVehiSafetyReportEx
+StandardReportAlarmSuBiao_getVehicleArmAnalyze
+StandardReportAlarmSuBiao_getVehicleScore
+StandardReportAlarmSuBiao_saveGradeStandard
+StandardReportTicketHandleAction_generateTicket
+StandardReportTicketHandleAction_handleTicket
