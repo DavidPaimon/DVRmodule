@@ -138,7 +138,7 @@ def test_unexpected_error_hides_trace(logged, cms, monkeypatch):
     def boom(*a, **k):
         raise RuntimeError("secret-detail")
 
-    monkeypatch.setattr("app.routers.cms._decrypt_fields", boom)
+    monkeypatch.setattr("app.core.passthrough.decrypt_fields", boom)
     cms.get(URL).respond(json={"a": 1})
     r = logged.get("/api/cms/StandardVehicleAction_list")
     assert r.status_code == 500
