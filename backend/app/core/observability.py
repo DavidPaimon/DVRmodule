@@ -12,6 +12,20 @@ REQUEST_ID_RE = re.compile(r"[A-Za-z0-9._-]{8,64}")
 access = logging.getLogger("dvr.access")
 
 
+def route_template(scope: Scope) -> str:
+    """Plantilla completa (con el prefijo del router) para etiquetas de cardinalidad acotada."""
+    route = scope.get("route")
+    if route is None:
+        return "unmatched"
+    resolved = route.path
+    for name, value in scope.get("path_params", {}).items():
+        pattern = r"\{" + re.escape(name) + r"(:\w+)?\}"
+        resolved = re.sub(pattern, lambda _, v=str(value): v, resolved)
+    path = scope["path"]
+    prefix = path[: -len(resolved)] if resolved and path.endswith(resolved) else ""
+    return prefix + route.path
+
+
 class ObservabilityMiddleware:
     """request_id (se acepta el del cliente si es válido), log de acceso y métricas."""
 
@@ -41,7 +55,7 @@ class ObservabilityMiddleware:
             await self.app(scope, receive, send_with_id)
         finally:
             seconds = time.monotonic() - started
-            route = getattr(scope.get("route"), "path", "unmatched")
+            route = route_template(scope)
             session = state.get("session")
             self.metrics.observe_request(scope["method"], route, status, seconds)
             access.info("request", extra={

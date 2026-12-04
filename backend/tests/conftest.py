@@ -85,3 +85,16 @@ def make_logged(cms):
     yield factory
     for c in clients:
         c.__exit__(None, None, None)
+
+
+@pytest.fixture
+def log_stream():
+    """Captura la salida JSON del handler de la app (pedir DESPUÉS de crear la app)."""
+    import io
+    import logging
+
+    stream = io.StringIO()
+    for handler in logging.getLogger().handlers:
+        if getattr(handler, "_dvr", False):
+            handler.setStream(stream)
+    return stream

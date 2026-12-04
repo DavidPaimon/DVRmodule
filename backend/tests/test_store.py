@@ -101,7 +101,7 @@ def test_caches_degrade_without_store(cms, make_logged):
     cms.get(f"{CMS}/StandardLoginAction_getNavPage.action").respond(json={})
     cms.get(f"{CMS}/StandardLoginAction_information.action").respond(json={})
     store = c.app.state.store
-    real_get, real_set = store.get, store.set
+    real_get = store.get
 
     async def get(key):
         if key.startswith("rv:"):
