@@ -9,7 +9,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ACTION_RE = re.compile(r"[A-Za-z0-9]+(?:Action|Acction|SuBiao)_[A-Za-z0-9_]+")
 ORIGIN_RE = re.compile(r"https?://[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?(:\d{1,5})?")
-REST_PREFIX_RE = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
+REST_PREFIX_RE = re.compile(r"[A-Za-z][A-Za-z0-9_-]*")
 GW_TRIPLET_RE = re.compile(r"(gateway|user|storage|login)/\d{1,4}/\d{1,6}")
 HOST_RE = re.compile(r"[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?")
 PORT_MAP_RE = re.compile(r"\d{1,5}:\d{1,5}(;\d{1,5}:\d{1,5})*")

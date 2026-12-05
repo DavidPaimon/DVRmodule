@@ -3,14 +3,14 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import create_app
-from app.routers import auth, health, media
+from app.routers import auth, media
 from app.routers import cms as cms_router
 from tests.conftest import CMS, make_settings
 
 
 @pytest.fixture
 def client(cms):
-    routers = (health.router, auth.router, cms_router.router, media.router)
+    routers = (auth.router, cms_router.router, media.router)
     app = create_app(make_settings(), routers=routers)
     with TestClient(app, raise_server_exceptions=False) as c:
         yield c
@@ -205,12 +205,12 @@ def test_stream_slot_limit_and_release(cms):
     from fastapi.testclient import TestClient
 
     from app.main import create_app
-    from app.routers import auth, health, media
+    from app.routers import auth, media
     from tests.conftest import make_settings, mock_login
 
     with TestClient(create_app(
         make_settings(media_max_streams_per_session=1),
-        routers=(health.router, auth.router, media.router),
+        routers=(auth.router, media.router),
     )) as c:
         mock_login(cms)
         r = c.post("/api/auth/login", json={"account": "a", "password": "p"})
@@ -290,12 +290,12 @@ def test_body_aborts_over_limit():
 
 
 def test_lookup_cache_and_rate_limit(cms):
-    from app.routers import auth, health
+    from app.routers import auth
     from tests.conftest import mock_login
 
     with TestClient(create_app(
         make_settings(media_lookup_rate_per_minute=2),
-        routers=(health.router, auth.router, media.router),
+        routers=(auth.router, media.router),
     )) as c:
         mock_login(cms)
         c.post("/api/auth/login", json={"account": "a", "password": "p"})
@@ -309,12 +309,12 @@ def test_lookup_cache_and_rate_limit(cms):
 
 
 def test_global_stream_cap(cms):
-    from app.routers import auth, health
+    from app.routers import auth
     from tests.conftest import mock_login
 
     with TestClient(create_app(
         make_settings(media_max_streams_total=1),
-        routers=(health.router, auth.router, media.router),
+        routers=(auth.router, media.router),
     )) as c:
         mock_login(cms)
         c.post("/api/auth/login", json={"account": "a", "password": "p"})

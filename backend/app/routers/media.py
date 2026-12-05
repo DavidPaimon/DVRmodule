@@ -19,7 +19,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 
 from app.config import Settings
 from app.core.errors import AppError
-from app.core.session import SESSION_COOKIE, Session, get_session
+from app.core.session import Session, get_session
 
 router = APIRouter(prefix="/media")
 SessionDep = Depends(get_session)
@@ -197,7 +197,7 @@ def sid_of(token: str) -> str:
 
 def _sid(request: Request) -> str:
     """Id de la sesión BFF (hash de su cookie); el jsession no se usa como clave suelta."""
-    return sid_of(request.cookies.get(SESSION_COOKIE, ""))
+    return sid_of(request.cookies.get(request.app.state.settings.session_cookie, ""))
 
 
 def _rate_limit(request: Request) -> None:

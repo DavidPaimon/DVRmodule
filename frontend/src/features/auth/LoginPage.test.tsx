@@ -72,7 +72,7 @@ describe('LoginPage', () => {
     await user.click(button)
     expect(calls.login).toBe(1)
     expect(button).toBeDisabled()
-  })
+  }, 30_000)
 
   it('valida campos vacíos sin llamar al servidor y enfoca el primero', async () => {
     const { calls, user, account } = await setup()

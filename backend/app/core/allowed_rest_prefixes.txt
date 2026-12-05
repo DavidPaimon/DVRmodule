@@ -1,7 +1,9 @@
+808gps/SafeReportPushController_getSafeReportPushConfig.action
 LastSafetyAlarm
 after_login
 check_post_info
 common
+check_post_plan_status
 constructionSiteController
 custom
 edu_class
@@ -25,6 +27,7 @@ table_custom_filed
 taxiAndRideHailingScreen
 taxiQueryCount
 taxi_supervision
+test-mailboxAndSMS
 upkeep_manage
 user
 vehicleDrivingSummaryController

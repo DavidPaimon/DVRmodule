@@ -1,11 +1,14 @@
 import { ApiError } from './ApiError'
 
+export type BodyEncoding = 'form' | 'json' | 'json-field'
 export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
 export interface RequestOptions {
   method?: Method
   query?: Record<string, string | number | boolean | undefined | null>
   body?: unknown
+  /** Cómo aplana el BFF el cuerpo JSON hacia el CMS (cabecera `X-Body-Encoding`; por defecto `form`). */
+  encoding?: BodyEncoding
   timeoutMs?: number
   signal?: AbortSignal
   /** Permite enviar sin cookie CSRF (solo el login, que aún no la tiene). */
@@ -68,6 +71,7 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
   let body: string | undefined
   if (opts.body !== undefined) {
     headers['Content-Type'] = 'application/json'
+    if (opts.encoding) headers['X-Body-Encoding'] = opts.encoding
     body = JSON.stringify(opts.body)
   }
 

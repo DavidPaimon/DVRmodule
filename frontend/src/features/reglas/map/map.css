@@ -1,0 +1,15 @@
+/* Vértices arrastrables del editor de geocercas (área táctil de 28 px). */
+.dvr-handle span {
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin: 3px;
+  border-radius: 9999px;
+  background: rgb(var(--accent));
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4);
+}
+.dvr-handle.dvr-anchor span {
+  background: #fff;
+  border-color: rgb(var(--accent));
+}
