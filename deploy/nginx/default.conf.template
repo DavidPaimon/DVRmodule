@@ -52,6 +52,15 @@ server {
     proxy_pass http://media;
   }
 
+  # Subidas de adjuntos (el BFF limita a 10 MiB + overhead)
+  location ~ ^/api/(cms|rest)/ {
+    client_max_body_size 11m;
+    include /etc/nginx/proxy-common.conf;
+    include /etc/nginx/security-headers.conf;
+    proxy_connect_timeout 5s; proxy_read_timeout 60s; proxy_send_timeout 60s;
+    proxy_pass http://api;
+  }
+
   location /api/ {
     include /etc/nginx/proxy-common.conf;
     include /etc/nginx/security-headers.conf;

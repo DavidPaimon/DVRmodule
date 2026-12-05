@@ -50,6 +50,7 @@ class CmsClient:
         params: list[tuple[str, str]] | None = None,
         data: list[tuple[str, str]] | None = None,
         json_body: Any = None,
+        files: list[tuple[str, tuple[str, Any, str]]] | None = None,
         json_content_type: str | None = None,
     ) -> httpx.Response:
         """`url` la construye siempre el servidor; el cliente nunca aporta host ni esquema."""
@@ -60,7 +61,12 @@ class CmsClient:
             if send_cookie:
                 headers["Cookie"] = f"JSESSIONID={session.cookie}"
         content = None
-        if data is not None:
+        multipart: dict[str, list[str]] | None = None
+        if files is not None:
+            multipart = {}
+            for key, value in data or []:
+                multipart.setdefault(key, []).append(value)
+        elif data is not None:
             content = urlencode(data)
             headers["Content-Type"] = "application/x-www-form-urlencoded"
         if json_body is not None and json_content_type:
@@ -69,6 +75,7 @@ class CmsClient:
             json_body = None
         request = self.http.build_request(
             method, url, params=query, headers=headers, content=content, json=json_body,
+            data=multipart, files=files,
         )
         started = time.monotonic()
         outcome = "ok"

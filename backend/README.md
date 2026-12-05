@@ -43,6 +43,8 @@ Las tres pasarelas comparten núcleo (`app/core/passthrough.py`): sesión, CSRF 
 | `SESSION_TTL_SECONDS` / `SESSION_IDLE_SECONDS` | 28800 / 7200 | expiración absoluta / por inactividad |
 | `CMS_TIMEOUT_SECONDS` | 20 | timeout a upstream |
 | `MAX_REQUEST_BODY_BYTES`, `MAX_AUTH_BODY_BYTES`, `MAX_UPSTREAM_JSON_BYTES` | 1 MiB, 8 KiB, 20 MiB | límites |
+| `MAX_UPLOAD_BYTES`, `MAX_UPLOAD_PARTS` | 10 MiB, 10 | multipart en `/api/cms` y `/api/rest`: tamaño máx. (independiente del límite JSON) y nº máx. de partes. Tipos: jpg, png, pdf, doc, docx, txt (MIME + extensión + firma mágica); nombres saneados |
+| `DEFAULT_BODY_ENCODING` | form | cómo se reenvía un cuerpo JSON a `/api/cms` y `/api/rest`: `form` (aplanado `a.b=1`, `ids=1&ids=2`, `items[0].k=1`), `json`, `json-field` (`json=<cadena>`). Por petición: cabecera `X-Body-Encoding` |
 | `LOGIN_MAX_ATTEMPTS`, `LOGIN_MAX_ATTEMPTS_PER_ACCOUNT`, `LOGIN_WINDOW_SECONDS` | 5, 10, 300 | rate limit de login |
 | `ME_CACHE_TTL_SECONDS` | 300 | caché de `/me` |
 | `REDIS_URL` | vacío | `redis://`, `rediss://` o `unix://`; vacío = memoria |

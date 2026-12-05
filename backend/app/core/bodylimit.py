@@ -3,8 +3,10 @@ import json
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.config import Settings
+from app.core.uploads import OVERHEAD
 
 BODY = json.dumps({"code": "payload_too_large", "message": "Cuerpo demasiado grande."}).encode()
+UPLOAD_PREFIXES = ("/api/cms/", "/api/rest/")
 
 
 class BodyLimitMiddleware:
@@ -14,6 +16,7 @@ class BodyLimitMiddleware:
         self.app = app
         self.default = settings.max_request_body_bytes
         self.auth = settings.max_auth_body_bytes
+        self.upload = settings.max_upload_bytes + OVERHEAD
 
     async def _reject(self, send: Send) -> None:
         await send({
@@ -29,8 +32,13 @@ class BodyLimitMiddleware:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
-        limit = self.auth if scope["path"].startswith("/api/auth/") else self.default
-        declared = dict(scope["headers"]).get(b"content-length", b"")
+        headers = dict(scope["headers"])
+        path = scope["path"]
+        limit = self.auth if path.startswith("/api/auth/") else self.default
+        ctype = headers.get(b"content-type", b"").lower()
+        if path.startswith(UPLOAD_PREFIXES) and ctype.startswith(b"multipart/form-data"):
+            limit = self.upload
+        declared = headers.get(b"content-length", b"")
         if declared.isdigit() and int(declared) > limit:
             await self._reject(send)
             return

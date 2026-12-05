@@ -86,7 +86,7 @@ def build_base_app(
         allow_origins=settings.allowed_origins,
         allow_credentials=True,
         allow_methods=["GET", "POST", "OPTIONS"],
-        allow_headers=["Content-Type", "X-CSRF-Token", "X-Request-ID"],
+        allow_headers=["Content-Type", "X-CSRF-Token", "X-Request-ID", "X-Body-Encoding"],
     )
     app.add_middleware(SecurityHeadersMiddleware, settings=settings)
     app.add_middleware(UnhandledErrorMiddleware, settings=settings)
