@@ -30,3 +30,6 @@ Luego: revisión, capturas PC/móvil, tests/lint/build, push.
 - Último hash pusheado: 5acf5aa (feature/monitoreo). Sin cambios sin commit salvo este archivo.
 - Al reanudar: (1) fusionar developer (8bb21ed+: multipart, X-Body-Encoding; ojo main.py create_app(routers) y allowed_actions.txt por unión), (2) relanzar dvr-validator (suite completa sin carga, build, capturas PC/móvil con dev:mock; libs chromium: extraer a scratchpad si faltan), (3) revisar GET/POST real de statusEx con 1 lectura real, (4) cierre al peer.
 - Huecos conocidos: ver bloques C1/C2/D/E/H arriba; diálogos sin cubrir: SnapCommand, RecordingCommand, PhoneBook, QuestionsIssued, EventSettings, InformationSetting, SettingInformation2003/2012, equipmentInspection, 809, muckTruck/taxi/Hebei; alarmas: feed AI sin /api/alarms/feed, 66/11 consume cola; interfono WS no soportado.
+## PAUSA 2 (5-dic) 
+- Merge developer 5e8dbf4 hecho (resueltos package.json/lock/rest.ts=versión developer con encoding; media.py usa settings.session_cookie). Verde: pytest 256 (pre-5e8dbf4), tsc -b. Sin validar: vitest completo, build, capturas, eslint/pytest tras 5e8dbf4.
+- Validador detenido sin informe. Siguiente: relanzar dvr-validator, 1 lectura real de statusEx, cierre al peer.
