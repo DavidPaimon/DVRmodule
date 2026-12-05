@@ -1,6 +1,6 @@
 # Estado (REANUDAR) — sesión DVRmodule (orquestador)
 
-Actualizado: 2026-12-04 17:45. Tras /compact leer primero este archivo, luego `docs/PLAN.md` y `docs/ARQUITECTURA.md`.
+Actualizado: 2026-12-05. EN PAUSA por orden del dueño; al reanudar: relanzar dvr-validator (humo navegador developer 5e8dbf4) y avisar a los apoyos.
 
 ## Órdenes vigentes del dueño
 - Clonar TODO CMSV6 (web + escritorio) con UI sencilla, poco ruido, responsive. Sin vacíos.
@@ -25,6 +25,10 @@ Actualizado: 2026-12-04 17:45. Tras /compact leer primero este archivo, luego `d
 - `docs/ESPEC-TRANSVERSAL.md`: reglas comunes de UX/seguridad/pruebas para todas las fases.
 - Aviso al dueño pendiente: Apoyo 2 hizo un GET sin parámetros a `StandardServerAction_alarmPushConfig` (endpoint de guardado); respondió rechazado y la lectura posterior no mostró cambios.
 - Integración: `allowed_actions.txt` se fusiona por unión; conflictos esperados solo ahí y en package.json/lock.
+
+## 2026-12-05
+- Pausa del dueño levantada. Integración 2 GO: `developer` 5e8dbf4 (fases 5-6-7; pytest 224, vitest 492, lint/build/audit verdes; `encoding` unificado en shared/api; fechas en `shared/lib/datetime.ts`). Siguiente: dvr-validator humo navegador en developer (router v7); apoyos fusionan developer.
+- Docker aún no visible en WSL.
 
 ## Hecho (hash)
 - `e970602` base repo · `008c698` arquitectura · backend BFF (36 tests verdes, ruff limpio; verificado real en solo lectura: login, /me 345 privilegios/14 secciones, estado 912 equipos).
