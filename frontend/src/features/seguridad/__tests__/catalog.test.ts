@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ALARM_TYPES, alarmGroup, alarmLabel, alarmName, codesOfGroup, EVIDENCE_CATEGORY, parseAlarmCode, typeParam } from '../alarmTypes'
 import { appealBlockReason, canAppeal, canAudit, canEditAppeal, canHandle, canTicket, handleText, ticketProblem } from '../rules'
-import { formatDateTime, inputToServer, rangeFor, toServerString } from '../time'
+import { formatDateTime, inputToServer, rangeFor, toServerString } from '../../../shared/lib/datetime'
 import { changePct, per100km, periodError, pickRows, starLevel } from '../screens/portraitMath'
 import { gradeErrors } from '../screens/portraitMath'
 

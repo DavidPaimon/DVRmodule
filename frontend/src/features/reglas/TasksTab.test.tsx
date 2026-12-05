@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { TasksTab } from './TasksTab'
 import { cmsError, mockCms, mockRest, renderWithProviders } from './testkit'
 import { fromServer, toServer } from './upgradeSchema'
-import { formatLocal, localInputToIso, localInputToStamp, toLocalInput } from '../../shared/lib/datetime'
+import { formatDateTime, localInputToIso, localInputToStamp, toLocalInput } from '../../shared/lib/datetime'
 
 const row = { id: 3, nm: 'Firmware 2.1', vsr: '2.1.0', vid: '' }
 const empty = { result: 0, infos: [], pagination: { totalRecords: 0 } }
@@ -299,8 +299,8 @@ describe('upgradeSchema y fechas', () => {
     expect(localInputToIso(toLocalInput(iso))).toBe(iso)
     expect(toLocalInput('2026-03-04 05:06:07')).toBe('2026-03-04T05:06')
     expect(localInputToStamp('2026-03-04T05:06')).toBe('2026-03-04 05:06:00')
-    expect(formatLocal('2026-03-04 05:06:07')).toBe('04/03/2026 05:06')
-    expect(formatLocal('')).toBe('—')
+    expect(formatDateTime('2026-03-04 05:06:07')).toBe('04/03/2026 05:06')
+    expect(formatDateTime('')).toBe('—')
     const v = fromServer('normal', { name: 'a', begin: iso, end: iso })
     expect(toServer('normal', v, 1).begin).toBe(iso)
   })

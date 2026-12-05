@@ -1,13 +1,14 @@
 import { ApiError } from './ApiError'
 
+export type BodyEncoding = 'form' | 'json' | 'json-field'
 export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
 export interface RequestOptions {
   method?: Method
   query?: Record<string, string | number | boolean | undefined | null>
   body?: unknown
-  /** Cuerpo `application/x-www-form-urlencoded` (el CMS lee `json=<JSON>` o campos sueltos en sus acciones de escritura). */
-  form?: Record<string, string>
+  /** Cómo aplana el BFF el cuerpo JSON hacia el CMS (cabecera `X-Body-Encoding`; por defecto `form`). */
+  encoding?: BodyEncoding
   timeoutMs?: number
   signal?: AbortSignal
   /** Permite enviar sin cookie CSRF (solo el login, que aún no la tiene). */
@@ -68,11 +69,9 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
     throw new ApiError(0, 'csrf_missing', 'Tu sesión está incompleta. Vuelve a iniciar sesión.')
   }
   let body: string | undefined
-  if (opts.form !== undefined) {
-    headers['Content-Type'] = 'application/x-www-form-urlencoded'
-    body = new URLSearchParams(opts.form).toString()
-  } else if (opts.body !== undefined) {
+  if (opts.body !== undefined) {
     headers['Content-Type'] = 'application/json'
+    if (opts.encoding) headers['X-Body-Encoding'] = opts.encoding
     body = JSON.stringify(opts.body)
   }
 

@@ -1,7 +1,7 @@
 import type { Row } from '../api'
 import { alarmLabel } from '../alarmTypes'
 import { str } from '../rules'
-import { toDate, toServerString } from '../time'
+import { toDate, toServerString } from '../../../shared/lib/datetime'
 
 export const PUNISHMENTS = [
   { value: '1', label: 'Conversación y amonestación' },

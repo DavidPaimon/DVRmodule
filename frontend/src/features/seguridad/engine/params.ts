@@ -1,6 +1,6 @@
 import type { CmsParams } from '../../../shared/api/cms'
 import { codesOfGroup, typeParam, type AlarmGroupId } from '../alarmTypes'
-import { inputToServer, rangeFor } from '../time'
+import { inputToServer, rangeFor } from '../../../shared/lib/datetime'
 import type { FilterDef } from './types'
 
 export type FilterValues = Record<string, string>

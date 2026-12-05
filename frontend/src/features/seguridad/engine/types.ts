@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { CmsParams } from '../../../shared/api/cms'
 import type { Row } from '../api'
-import type { RangePreset } from '../time'
+import type { RangePreset } from '../../../shared/lib/datetime'
 
 export type ActionId = 'handle' | 'evidence' | 'appeal' | 'audit' | 'editAppeal' | 'ticket' | 'ticketHandle' | 'ticketEdit' | 'identResult' | 'requestAttachment' | 'report'
 

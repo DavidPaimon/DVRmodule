@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import type { Row } from '../api'
 import { alarmLabel, alarmType } from '../alarmTypes'
 import { APPEAL_STATUS, handleStateText, isFalsePositive, num, str } from '../rules'
-import { formatDateTime } from '../time'
+import { formatDateTime } from '../../../shared/lib/datetime'
 
 export function StatusText({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (

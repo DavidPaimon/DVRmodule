@@ -1,5 +1,5 @@
 import type { Row } from './api'
-import { hoursSince } from './time'
+import { hoursSince } from '../../shared/lib/datetime'
 
 export const str = (r: Row, k: string): string => (r[k] == null ? '' : String(r[k]))
 export const num = (r: Row, k: string): number | undefined => {

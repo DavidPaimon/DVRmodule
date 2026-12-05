@@ -1,6 +1,6 @@
 import type { Row } from '../api'
 import { str } from '../rules'
-import { toDate } from '../time'
+import { toDate } from '../../../shared/lib/datetime'
 
 /** Elemento `LIST` de los comandos del gateway (manejo `2/124`, procesar reporte). Sin hora válida la alarma se descarta. */
 export interface GwAlarm {

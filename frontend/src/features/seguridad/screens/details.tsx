@@ -4,7 +4,7 @@ import { ACTIONS, assertOk, call, errorText, mediaUrl, type CmsEnvelope, type Ro
 import { alarmLabel } from '../alarmTypes'
 import { speedText, str } from '../rules'
 import { mediaOf } from './media'
-import { formatDateTime } from '../time'
+import { formatDateTime } from '../../../shared/lib/datetime'
 
 export function TicketAlarms({ row }: { row: Row }) {
   const id = str(row, 'id')

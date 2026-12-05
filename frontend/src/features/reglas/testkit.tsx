@@ -30,7 +30,11 @@ async function readCall(request: Request): Promise<Call> {
   const url = new URL(request.url)
   if (request.method !== 'POST') return { url, body: null, form: null }
   const ctype = request.headers.get('content-type') ?? ''
-  if (ctype.includes('application/json')) return { url, body: (await request.json()) as Record<string, unknown>, form: null }
+  if (ctype.includes('application/json')) {
+    const data = (await request.json()) as Record<string, unknown>
+    if (request.headers.get('x-body-encoding') === 'json-field') return { url, body: data, form: { json: JSON.stringify(data) } }
+    return { url, body: data, form: Object.fromEntries(Object.entries(data).map(([k, v]) => [k, String(v)])) }
+  }
   const form = Object.fromEntries(new URLSearchParams(await request.text()))
   const body = form.json ? (JSON.parse(form.json) as Record<string, unknown>) : form
   return { url, body, form }

@@ -6,7 +6,7 @@ import { Button, EmptyState, ErrorState, Input, PageHeader, Select, Skeleton } f
 import { ACTIONS, assertOk, call, errorText, type CmsEnvelope } from '../api'
 import { alarmName, parseAlarmCode } from '../alarmTypes'
 import { num, str } from '../rules'
-import { inputToServer, rangeFor } from '../time'
+import { inputToServer, rangeFor } from '../../../shared/lib/datetime'
 import { PieBlock } from './ChartBlocks'
 import { periodError, pickRows } from './portraitMath'
 

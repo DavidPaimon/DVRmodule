@@ -7,7 +7,7 @@ import { alarmLabel } from '../alarmTypes'
 import { loadEvidence, type Evidence, type MediaItem } from './evidence'
 import { WideDialog } from '../engine/WideDialog'
 import { canHandle, canTicket, coord, speedText, str } from '../rules'
-import { formatDateTime } from '../time'
+import { formatDateTime } from '../../../shared/lib/datetime'
 
 const ref = (m: MediaItem, kind: 'image' | 'video', guid: string) => ({ kind, path: m.fl, offset: m.fo, size: m.fs, guid, name: m.fn })
 
