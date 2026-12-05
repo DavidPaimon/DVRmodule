@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Construction, Plus, Star } from 'lucide-react'
+import { Plus, Star } from 'lucide-react'
 import { Button, EmptyState, ErrorState, PageHeader, Skeleton, toast } from '../../../shared/ui'
 import { ConfirmDialog } from '../../../shared/ui/ConfirmDialog'
 import { FormDialog } from '../../../shared/ui/FormDialog'
@@ -18,23 +18,12 @@ const SECTIONS: Array<{ key: string; label: string }> = [
   { key: 'server', label: 'Sistema' },
 ]
 const MAX = 10
-const UNAVAILABLE = 'Esta pantalla usa un servicio del CMS que la pasarela todavía no expone. Se habilitará cuando se agregue esa ruta; no se perdió ningún dato.'
 const KEY = ['gestion', 'funciones-comunes']
 
 const itemName = (r: Row): string => String(r.dataSubName ?? r.subName ?? r.functionName ?? r.name ?? r.value ?? '')
 
-/** Forma verificada contra AllFunction.js y FunctionHandler.js: selectList es GET y cada elemento trae id, dataName, dataSubName y dataLang. El reordenamiento (`updateOrder`) y la edición no se clonan: el CMS edita con /custom/menu/update, que es de grupos de menú (docs/analisis/42 §E.4). */
-export default function FunctionsPage() {
-  return (
-    <div>
-      <PageHeader title="Funciones comunes" description={`Atajos a las funciones que más usas, hasta ${MAX} por sección.`} />
-      <EmptyState icon={<Construction className="h-8 w-8" />} title="Disponible próximamente" description={UNAVAILABLE} />
-    </div>
-  )
-}
-
-/** Versión completa; se activa cuando la pasarela exponga las rutas /common/use/function/*. */
-export function FunctionsEditor() {
+/** Forma verificada contra AllFunction.js y FunctionHandler.js: selectList trae id, dataName, dataSubName y dataLang. Alta y borrado van con cuerpo JSON (`X-Body-Encoding: json`). El reordenamiento (`updateOrder`) y la edición no se clonan: el CMS edita con /custom/menu/update, que es de grupos de menú (docs/analisis/42 §E.4). */
+export default function FunctionsEditor() {
   const can = useCan()
   const qc = useQueryClient()
   const options = useMenuOptions()

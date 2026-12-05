@@ -15,7 +15,7 @@ Regla: una fase no está «terminada» hasta vaciar su lista o declarar el hueco
 ## Fase 5 · Seguridad activa (`feature/seguridad-activa` 41468b2; 40/40 hojas, 115 tests)
 - [ ] Guardar/auditar apelación y generar/manejar ticket: campos supuestos → rehacer con los formularios reales (`.analysis/mirror_auth`, `mirror2`).
 - [ ] Manejo de alarmas por el gateway `user 2/124` (lote, reporte, adjunto del operador) vía `/api/gw`.
-- [ ] Acciones `/report/StandardReportAlarmSuBiao_*` y `/report/alarm_appeal/*` → pasar a `/api/rest`.
+- [ ] Reportes REST: 28 vistas siguen «no disponible» con motivo (20 sin listado paginado estándar/GridPlus, 4 sin columnas, 2 apelaciones, 1 escritura, 1 ruta sin verificar); 42 reportes pendientes en total. Afinar parámetros con tráfico real (≈15 % devuelve cmsResult 1).
 - [ ] Evidencias: conectar `mediaUrl()` al proxy real de medios.
 - [ ] Tipos de alarma sin traducción («Alarma tipo N») → completar catálogo con `lang_es`/`lang_en`.
 - [ ] Informes diario/semanal/mensual personalizados (hoy son lista por periodo); puntaje de retratos: validar contra datos reales.
@@ -37,8 +37,7 @@ Regla: una fase no está «terminada» hasta vaciar su lista o declarar el hueco
 - [ ] Test intermitente de LoginPage por timeout (ajeno a la fase): estabilizar.
 ## Fases 1-2 · Monitoreo/Reproducción — en curso (Apoyo 1)
 ## Fases 3-4 · Gestión/Reportes — en curso (Apoyo 2)
-- [ ] Gestión: router `/api/gestionrest/{path}` con lista cerrada (`/upkeep_manage/{list,getUpkeepById,merge,delete}`, `/custom/menu/{selectList,insert,update,deleteById}`, `/common/use/function/{selectList,insert,deleteBy,updateOrder}`), `CmsClient.send(suffix="")` y registro en `main.py`; mientras tanto Mantenimiento programado, Grupos de menú y Funciones comunes muestran «Disponible próximamente». Catálogos ya alineados con el análisis 42 (test `baseTable.test.ts`).
-- [ ] Gestión: sin alta real contrastada (solo mocks): relaciones de dispositivo al crear vehículo, `changePassword` por POST (el CMS usa GET), borrar vehículo (`deldev=2`), flotas (`add/save/moveSelect`). Conductor: el CMS rellena `validity` vacío con la fecha de hoy (E.3); no replicado. Región: la región superior solo es obligatoria para policía con cookie de región. Edición de Funciones comunes: el CMS usa `/custom/menu/update` (copia-pega, E.4); no se clona, ni `updateOrder`. Sin importar/exportar Excel, copiar, alta rápida por rango, autorización vehículo-usuario ni subida de imágenes (pasarela rechaza multipart).
+- [ ] Gestión: sin alta real contrastada (solo mocks): relaciones de dispositivo al crear vehículo, `changePassword` por POST (el CMS usa GET), borrar vehículo (`deldev=2`), flotas (`add/save/moveSelect`). Conductor: el CMS rellena `validity` vacío con la fecha de hoy (E.3); no replicado. Región: la región superior solo es obligatoria para policía con cookie de región. Edición de Funciones comunes: el CMS usa `/custom/menu/update` (copia-pega, E.4); no se clona, ni `updateOrder`. Sin importar/exportar Excel, copiar, alta rápida por rango, autorización vehículo-usuario ni subida de imágenes (pasarela rechaza multipart). Funciones comunes: sin editar ni reordenar (`updateOrder`). Banners sin alta con imagen e importación Excel (multipart disponible en developer 8bb21ed; falta UI).
 
 ## Infra (`feature/infra` 73ec940) — sin verificar en vivo (no hay Docker en el entorno)
 - [ ] `docker compose config`, build de imágenes, `nginx -t`, actionlint: correr en CI o en una máquina con Docker.

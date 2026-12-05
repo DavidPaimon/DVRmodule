@@ -5,7 +5,7 @@ import { useAuth } from '../../auth/store'
 import type { Row } from './types'
 
 const ACTION_RE = /^[A-Za-z0-9]+Action_[A-Za-z0-9_]+$/
-const REST_RE = /^[a-zA-Z_]+(\/[a-zA-Z_]+)+$/
+const REST_RE = /^[A-Za-z][A-Za-z0-9_]*(\/[A-Za-z0-9_]+)*\/[A-Za-z0-9_]+(\.action)?$/
 
 type Query = Record<string, string | number | boolean | undefined | null>
 
@@ -22,12 +22,13 @@ function qs(query?: Query): string {
   return s ? `?${s}` : ''
 }
 
-async function send<T>(url: string, init: { method: 'GET' | 'POST'; body?: string; contentType?: string }, signal?: AbortSignal): Promise<T> {
+async function send<T>(url: string, init: { method: 'GET' | 'POST'; body?: string; contentType?: string; extraHeaders?: Record<string, string> }, signal?: AbortSignal): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' }
   const csrf = readCsrfToken()
   if (csrf) headers['X-CSRF-Token'] = csrf
   else if (init.method !== 'GET') throw new ApiError(0, 'csrf_missing', 'Tu sesión está incompleta. Vuelve a iniciar sesión.')
   if (init.contentType) headers['Content-Type'] = init.contentType
+  Object.assign(headers, init.extraHeaders)
 
   const controller = new AbortController()
   let timedOut = false
@@ -79,7 +80,7 @@ function cmsPath(action: string): string {
 
 function restPath(path: string): string {
   if (!REST_RE.test(path)) throw new Error(`Ruta REST no válida: ${path}`)
-  return `/api/gestionrest/${path}`
+  return `/api/rest/${path}`
 }
 
 /** Lectura por GET (la pasarela exige el token CSRF también aquí; `request` lo añade). */
@@ -101,7 +102,7 @@ export function postJsonField<T>(action: string, payload: unknown, query?: Query
 
 /** Cuerpo JSON crudo (endpoints REST nuevos del CMS). */
 export function postBody<T>(path: string, payload: unknown, query?: Query): Promise<T> {
-  return send<T>(restPath(path) + qs(query), { method: 'POST', body: JSON.stringify(payload ?? {}), contentType: 'application/json' })
+  return send<T>(restPath(path) + qs(query), { method: 'POST', body: JSON.stringify(payload ?? {}), contentType: 'application/json', extraHeaders: { 'X-Body-Encoding': 'json' } })
 }
 
 export function readRest<T>(path: string, query?: Query, signal?: AbortSignal): Promise<T> {

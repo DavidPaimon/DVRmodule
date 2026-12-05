@@ -147,6 +147,8 @@ export interface EntityConfig {
     action: string
     rest?: boolean
     idParam: string
+    /** Por omisión GET; el CMS consulta algunos REST por POST de formulario. */
+    method?: 'GET' | 'POST'
     query?: Record<string, string>
     /** Parámetros adicionales tomados de la fila: nombre del parámetro → campo de la fila. */
     rowParams?: Record<string, string>

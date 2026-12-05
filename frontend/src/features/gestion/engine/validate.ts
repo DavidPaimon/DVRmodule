@@ -47,7 +47,7 @@ export function validateForm(cfg: Pick<EntityConfig, 'fields' | 'check'>, values
 }
 
 const ACTION = /^[A-Za-z0-9]+Action_[A-Za-z0-9_]+$/
-const REST = /^[a-zA-Z_]+(\/[a-zA-Z_]+)+$/
+const REST = /^[A-Za-z][A-Za-z0-9_]*(\/[A-Za-z0-9_]+)*\/[A-Za-z0-9_]+(\.action)?$/
 
 /** Esquema de un catálogo: devuelve los problemas encontrados (vacío = válido). */
 export function validateCatalog(cfg: EntityConfig): string[] {

@@ -45,3 +45,6 @@ Huecos: (1) Mantenimiento programado, Grupos de menú y Funciones comunes usan r
 
 ## Cierre fases 3-4 (2026-12-05)
 - feature/gestion 070cfcc pusheado (developer fusionado, vitest 137/137, build OK). Aviso a DVRmodule enviado con bloqueos: router /api/gestionrest, reportes REST sin pasarela, ACTION_RE. Siguiente: esperar instrucciones.
+
+- Fase 3/4 REST (2026-12-05): Mantenimiento programado, Grupos de menú y Funciones comunes activos por `/api/rest` (postBody con `X-Body-Encoding: json`); reportes REST 50 vistas disponibles, 28 bloqueadas con motivo (catálogo regenerado). Vitest 146/146, build OK.
+- Pendiente: banners con imagen / importar Excel (multipart), edición de funciones comunes, afinar parámetros REST con tráfico real.

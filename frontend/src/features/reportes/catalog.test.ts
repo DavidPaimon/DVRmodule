@@ -5,7 +5,14 @@ import registry from './registry'
 import { MENU_REPORT_COUNT, REPORTS, reportByName } from './catalog'
 import { altDates } from './params'
 
-const ACTION_RE = /^[A-Za-z0-9]+Action_[A-Za-z0-9_]+$/
+const ACTION_RE = /^[A-Za-z0-9]+(?:Action|Acction|SuBiao)_[A-Za-z0-9_]+$/
+const REST_RE = /^[A-Za-z][A-Za-z0-9_]*(\/[A-Za-z0-9_]+)*\/[A-Za-z0-9_]+(\.action)?$/
+const restPrefixes = new Set(
+  readFileSync(resolve(__dirname, '../../../../backend/app/core/allowed_rest_prefixes.txt'), 'utf8')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean),
+)
 const repo = resolve(__dirname, '../../../..')
 const menuDoc = readFileSync(resolve(repo, 'docs/analisis/00-menu-servidor.txt'), 'utf8')
 const allowed = new Set(
@@ -62,9 +69,15 @@ describe('catálogo de reportes', () => {
         expect(new Set(v.columns.map((c) => c.key)).size, `${r.name} columnas repetidas`).toBe(v.columns.length)
         if (r.kind === 'report') {
           // Solo se invocan acciones que la pasarela acepta y tiene en su lista permitida.
-          const hit = r.views.some((x) => x.endpoint)
+          const hit = r.views.some((x) => x.endpoint || (x.rest && !x.restBlocked))
           expect(hit, r.name).toBe(true)
         }
+        if (v.rest && !v.restBlocked) {
+          expect(v.rest, r.name).toMatch(REST_RE)
+          expect(restPrefixes.has(v.rest.split('/')[0]!), `prefijo REST no permitido (${r.name})`).toBe(true)
+          expect(v.columns.length, `${r.name} REST sin columnas`).toBeGreaterThan(0)
+        }
+        if (v.rest && v.restBlocked) expect(v.restBlocked.length, r.name).toBeGreaterThan(10)
         for (const a of [v.endpoint, v.export]) {
           if (!a) continue
           expect(a, r.name).toMatch(ACTION_RE)

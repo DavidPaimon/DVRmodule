@@ -24,6 +24,9 @@ ROOT = os.environ.get('DVR_ROOT', '/home/paimon/Proyectos/DVRmodule')
 MIRROR = ROOT + '/.analysis/mirror'
 MIRROR_AUTH = ROOT + '/.analysis/mirror_auth'  # re-espejo con sesión (archivos que antes daban 404)
 ROOTS = [MIRROR, MIRROR_AUTH]
+ALLOWED_REST = set(open(os.path.join(HERE, '..', '..', 'backend', 'app', 'core', 'allowed_rest_prefixes.txt'), encoding='utf8').read().split())
+REST_PATH_RE = re.compile(r'[A-Za-z][A-Za-z0-9_]*(/[A-Za-z0-9_]+)*(/[A-Za-z0-9_]+(\.action)?)')  # misma regla que backend/app/core/allowed_rest.py
+WRITE_RE = re.compile(r'(^|/|_)(save|update|delete|insert|add|remove|merge|audit|autoSave)', re.I)
 OUT = os.path.join(HERE, '..', 'src', 'features', 'reportes', 'catalog.generated.ts')
 
 spec = importlib.util.spec_from_file_location('report_table', ROOT + '/.analysis/tools/report_table.py')
@@ -202,6 +205,9 @@ def analyze_page(path):
     a['driver_dialog'] = 'DriverDialog' in src or 'type=selDriver' in src
     a['company_dialog'] = 'CompanyDialog' in src or 'type=selCompany' in src
     a['pager'] = 'usePager' in src
+    # Consulta paginada estándar (flexigrid o searchOption): POST de formulario con page/rp y los parámetros de la página.
+    a['grid'] = bool(re.search(r'flexigrid\(|newOption\.action\s*=', src))
+    a['src'] = src
     return a
 
 
@@ -317,13 +323,36 @@ for idx, e in enumerate(entries):
             v['rest'], v['endpoint'] = v['endpoint'], None
         if v['export'] and not ok.fullmatch(v['export']):
             v['export'] = None
+        if v.get('rest'):
+            raw = v['rest']
+            if raw.startswith('/'):
+                full = raw.lstrip('/')
+            else:
+                m = re.search(r'[\'"]/(report/' + re.escape(raw) + r'\.action)', a['src'])
+                full = m.group(1) if m else None
+            reason = None
+            if not full or not REST_PATH_RE.fullmatch(full):
+                reason = 'La ruta del servicio no se pudo verificar en el espejo.'
+            elif full.split('/')[0] not in ALLOWED_REST:
+                reason = 'El servicio está fuera de los permitidos por la pasarela.'
+            elif WRITE_RE.search(full):
+                reason = 'El servicio escribe datos y no es una consulta.'
+            elif 'alarm_appeal' in full:
+                reason = 'Requiere la pantalla de apelaciones (alta y revisión), que aún no está hecha.'
+            elif not a['grid']:
+                reason = 'Su consulta no usa el listado paginado estándar y sus parámetros no están verificados.'
+            elif not v['columns']:
+                reason = 'Sus columnas no están verificadas en el espejo.'
+            v['rest'] = full or raw
+            if reason:
+                v['restBlocked'] = reason
         vs.append(v)
     if not vs:
         vs.append({'id': '1', 'label': 'Por vehículo', 'endpoint': None, 'extra': {}, 'export': None, 'columns': [], 'select': 'vehicle',
                    'selectKey': 'vehiIdnos', 'dates': 'date', 'maxDays': None, 'chart': False, 'pager': False})
     patch = PER.get(e['name'], {})
     entry['views'] = vs
-    entry['kind'] = 'report' if any(v['endpoint'] for v in vs) else 'pending'
+    entry['kind'] = 'report' if any(v['endpoint'] or (v.get('rest') and not v.get('restBlocked')) for v in vs) else 'pending'
     if entry['kind'] == 'pending':
         unresolved.append(e['name'])
     for k, v in patch.items():

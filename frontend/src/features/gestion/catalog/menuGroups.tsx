@@ -37,15 +37,14 @@ export const menuGroups: EntityConfig = {
       validate: (v) => (String(v ?? '').trim() ? undefined : 'Elige al menos una función.'),
     },
   ],
-  find: { action: 'custom/menu/selectList', rest: true, idParam: 'id', pick: (resp) => (((resp.infos as Row[] | undefined)?.[0] ?? resp.data ?? {}) as Row) },
+  find: { action: 'custom/menu/selectList', rest: true, method: 'POST', idParam: 'id', pick: (resp) => (((resp.infos as Row[] | undefined)?.[0] ?? resp.data ?? {}) as Row) },
   save: {
     action: 'custom/menu/insert',
     updateAction: 'custom/menu/update',
     rest: true,
-    encoding: 'body',
+    encoding: 'form',
     build: (v, o) => ({ groupName: String(v.groupName).trim(), groupValue: String(v.groupValue), ...(o ? { id: o.id } : {}) }),
   },
-  remove: { action: 'custom/menu/deleteById', rest: true, method: 'GET', idParam: 'id' },
-  unavailable: 'Esta pantalla usa un servicio del CMS que la pasarela todavía no expone. Se habilitará cuando se agregue esa ruta; no se perdió ningún dato.',
+  remove: { action: 'custom/menu/deleteById', rest: true, method: 'POST', idParam: 'id' },
   notes: 'Alta y edición verificadas contra customMenuGroup/MenuGroupInfo.js. Sin privilegio propio en el árbol de roles; la asignación a cuentas no se clona todavía (docs/PENDIENTES.md).',
 }

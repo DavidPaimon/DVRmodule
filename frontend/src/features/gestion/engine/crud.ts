@@ -18,7 +18,8 @@ export async function loadRecord(cfg: EntityConfig, row: Row): Promise<Row> {
   if (!cfg.find) return row
   const params: Record<string, string> = { ...(cfg.find.query ?? {}), [cfg.find.idParam]: String(cfg.rowId(row)) }
   for (const [param, key] of Object.entries(cfg.find.rowParams ?? {})) params[param] = String(row[key] ?? '')
-  const resp = cfg.find.rest ? await readRest<Row>(cfg.find.action, params) : await cmsRead<Row>(cfg.find.action, params)
+  const f = cfg.find
+  const resp = f.rest ? (f.method === 'POST' ? await postForm<Row>(f.action, params, undefined, { rest: true }) : await readRest<Row>(f.action, params)) : await cmsRead<Row>(f.action, params)
   return (cfg.find.pick ?? pickRecord)(resp)
 }
 

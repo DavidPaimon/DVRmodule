@@ -46,7 +46,6 @@ export const upkeep: EntityConfig = {
       return out
     },
   },
-  remove: { action: 'upkeep_manage/delete', rest: true, idParam: 'id', method: 'POST' },
-  unavailable: 'Esta pantalla usa un servicio del CMS que la pasarela todavía no expone. Se habilitará cuando se agregue esa ruta; no se perdió ningún dato.',
-  notes: 'Campos y guardado verificados contra UpkeepManage/UpkeepInfo.js. Falta el router /api/gestionrest (docs/PENDIENTES.md).',
+  remove: { action: 'upkeep_manage/delete', rest: true, idParam: 'id', method: 'GET' },
+  notes: 'Campos y guardado verificados contra UpkeepManage/UpkeepInfo.js.',
 }

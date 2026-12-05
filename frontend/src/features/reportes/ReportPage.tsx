@@ -49,6 +49,7 @@ export default function ReportPage({ def }: { def: ReportDef }) {
   const saved = useMemo(() => loadFilters(def.name), [def.name])
   const [viewId, setViewId] = useState(() => (def.views.some((v) => v.id === saved.view) ? (saved.view as string) : (def.views[0]?.id ?? '1')))
   const view = def.views.find((v) => v.id === viewId) ?? def.views[0]!
+  const target = view.endpoint ?? (view.rest && !view.restBlocked ? view.rest : null)
   const [range, setRange] = useState<DateRange>(() => rangeFor(view.dates, saved.span))
   const [sel, setSel] = useState<VehicleSelection>(() => ({ companyId: saved.companyId ?? '', ids: saved.ids ?? [] }))
   const [rangeError, setRangeError] = useState<string | undefined>()
@@ -84,14 +85,14 @@ export default function ReportPage({ def }: { def: ReportDef }) {
 
   const query = useQuery({
     queryKey: ['report', def.name, snap, page],
-    enabled: snap !== null && !!view.endpoint,
+    enabled: snap !== null && !!target,
     placeholderData: keepPreviousData,
     retry: false,
     queryFn: async ({ signal }) => {
       try {
-        return await fetchReportPage(view.endpoint!, snap!.params, page, signal)
+        return await fetchReportPage(target!, snap!.params, page, signal)
       } catch (e) {
-        if (e instanceof ApiError && e.details.cmsResult === 8 && snap!.alt) return fetchReportPage(view.endpoint!, snap!.alt, page, signal)
+        if (e instanceof ApiError && e.details.cmsResult === 8 && snap!.alt) return fetchReportPage(target!, snap!.alt, page, signal)
         throw e
       }
     },
@@ -192,7 +193,9 @@ export default function ReportPage({ def }: { def: ReportDef }) {
         <div className="mb-6 rounded-lg border border-line bg-surface p-4">{filters}</div>
       )}
 
-      {!snap ? (
+      {!target ? (
+        <EmptyState icon={<Lock className="h-8 w-8" />} title="Esta vista todavía no está disponible" description={view.restBlocked ?? 'Puedes consultarla en CMSV6 mientras tanto.'} />
+      ) : !snap ? (
         <EmptyState icon={<Search className="h-8 w-8" />} title="Elige los filtros y consulta" description="Los resultados aparecerán aquí. Si no eliges vehículos se consultan todos." />
       ) : err?.denied ? (
         <EmptyState icon={<Lock className="h-8 w-8" />} title="Sin permiso para este reporte" description="Tu cuenta no puede consultarlo. Pídele acceso a un administrador." />

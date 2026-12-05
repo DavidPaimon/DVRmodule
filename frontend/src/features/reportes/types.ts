@@ -21,8 +21,10 @@ export interface ReportView {
   maxDays: number | null
   chart: boolean
   pager: boolean
-  /** Servicio REST del CMS que la pasarela aún no expone (reporte pendiente). */
+  /** Ruta REST del CMS (sin barra inicial) por `/api/rest/{ruta}`; solo se usa si no hay `restBlocked`. */
   rest?: string
+  /** Motivo por el que la vista REST aún no se consulta (parámetros o ruta sin verificar). */
+  restBlocked?: string
 }
 
 export interface ReportDef {

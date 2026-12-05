@@ -2,7 +2,11 @@ import { ApiError } from '../../shared/api/ApiError'
 import { readCsrfToken } from '../../shared/api/client'
 import { useAuth } from '../auth/store'
 
-const ACTION_RE = /^[A-Za-z0-9]+Action_[A-Za-z0-9_]+$/
+const ACTION_RE = /^[A-Za-z0-9]+(?:Action|Acction|SuBiao)_[A-Za-z0-9_]+$/
+const REST_RE = /^[A-Za-z][A-Za-z0-9_]*(\/[A-Za-z0-9_]+)*\/[A-Za-z0-9_]+(\.action)?$/
+
+/** Destino de una consulta: acción del CMS o ruta REST (contiene «/»). */
+export const isRestTarget = (t: string): boolean => t.includes('/')
 const TIMEOUT_MS = 60_000
 
 export type FormParams = Record<string, string | number | boolean | undefined | null>
@@ -23,7 +27,7 @@ function formBody(params: FormParams): string {
 
 /** POST de formulario a la pasarela (los reportes del CMS no leen JSON). */
 export async function postForm(action: string, params: FormParams, opts: { signal?: AbortSignal; query?: FormParams } = {}): Promise<Response> {
-  if (!ACTION_RE.test(action)) throw new ApiError(0, 'invalid_action', 'Este reporte no se puede consultar desde la pasarela.')
+  if (!(isRestTarget(action) ? REST_RE : ACTION_RE).test(action)) throw new ApiError(0, 'invalid_action', 'Este reporte no se puede consultar desde la pasarela.')
   const csrf = readCsrfToken()
   if (!csrf) throw new ApiError(0, 'csrf_missing', 'Tu sesión está incompleta. Vuelve a iniciar sesión.')
   const controller = new AbortController()
@@ -36,7 +40,7 @@ export async function postForm(action: string, params: FormParams, opts: { signa
   opts.signal?.addEventListener('abort', onAbort, { once: true })
   const qs = opts.query ? formBody(opts.query) : ''
   try {
-    const res = await fetch(`/api/cms/${action}${qs ? `?${qs}` : ''}`, {
+    const res = await fetch(`${isRestTarget(action) ? '/api/rest/' : '/api/cms/'}${action}${qs ? `?${qs}` : ''}`, {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-Token': csrf, Accept: 'application/json, */*' },
