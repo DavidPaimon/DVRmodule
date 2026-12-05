@@ -53,3 +53,7 @@ Huecos: (1) Mantenimiento programado, Grupos de menú y Funciones comunes usan r
 - Detenido el subagente de Fase 8 (hoja de ruta/escombros/taxi) a mitad; sin procesos míos activos (el vite :5188 es del worktree monitoreo, no mío).
 - Último hash pusheado: 9821f0e (REST desbloqueado). Fase 8 puede tener cambios sin commit en este worktree: revisar `git status` y `git diff --stat` antes de reanudar; reanudar con un agente nuevo leyendo este archivo y PENDIENTES.md.
 - Hasta nuevo aviso: no hacer nada.
+
+## PAUSA 2 (2026-12-05)
+- Fase 8 detenida a mitad. Commits: d1ba602 (wip: motor con filtros fecha/departamento, detalle, refresco; hoja de ruta: solicitud, aprobación, programación, dinámica — SIN validar: tests/lint/build no corridos) + merge developer 5e8dbf4 (9d1e87f). Falta: departamentos/procesos aprobación-despacho/tarjeta perforada, escombros, taxi, privilegios, tests, humo, PENDIENTES.
+- Reanudar: nuevo agente Sonnet, leer este archivo; correr primero `npx vitest run` de lo tocado + build para validar el wip. Sin procesos activos míos.
