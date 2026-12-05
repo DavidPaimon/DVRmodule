@@ -48,3 +48,8 @@ Huecos: (1) Mantenimiento programado, Grupos de menú y Funciones comunes usan r
 
 - Fase 3/4 REST (2026-12-05): Mantenimiento programado, Grupos de menú y Funciones comunes activos por `/api/rest` (postBody con `X-Body-Encoding: json`); reportes REST 50 vistas disponibles, 28 bloqueadas con motivo (catálogo regenerado). Vitest 146/146, build OK.
 - Pendiente: banners con imagen / importar Excel (multipart), edición de funciones comunes, afinar parámetros REST con tráfico real.
+
+## PAUSA (orden del dueño vía DVRmodule, 2026-12-05)
+- Detenido el subagente de Fase 8 (hoja de ruta/escombros/taxi) a mitad; sin procesos míos activos (el vite :5188 es del worktree monitoreo, no mío).
+- Último hash pusheado: 9821f0e (REST desbloqueado). Fase 8 puede tener cambios sin commit en este worktree: revisar `git status` y `git diff --stat` antes de reanudar; reanudar con un agente nuevo leyendo este archivo y PENDIENTES.md.
+- Hasta nuevo aviso: no hacer nada.
