@@ -24,3 +24,6 @@ class Settings(BaseSettings):
     media_max_streams_per_session: int = 12
     media_max_download_bytes: int = 2 * 1024 * 1024 * 1024
     media_max_image_bytes: int = 20 * 1024 * 1024
+    media_max_streams_total: int = 200
+    media_lookup_cache_ttl_seconds: float = 8.0
+    media_lookup_rate_per_minute: int = 30

@@ -8,9 +8,17 @@ Código: `backend/app/routers/media.py`. Tests: `backend/tests/test_media.py`.
 - El `jsession` del CMS lo inyecta el servidor. **No lo envíes nunca**; ninguna respuesta lo contiene (las playlists HLS se reescriben).
 - Host fijo: `cms_media_url` (o el host de `cms_base_url` si está vacío). Puertos en config: `media_stream_port=6604`, `media_lookup_port=6605`, `media_storage_port=6611`, `media_port_offset` (10000 si el CMS expone HTTPS como puerto+10000). Sin redirects. Rutas y parámetros en lista cerrada.
 - Streaming sin buffer; cancelar la petición en el cliente cierra la conexión con el CMS.
-- Máximo `media_max_streams_per_session` (12) streams a la vez por sesión; si se supera: `429 too_many_streams` (+`Retry-After`). Cierra el reproductor (`destroy()`/abort) al salir de la vista.
+- Máximo `media_max_streams_per_session` (12) streams a la vez por (jsession + sesión BFF) y `media_max_streams_total` (200) globales; si se supera: `429 too_many_streams` (+`Retry-After`). Cierra el reproductor (`destroy()`/abort) al salir de la vista.
 - Errores: JSON `{code, message[, cmsResult]}`. Códigos: `invalid_input` 400, `unauthenticated`/`session_expired` 401, `not_found` 404, `payload_too_large` 413, `range_not_satisfiable` 416, `device_unavailable` 422 (lookup), `cms_error` 422, `too_many_streams` 429, `upstream_unavailable`/`upstream_invalid_response`/`upstream_too_large` 502, `upstream_timeout` 504.
 - `dev` = `devIdno` (`[A-Za-z0-9_-]{1,32}`), `channel` 0-63.
+
+## Autorización y límites
+- **Autorización:** la decide el CMS por `jsession`; el BFF no añade permisos. Todo usuario del BFF con la misma cuenta del CMS ve exactamente lo mismo.
+- `path` (download/image/alarm-image): charset cerrado (sin `%` ni `:`; se admite `\` porque los FPATH reales son `\gStorage\STOMEDIA\...`), sin `..`, sin `//` ni `\\` iniciales y con extensión de medios (`.picfile[-off-len] .jpg .jpeg .png .gif .bmp .webp .mp4 .avi .mkv .mov .flv .wav .mp3 .aac .h264 .264 .ts`); si no, `400`. `playback` solo valida charset y `..`.
+- `/image` y `/alarm-image`: `Content-Type` solo `jpeg|png|gif|bmp|webp` (si no, `image/jpeg`) y `Content-Security-Policy: sandbox; default-src 'none'`.
+- `lookup` y `live?check=true`: caché de 8 s por (sesión BFF, dev, canal, avType) (`media_lookup_cache_ttl_seconds`) y límite de `media_lookup_rate_per_minute` (30) consultas reales/min por sesión -> `429 rate_limited`.
+- Descarga que supera el límite sin `content-length`: se aborta la conexión (no se trunca en silencio). `Range`: un solo rango. `q` de HLS: solo claves `x t ts id sid seq start end expires sign token key stream`.
+- **Despliegue:** cupo de streams, caché y rate limit viven en memoria del proceso: `media_main` debe correr con **un solo worker** (o migrarlos a Redis) para que los topes sean reales.
 
 ## WebSocket-FLV: decisión
 No se proxea WebSocket. El mismo flujo FLV del CMS (`/3/3`, `/3/5`) se sirve por **HTTP-FLV chunked**, que `mpegts.js` consume con `type:'flv', isLive:true` (fetch stream). Evita cookies/CSRF/Origin en WS y una dependencia nueva. Fuera de alcance (hueco): interfono (PCM por WS, requiere WS bidireccional) y PTT.

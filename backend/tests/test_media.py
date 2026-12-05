@@ -177,7 +177,7 @@ def test_download_headers_and_limits(logged, cms):
 def test_download_too_large(logged, cms):
     big = str(3 * 1024 * 1024 * 1024)
     cms.get(f"{STREAM}/3/5").respond(content=b"x", headers={"content-length": big})
-    r = logged.get("/api/media/download?devIdno=d&path=/a&length=1")
+    r = logged.get("/api/media/download?devIdno=d&path=/a.mp4&length=1")
     assert r.status_code in (413, 502)
 
 
@@ -219,6 +219,108 @@ def test_stream_slot_limit_and_release(cms):
         for _ in range(3):  # se libera el cupo al terminar cada stream
             assert c.get("/api/media/flv?devIdno=d").status_code == 200
         slots = c.app.state.media_slots
-        slots["JS1"] = 1
+        slots[f"JS1:{media.sid_of(c.cookies['dvr_session'].strip('"'))}"] = 1
         r = c.get("/api/media/flv?devIdno=d")
         assert r.status_code == 429 and r.json()["code"] == "too_many_streams"
+
+
+BAD_PATHS = ["/etc/passwd", "%2e%2e%2f%2e%2e%2fetc/x.jpg", "C:\\Windows\\x.jpg", "//host/x.jpg",
+             "\\\\host\\x.jpg", "/a/../x.jpg", "/a/x.txt", "/a/x.jpg%00.txt", "/x.php"]
+
+
+@pytest.mark.parametrize("bad", BAD_PATHS)
+def test_path_negative_cases(logged, cms, bad):
+    from urllib.parse import quote
+
+    q = quote(bad, safe="")
+    for url in (f"/api/media/alarm-image?path={q}&length=1",
+                f"/api/media/image?devIdno=d&path={q}&length=1",
+                f"/api/media/download?devIdno=d&path={q}&length=1"):
+        assert logged.get(url).status_code == 400, url
+
+
+def test_path_real_forms_ok(logged, cms):
+    cms.get(f"{STORAGE}/3/5").respond(content=b"x", headers={"content-type": "image/png"})
+    for good in ("\\gStorage\\STOMEDIA\\2017-10-23\\a.picfile", "/p/a.picfile-5-20",
+                 "H20100628-083724P2N2P0.mp4"):
+        from urllib.parse import quote
+
+        r = logged.get(f"/api/media/image?devIdno=d&path={quote(good, safe='')}&length=1")
+        assert r.status_code == 200, good
+
+
+def test_image_type_allowlist_and_csp(logged, cms):
+    cms.get(f"{CMS}/MobileAction_imageName.action").respond(
+        content=b"<svg/>", headers={"content-type": "image/svg+xml"}
+    )
+    r = logged.get("/api/media/alarm-image?path=/a/x.picfile&length=2")
+    assert r.headers["content-type"] == "image/jpeg"
+    assert r.headers["content-security-policy"] == "sandbox; default-src 'none'"
+    assert media._as_image("image/PNG; x=1") == "image/png"
+    assert media._as_image("text/html") == "image/jpeg"
+
+
+def test_range_single_only(logged, cms):
+    cms.get(f"{STREAM}/3/5").respond(206, content=b"a", headers={"content-type": "video/x-flv"})
+    r = logged.get("/api/media/playback?devIdno=d&file=/a", headers={"Range": "bytes=0-1,5-9"})
+    assert r.status_code == 416
+
+
+def test_body_aborts_over_limit():
+    import asyncio
+
+    class Resp:
+        async def aiter_raw(self):
+            yield b"abc"
+            yield b"def"
+
+        async def aclose(self):
+            pass
+
+    released = []
+
+    async def run():
+        out = []
+        async for c in media._body(Resp(), lambda: released.append(1), limit=4):
+            out.append(c)
+
+    with pytest.raises(media._Aborted):
+        asyncio.run(run())
+    assert released
+
+
+def test_lookup_cache_and_rate_limit(cms):
+    from app.routers import auth, health
+    from tests.conftest import mock_login
+
+    with TestClient(create_app(
+        make_settings(media_lookup_rate_per_minute=2),
+        routers=(health.router, auth.router, media.router),
+    )) as c:
+        mock_login(cms)
+        c.post("/api/auth/login", json={"account": "a", "password": "p"})
+        route = cms.get(f"{LOOKUP}/3/1").respond(json={"result": 0})
+        for _ in range(3):  # misma clave: caché, una sola llamada
+            assert c.get("/api/media/lookup?devIdno=d1").status_code == 200
+        assert route.call_count == 1
+        assert c.get("/api/media/lookup?devIdno=d2").status_code == 200
+        r = c.get("/api/media/lookup?devIdno=d3")
+        assert r.status_code == 429 and r.json()["code"] == "rate_limited"
+
+
+def test_global_stream_cap(cms):
+    from app.routers import auth, health
+    from tests.conftest import mock_login
+
+    with TestClient(create_app(
+        make_settings(media_max_streams_total=1),
+        routers=(health.router, auth.router, media.router),
+    )) as c:
+        mock_login(cms)
+        c.post("/api/auth/login", json={"account": "a", "password": "p"})
+        c.app.state.media_slots = {"otro:x": 1}
+        assert c.get("/api/media/flv?devIdno=d").status_code == 429
+
+
+def test_hls_query_key_allowlist(logged, cms):
+    assert logged.get("/api/media/hls/file?path=/hls/a.ts&q=evil%3D1").status_code == 400

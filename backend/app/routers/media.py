@@ -4,8 +4,11 @@ El jsession del usuario se inyecta aquí y nunca llega al navegador. Solo GET, h
 desde configuración, lista cerrada de rutas y parámetros validados.
 """
 
+import hashlib
 import logging
 import re
+import time
+from collections import deque
 from collections.abc import AsyncIterator, Callable
 from typing import Any
 from urllib.parse import parse_qsl, quote, unquote, urlencode, urljoin, urlsplit
@@ -16,7 +19,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 
 from app.config import Settings
 from app.core.errors import AppError
-from app.core.session import Session, get_session
+from app.core.session import SESSION_COOKIE, Session, get_session
 
 router = APIRouter(prefix="/media")
 SessionDep = Depends(get_session)
@@ -27,14 +30,30 @@ logging.getLogger("httpcore").setLevel(logging.WARNING)
 log = logging.getLogger("dvr.media")
 
 DEV_RE = re.compile(r"[A-Za-z0-9_\-]{1,32}")
-PATH_RE = re.compile(r"[A-Za-z0-9_\-./:\\ ()\[\]@+,=%]{1,512}")
+# Los FPATH reales del CMS usan `\gStorage\STOMEDIA\...` (barra invertida), por eso se admite `\`;
+# se excluyen `:` (unidades C:) y `%` (codificaciones que evaden filtros).
+PATH_RE = re.compile(r"[A-Za-z0-9_\-./\\ ()\[\]@+,=]{1,512}")
+MEDIA_EXT_RE = re.compile(
+    r".*\.(picfile|jpg|jpeg|png|gif|bmp|webp|mp4|avi|mkv|mov|flv|wav|mp3|aac|h264|264|ts)"
+    r"(-\d{1,12}-\d{1,12})?",
+    re.IGNORECASE,
+)
+IMAGE_TYPES = frozenset({"image/jpeg", "image/png", "image/gif", "image/bmp", "image/webp"})
+IMAGE_HEADERS = {
+    "content-security-policy": "sandbox; default-src 'none'",
+    "x-content-type-options": "nosniff",
+}
+HLS_QUERY_KEYS = frozenset(
+    {"x", "t", "ts", "id", "sid", "seq", "start", "end", "expires", "sign", "token", "key",
+     "stream"}
+)
 NAME_RE = re.compile(r"[^A-Za-z0-9_.\- ]")
 HLS_PATH_RE = re.compile(r"[A-Za-z0-9_\-./]{1,300}")
 HLS_QUERY_RE = re.compile(r"[A-Za-z0-9_=&.\-%]{0,300}")
 HLS_EXT = (".ts", ".m3u8", ".m4s", ".mp4", ".aac", ".key")
 URI_ATTR_RE = re.compile(r'URI="([^"]*)"')
 MAX_PLAYLIST_BYTES = 1024 * 1024
-RANGE_RE = re.compile(r"bytes=\d*-\d*(,\s*\d*-\d*)*")
+RANGE_RE = re.compile(r"bytes=\d*-\d*")
 PASS_HEADERS = ("content-type", "content-range", "accept-ranges", "content-length")
 
 
@@ -56,8 +75,12 @@ def _int(value: int, lo: int, hi: int, name: str) -> int:
     return value
 
 
-def _path(value: str) -> str:
-    if not PATH_RE.fullmatch(value) or ".." in value.replace("\\", "/").split("/"):
+def _path(value: str, *, media_only: bool = True) -> str:
+    norm = value.replace("\\", "/")
+    if (
+        not PATH_RE.fullmatch(value) or ".." in norm.split("/") or norm.startswith("//")
+        or (media_only and not MEDIA_EXT_RE.fullmatch(value))
+    ):
         raise _bad("Ruta de archivo inválida.")
     return value
 
@@ -166,16 +189,54 @@ async def _json_call(request: Request, url: str, params: list[tuple[str, str]]) 
     return data
 
 
+# ------------------------------------------------- identidad, caché y límites por sesión
+
+def sid_of(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()[:16]
+
+
+def _sid(request: Request) -> str:
+    """Id de la sesión BFF (hash de su cookie); el jsession no se usa como clave suelta."""
+    return sid_of(request.cookies.get(SESSION_COOKIE, ""))
+
+
+def _rate_limit(request: Request) -> None:
+    """Límite por sesión de consultas al CMS (en memoria; falla cerrado al superarse)."""
+    state = request.app.state
+    if not hasattr(state, "media_rate"):
+        state.media_rate = {}
+    hits: dict[str, deque[float]] = state.media_rate
+    now = time.monotonic()
+    if len(hits) > 5000:
+        for k in [k for k, q in hits.items() if not q or now - q[-1] > 60]:
+            del hits[k]
+    q = hits.setdefault(_sid(request), deque())
+    while q and now - q[0] > 60:
+        q.popleft()
+    if len(q) >= request.app.state.settings.media_lookup_rate_per_minute:
+        raise AppError(
+            429, "rate_limited", "Demasiadas consultas; espera un momento.",
+            headers={"Retry-After": "10"},
+        )
+    q.append(now)
+
+
 # ---------------------------------------------------------------- cupo de streams
+
+def slotkey(session: Session, request: Request) -> str:
+    return f"{session.jsession}:{_sid(request)}"
+
 
 def _acquire(request: Request, session: Session) -> Callable[[], None]:
     state = request.app.state
     if not hasattr(state, "media_slots"):
         state.media_slots = {}
     slots: dict[str, int] = state.media_slots
-    limit = request.app.state.settings.media_max_streams_per_session
-    key = session.jsession
-    if slots.get(key, 0) >= limit:
+    cfg: Settings = state.settings
+    key = slotkey(session, request)
+    if slots.get(key, 0) >= cfg.media_max_streams_per_session or (
+        sum(slots.values()) >= cfg.media_max_streams_total
+    ):
         raise AppError(
             429, "too_many_streams", "Demasiadas reproducciones simultáneas.",
             headers={"Retry-After": "5"},
@@ -195,6 +256,10 @@ def _acquire(request: Request, session: Session) -> Callable[[], None]:
     return release
 
 
+class _Aborted(Exception):
+    """Cuerpo que supera el límite: se corta la conexión en vez de truncar en silencio."""
+
+
 async def _body(
     resp: httpx.Response, release: Callable[[], None], limit: int = 0
 ) -> AsyncIterator[bytes]:
@@ -203,7 +268,8 @@ async def _body(
         async for chunk in resp.aiter_raw():
             sent += len(chunk)
             if limit and sent > limit:
-                break
+                log.warning("media body exceeded limit; aborting")
+                raise _Aborted
             yield chunk
     except httpx.HTTPError:
         pass  # corte del upstream: se cierra el cuerpo sin excepción
@@ -285,11 +351,25 @@ async def lookup(
     _int(channel, -1, 98, "channel")
     s: Settings = request.app.state.settings
     chn = 98 if avType == 2 and channel == -1 else channel
-    data = await _json_call(
-        request, f"{_base(s, s.media_lookup_port)}/3/1",
-        _auth(session, [("MediaType", "1"), ("Type", "0"), ("AVType", str(avType)),
-                        ("DevIDNO", devIdno), ("Channel", str(chn))]),
-    )
+    if not hasattr(request.app.state, "media_lookup_cache"):
+        request.app.state.media_lookup_cache = {}
+    cache: dict[tuple[str, str, int, int], tuple[float, dict[str, Any]]]
+    cache = request.app.state.media_lookup_cache
+    key = (_sid(request), devIdno, chn, avType)
+    now = time.monotonic()
+    hit = cache.get(key)
+    if hit and hit[0] > now:
+        data = hit[1]
+    else:
+        _rate_limit(request)
+        data = await _json_call(
+            request, f"{_base(s, s.media_lookup_port)}/3/1",
+            _auth(session, [("MediaType", "1"), ("Type", "0"), ("AVType", str(avType)),
+                            ("DevIDNO", devIdno), ("Channel", str(chn))]),
+        )
+        if len(cache) > 1000:
+            cache.clear()
+        cache[key] = (now + s.media_lookup_cache_ttl_seconds, data)
     result = data.get("result")
     if result not in (0, None):
         raise AppError(
@@ -345,7 +425,7 @@ def _rewrite_uri(uri: str, upstream_url: str, base_origin: str) -> str:
     ):
         raise AppError(502, "upstream_invalid_response", "Playlist con ruta no permitida.")
     pairs = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True)
-             if k.lower() != "jsession"]
+             if k in HLS_QUERY_KEYS]
     q = urlencode(pairs)
     if not HLS_QUERY_RE.fullmatch(q):
         q = ""
@@ -405,7 +485,9 @@ async def hls_file(
         or not path.lower().endswith(HLS_EXT) or not HLS_QUERY_RE.fullmatch(q)
     ):
         raise _bad("Ruta HLS no permitida.")
-    query = [(k, v) for k, v in parse_qsl(q, keep_blank_values=True) if k.lower() != "jsession"]
+    query = parse_qsl(q, keep_blank_values=True)
+    if any(k not in HLS_QUERY_KEYS for k, _ in query):
+        raise _bad("Parámetro HLS no permitido.")
     if path.lower().endswith(".m3u8"):
         return await _playlist(request, session, path, query)
     return await _relay(
@@ -463,7 +545,7 @@ async def playback(
 ) -> Response:
     """Reproducción remota en HTTP-FLV (/3/5 DownType=5). Admite Range."""
     _dev(devIdno)
-    _path(file)
+    _path(file, media_only=False)
     _int(loc, 1, 5, "loc")
     _int(svr, 0, 2**31, "svr")
     _int(chn, 0, 63, "chn")
@@ -518,7 +600,8 @@ async def download(
 
 
 def _as_image(ctype: str) -> str:
-    return ctype if ctype.startswith("image/") else "image/jpeg"
+    base = ctype.split(";")[0].strip().lower()
+    return base if base in IMAGE_TYPES else "image/jpeg"
 
 
 @router.get("/image")
@@ -533,7 +616,7 @@ async def image(
     return await _relay(
         request, session, f"{_storage_base(request)}/3/5", _auth(session, params),
         limit=s.media_max_image_bytes, force_type=_as_image, default_type="image/jpeg",
-        extra_headers={"content-disposition": f"inline; filename=\"{safe}\""},
+        extra_headers={**IMAGE_HEADERS, "content-disposition": f"inline; filename=\"{safe}\""},
     )
 
 
@@ -555,6 +638,6 @@ async def alarm_image(
     return await _relay(
         request, session, f"{s.cms_base_url.rstrip('/')}/MobileAction_imageName.action", params,
         limit=s.media_max_image_bytes, force_type=_as_image, default_type="image/jpeg",
-        extra_headers={"content-disposition": f"inline; filename=\"{safe}\""},
+        extra_headers={**IMAGE_HEADERS, "content-disposition": f"inline; filename=\"{safe}\""},
         upstream_headers={"Cookie": f"JSESSIONID={session.cookie}"},
     )
