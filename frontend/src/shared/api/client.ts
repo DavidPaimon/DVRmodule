@@ -6,6 +6,8 @@ export interface RequestOptions {
   method?: Method
   query?: Record<string, string | number | boolean | undefined | null>
   body?: unknown
+  /** Cuerpo `application/x-www-form-urlencoded` (el CMS lee `json=<JSON>` o campos sueltos en sus acciones de escritura). */
+  form?: Record<string, string>
   timeoutMs?: number
   signal?: AbortSignal
   /** Permite enviar sin cookie CSRF (solo el login, que aún no la tiene). */
@@ -66,7 +68,10 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
     throw new ApiError(0, 'csrf_missing', 'Tu sesión está incompleta. Vuelve a iniciar sesión.')
   }
   let body: string | undefined
-  if (opts.body !== undefined) {
+  if (opts.form !== undefined) {
+    headers['Content-Type'] = 'application/x-www-form-urlencoded'
+    body = new URLSearchParams(opts.form).toString()
+  } else if (opts.body !== undefined) {
     headers['Content-Type'] = 'application/json'
     body = JSON.stringify(opts.body)
   }

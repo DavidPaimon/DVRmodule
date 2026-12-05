@@ -42,12 +42,12 @@ export function RuleWizard({ types, onDone, onCancel }: Props) {
     try {
       const final = { ...values, matchAll: scope === 'all', globalShare: share }
       if (savedId.current === null) {
-        savedId.current = await saveRule(buildPayload(type, final))
+        savedId.current = await saveRule(buildPayload(type, final), type.key)
         await qc.invalidateQueries({ queryKey: ['reglas', 'rules'] })
       }
       if (scope === 'some') {
         if (!savedId.current) throw new Error('sin id')
-        await assignRuleToVehicles(savedId.current, type.key, [...vehicles], true)
+        await assignRuleToVehicles(savedId.current, [...vehicles], true)
         await qc.invalidateQueries({ queryKey: ['reglas', 'assign'] })
       }
       const name = String(values.name ?? '')

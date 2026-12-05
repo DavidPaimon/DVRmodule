@@ -1,11 +1,11 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Circle, MapPin, Minus, Pencil, Plus, RectangleHorizontal, Route, Shapes, Trash2, Undo2 } from 'lucide-react'
 import { Button, DataTable, Dialog, ErrorState, IconButton, Input, Skeleton, toast, type Column } from '../../shared/ui'
 import { cn } from '../../shared/lib/cn'
 import { normalize } from '../../shared/lib/normalize'
 import { errorText, UserError } from './api'
-import { deleteMarker, saveMarker } from './geo/api'
+import { deleteMarker, findMarker, saveMarker } from './geo/api'
 import { applyClick, clear, initialDraw, moveVertex, selectTool, setPointCoords, setRadius, undo, type DrawState } from './geo/draw'
 import { validateShape, validLat, validLon } from './geo/geometry'
 import { SHAPE_LABEL, type Marker, type ShapeKind } from './geo/types'
@@ -125,7 +125,7 @@ function Editor({ marker, others, onDone }: { marker?: Marker; others: Marker[];
             const bad = validateShape(shape)
             if (bad) throw new UserError(bad)
             if (!shape) return
-            await saveMarker({ name, color: String(v.color), placeType: Number(v.placeType), share: Number(v.share), remark: String(v.remark) }, shape, marker?.id)
+            await saveMarker({ name, color: String(v.color), placeType: Number(v.placeType), share: Number(v.share), remark: String(v.remark) }, shape, marker?.id, marker?.mapType)
             await qc.invalidateQueries({ queryKey: MARKERS_KEY })
             toast.success(marker ? `Geocerca «${name}» actualizada.` : `Geocerca «${name}» creada.`)
             onDone()
@@ -146,6 +146,15 @@ function Editor({ marker, others, onDone }: { marker?: Marker; others: Marker[];
   )
 }
 
+function EditorLoader({ marker, others, onDone }: { marker?: Marker; others: Marker[]; onDone: () => void }) {
+  const q = useQuery({ queryKey: [...MARKERS_KEY, 'one', marker?.id], queryFn: () => findMarker(marker?.id ?? ''), enabled: !!marker })
+  if (marker && q.isLoading) return <Skeleton className="h-72 w-full" />
+  if (marker && q.isError) return <ErrorState message={errorText(q.error, 'No se pudo cargar la geocerca.')} onRetry={() => void q.refetch()} />
+  return <Editor marker={marker ? { ...marker, ...q.data, id: marker.id } : undefined} others={others} onDone={onDone} />
+}
+
+const KIND_BY_TYPE: Record<number, string> = { 1: 'Punto', 2: 'Rectángulo', 3: 'Polígono', 4: 'Ruta', 10: 'Círculo' }
+
 export function GeofencesTab() {
   const qc = useQueryClient()
   const q = useMarkers()
@@ -158,7 +167,7 @@ export function GeofencesTab() {
   const own = useMemo(() => (q.data ?? []).filter((m) => m.areaType !== 1), [q.data])
   const rows = useMemo(() => own.filter((m) => normalize(m.name).includes(normalize(text))), [own, text])
 
-  if (editing) return <Editor marker={editing === 'new' ? undefined : editing} others={own} onDone={() => setEditing(null)} />
+  if (editing) return <EditorLoader marker={editing === 'new' ? undefined : editing} others={own} onDone={() => setEditing(null)} />
 
   const confirm = async () => {
     if (!del || lock.current) return
@@ -179,7 +188,7 @@ export function GeofencesTab() {
 
   const columns: Column<Marker>[] = [
     { key: 'name', header: 'Nombre', primary: true, render: (m) => m.name, sortValue: (m) => m.name },
-    { key: 'shape', header: 'Forma', render: (m) => (m.shape ? SHAPE_LABEL[m.shape.kind] : 'Sin geometría') },
+    { key: 'shape', header: 'Forma', render: (m) => KIND_BY_TYPE[m.markerType] ?? (m.shape ? SHAPE_LABEL[m.shape.kind] : '—') },
     { key: 'share', header: 'Compartida', render: (m) => SHARE_LABEL[m.share] ?? '—' },
     {
       key: 'actions',

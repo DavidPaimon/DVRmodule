@@ -74,7 +74,7 @@ describe('GeofencesTab: crear, editar y borrar', () => {
     await user.dblClick(screen.getByRole('button', { name: 'Guardar geocerca' }))
     expect(await screen.findByText('Geocerca «Patio» creada.')).toBeInTheDocument()
     expect(add).toHaveLength(1)
-    expect(add[0]!.body).toMatchObject({ name: 'Patio', markerType: 3, jingDu: '-99.1,-99,-99', weiDu: '19.4,19.4,19.5', share: 0, color: 'FF0000' })
+    expect(add[0]!.body).toMatchObject({ name: 'Patio', markerType: 3, jingDu: '-99.1,-99,-99', weiDu: '19.4,19.4,19.5', share: '0', type: '12', color: 'FF0000', radius: 0, mapType: 10 })
   })
 
   it('rechaza el nombre reservado «TODOS»', async () => {
@@ -109,22 +109,27 @@ describe('GeofencesTab: crear, editar y borrar', () => {
     await user.type(radius, '120')
     await user.click(screen.getByRole('button', { name: 'Guardar geocerca' }))
     expect(await screen.findByText('Geocerca «Zona 100» creada.')).toBeInTheDocument()
-    expect(add[0]!.body).toMatchObject({ markerType: 10, radius: 120 })
+    expect(add[0]!.body).toMatchObject({ markerType: 10, radius: 120, mapType: 10 })
   })
 
   it('edita una geocerca existente: carga su forma, permite mover un vértice y guarda con su id', async () => {
     mockCms('StandardLoginAction_allMarkerLists', markersBody)
     const edit = mockCms('StandardLoginAction_editMark', { result: 0 })
+    const find = mockCms('StandardLoginAction_findArea', {
+      result: 0,
+      marker: { name: 'Almacén Norte', color: '00FF00', jingDu: '-99.1,-99.0,-99.0', weiDu: '19.4,19.4,19.5', radius: 0, mapType: 3, markerType: 3, type: 5, share: 1, remark: 'Nota' },
+    })
     const user = userEvent.setup()
     renderWithProviders(<GeofencesTab />)
     await user.click(await screen.findByRole('button', { name: 'Editar Almacén Norte' }))
-    expect(screen.getByLabelText('Nombre')).toHaveValue('Almacén Norte')
+    expect(await screen.findByLabelText('Nombre')).toHaveValue('Almacén Norte')
+    expect(find[0]!.form).toEqual({ id: '7' })
     expect(JSON.parse(screen.getByTestId('shape').textContent!)).toMatchObject({ kind: 'polygon' })
     await user.click(screen.getByRole('button', { name: 'arrastrar primer vértice' }))
     expect(JSON.parse(screen.getByTestId('shape').textContent!).points[0]).toEqual([10, 10])
     await user.click(screen.getByRole('button', { name: 'Guardar cambios' }))
     expect(await screen.findByText('Geocerca «Almacén Norte» actualizada.')).toBeInTheDocument()
-    expect(edit[0]!.body).toMatchObject({ id: '7', name: 'Almacén Norte', markerType: 3 })
+    expect(edit[0]!.body).toMatchObject({ id: '7', name: 'Almacén Norte', markerType: 3, mapType: 3, type: '5', share: '1', color: '00FF00' })
   })
 
   it('un error del CMS al guardar se muestra y deja el formulario', async () => {
@@ -143,7 +148,7 @@ describe('GeofencesTab: crear, editar y borrar', () => {
 
   it('borra con confirmación que nombra la geocerca; doble clic = una petición', async () => {
     mockCms('StandardLoginAction_allMarkerLists', markersBody)
-    const del = mockCms('StandardLoginAction_deleteArea', { result: 0 })
+    const del = mockCms('StandardVehicleRuleAction_deleteArea', { result: 0 })
     const user = userEvent.setup()
     renderWithProviders(<GeofencesTab />)
     await user.click(await screen.findByRole('button', { name: 'Borrar Ruta Sur' }))

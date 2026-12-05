@@ -33,7 +33,8 @@ describe('AssignmentTab: por vehículo', () => {
     await user.dblClick(screen.getByRole('button', { name: 'Sí, guardar' }))
     expect(await screen.findByText('Se guardaron 2 reglas para ABC-123.')).toBeInTheDocument()
     expect(save).toHaveLength(1)
-    expect(save[0]!.body).toEqual({ vehiIdno: 'ABC-123', permits: '1,2' })
+    expect(save[0]!.url.searchParams.get('vehiIdno')).toBe('ABC-123')
+    expect(save[0]!.body).toEqual({ permits: '1,2' })
   })
 
   it('no permite guardar sin ninguna regla marcada', async () => {

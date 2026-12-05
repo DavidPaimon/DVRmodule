@@ -1,5 +1,6 @@
 import { PageHeader, Tabs } from '../../shared/ui'
 import { AssignmentTab } from './AssignmentTab'
+import { ComplianceTab } from './ComplianceTab'
 import { GeofencesTab } from './GeofencesTab'
 import { RulesTab } from './RulesTab'
 import { TasksTab } from './TasksTab'
@@ -15,6 +16,7 @@ export default function ReglasPage() {
           { id: 'asignacion', label: 'Asignación', panel: <AssignmentTab /> },
           { id: 'geocercas', label: 'Geocercas', panel: <GeofencesTab /> },
           { id: 'tareas', label: 'Tareas', panel: <TasksTab /> },
+          { id: 'cumplimiento', label: 'Cumplimiento', panel: <ComplianceTab /> },
         ]}
       />
     </div>

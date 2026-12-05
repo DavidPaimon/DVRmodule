@@ -2,6 +2,7 @@ import { ApiError } from '../../shared/api/ApiError'
 import { cms } from '../../shared/api/cms'
 import { parseAllowed } from './ruleTypes'
 import type { RulePayload, RuleRow } from './serialize'
+import { cmsWrite } from './transport'
 
 export interface Page<T> {
   rows: T[]
@@ -30,12 +31,14 @@ export async function ruleConfig(): Promise<Set<number> | null> {
   return parseAllowed(r.info?.dataValue)
 }
 
+export const RULES_PAGE = 20
+
 export async function listRules(ruleType: string, o: { name?: string; page?: number; rp?: number } = {}): Promise<Page<RuleRow>> {
   const r = await cms<RawPage<RuleRow>>('StandardVehicleRuleAction_loadVehicleRules', {
     type: 1,
     ruleType,
     page: o.page ?? 1,
-    rp: o.rp ?? 200,
+    rp: o.rp ?? RULES_PAGE,
     name: o.name || undefined,
   })
   return toPage(r)
@@ -47,17 +50,18 @@ export async function findRule(id: string | number): Promise<RuleRow> {
   return r.rule
 }
 
-export async function saveRule(payload: RulePayload): Promise<string> {
-  const r = await cms<{ id?: number | string; rule?: { id?: number | string }; info?: { id?: number | string } }>(
-    'StandardVehicleRuleAction_mergeVehicleRule',
-    undefined,
-    { body: payload },
-  )
-  const id = r.id ?? r.rule?.id ?? r.info?.id ?? payload.id
-  return id === undefined ? '' : String(id)
+/** Guarda la regla (jsonPost). Devuelve su id; si la respuesta no lo trae (el cliente web tampoco lo usa) la busca por nombre. */
+export async function saveRule(payload: RulePayload, ruleTypeKey: string): Promise<string> {
+  const r = await cmsWrite<{ id?: number | string; rule?: { id?: number | string }; info?: { id?: number | string } }>('StandardVehicleRuleAction_mergeVehicleRule', undefined, payload)
+  const id = r?.id ?? r?.rule?.id ?? r?.info?.id ?? payload.id
+  if (id !== undefined) return String(id)
+  const found = await listRules(ruleTypeKey, { name: String(payload.name), rp: 50 })
+  const same = found.rows.filter((x) => x.name === payload.name).sort((a, b) => Number(b.id) - Number(a.id))
+  return same[0]?.id !== undefined ? String(same[0].id) : ''
 }
 
 export const deleteRule = (id: string | number) => cms<unknown>('StandardVehicleRuleAction_delVehicleRule', { id })
+export const deleteRules = (ids: Array<string | number>) => cms<unknown>('StandardVehicleRuleAction_batchDelVehicleRule', { ids: ids.join(',') })
 
 // ---- Vehículos y empresas ----
 export interface VehicleLite {
@@ -86,20 +90,14 @@ export async function listVehicles(): Promise<{ vehicles: VehicleLite[]; compani
 export interface AssignRow {
   id: string
   plate: string
-  assigned: boolean
 }
 interface RawAssign {
   id?: number | string
   vehiIDNO?: string
-  vehiIdno?: string
-  name?: string
-  plate?: string
-  assigned?: number | boolean | string
-  state?: number | string
-  isAssign?: number | boolean | string
+  nm?: string
 }
-const flag = (v: unknown) => v === true || v === 1 || v === '1'
 
+/** Vehículos asignables a una regla (SelectInfo `assignRule`): `isAssign` 0 = sin asignar, 1 = asignados. */
 export async function listAssignVehicles(
   ruleId: string | number,
   ruleType: string,
@@ -108,30 +106,24 @@ export async function listAssignVehicles(
   const r = await cms<RawPage<RawAssign>>('StandardVehicleRuleAction_getAssignVehicles', {
     id: ruleId,
     ruleType,
-    state: o.state,
-    name: o.name || undefined,
+    isAssign: o.state,
+    devIdno: o.name || undefined,
     page: o.page,
     rp: o.rp,
   })
   const p = toPage(r)
-  return {
-    total: p.total,
-    rows: p.rows.map((x) => {
-      const plate = x.vehiIDNO ?? x.vehiIdno ?? x.plate ?? x.name ?? String(x.id ?? '')
-      return { id: String(x.id ?? plate), plate, assigned: flag(x.assigned ?? x.state ?? x.isAssign ?? o.state) }
-    }),
-  }
+  return { total: p.total, rows: p.rows.map((x) => ({ id: String(x.id ?? x.vehiIDNO ?? ''), plate: x.vehiIDNO ?? x.nm ?? String(x.id ?? '') })) }
 }
 
-export const assignRuleToVehicles = (ruleId: string | number, ruleType: string, ids: string[], assign: boolean) =>
-  cms<unknown>('StandardVehicleRuleAction_saveRulePermitNew', undefined, {
-    body: { id: ruleId, ruleType, isAssign: assign ? 1 : 0, ids: ids.join(',') },
-  })
+/**
+ * El CMS recibe en `isAssign` el estado de la lista desde la que se actúa: 0 (sin asignar) asigna, 1 (asignados) quita.
+ * Los ids van como `permits` dentro de `json=`.
+ */
+export const assignRuleToVehicles = (ruleId: string | number, ids: string[], assign: boolean) =>
+  cmsWrite('StandardVehicleRuleAction_saveRulePermitNew', { id: ruleId, isAssign: assign ? 0 : 1 }, { permits: ids.join(',') })
 
 export const assignRuleToCompanies = (ruleId: string | number, ruleTypeId: number, companyIds: number[], assign: boolean) =>
-  cms<unknown>('StandardVehicleRuleAction_saveCompanyRulePermitNew', undefined, {
-    body: { id: ruleId, ruleType: ruleTypeId, isAssign: assign ? 1 : 0, cid: companyIds.join(',') },
-  })
+  cmsWrite('StandardVehicleRuleAction_saveCompanyRulePermitNew', { id: ruleId, isAssign: assign ? 0 : 1, ruleType: ruleTypeId, cid: companyIds.join(',') }, { permits: companyIds.join(',') })
 
 export async function listCompanies(): Promise<CompanyLite[]> {
   const r = await cms<{ companys?: Array<{ id: number; name?: string; nm?: string; parentId?: number }> }>('StandardLoginAction_loadCompanyList')
@@ -145,10 +137,7 @@ export interface VehicleRuleOption {
   type: number
 }
 export async function rulesByVehicle(vehiIdno: string): Promise<{ all: VehicleRuleOption[]; mine: Set<number> }> {
-  const r = await cms<{ ruleList?: VehicleRuleOption[]; myRuleList?: Array<{ id: number } | number> }>(
-    'StandardVehicleRuleAction_loadRulesByVehicle',
-    { vehiIdno },
-  )
+  const r = await cms<{ ruleList?: VehicleRuleOption[]; myRuleList?: Array<{ id: number } | number> }>('StandardVehicleRuleAction_loadRulesByVehicle', { vehiIdno })
   return {
     all: r.ruleList ?? [],
     mine: new Set((r.myRuleList ?? []).map((x) => (typeof x === 'number' ? x : x.id))),
@@ -156,7 +145,7 @@ export async function rulesByVehicle(vehiIdno: string): Promise<{ all: VehicleRu
 }
 
 export const saveVehiclePermits = (vehiIdno: string, ruleIds: number[]) =>
-  cms<unknown>('StandardVehicleRuleAction_saveVehicleRulePermit', undefined, { body: { vehiIdno, permits: ruleIds.join(',') } })
+  cmsWrite('StandardVehicleRuleAction_saveVehicleRulePermit', { vehiIdno }, { permits: ruleIds.join(',') })
 
 export interface Assignment {
   id: number
@@ -167,31 +156,9 @@ export async function listAssignments(o: { nameLike?: string; page?: number; rp?
   return toPage(
     await cms<RawPage<Assignment>>('StandardVehicleRuleAction_loadCustomizeVehicleRules', {
       page: o.page ?? 1,
-      rp: o.rp ?? 200,
+      rp: o.rp ?? RULES_PAGE,
       nameLike: o.nameLike || undefined,
     }),
   )
 }
 export const deleteAssignments = (ids: number[]) => cms<unknown>('StandardVehicleRuleAction_delCustomizeVehicleRules', { id: ids.join(',') })
-
-// ---- Tareas de actualización automática ----
-export interface UpgradeRow {
-  id: number
-  nm?: string
-  vsr?: string
-  vid?: string
-}
-export async function listUpgrades(name?: string): Promise<Page<UpgradeRow>> {
-  return toPage(await cms<RawPage<UpgradeRow>>('StandardUpgradeAction_loadUpgrades', { page: 1, rp: 200, name: name || undefined }))
-}
-export async function findUpgrade(id: number): Promise<Record<string, string | number>> {
-  const r = await cms<{ info?: Record<string, string | number>; upgrade?: Record<string, string | number> }>('StandardUpgradeAction_findUpgrade', { id })
-  const row = r.info ?? r.upgrade
-  if (!row) throw new ApiError(404, 'not_found', 'La tarea ya no existe.')
-  return row
-}
-export const saveUpgrade = (data: Record<string, string | number>) =>
-  cms<unknown>('StandardUpgradeAction_mergeUpgrade', undefined, {
-    body: Object.fromEntries(Object.entries(data).map(([k, v]) => [`data.${k}`, v])),
-  })
-export const deleteUpgrade = (id: number) => cms<unknown>('StandardUpgradeAction_deleteUpgrade', { id })

@@ -122,7 +122,9 @@ describe('RulesTab: escrituras', () => {
     expect(merge).toHaveLength(1)
     expect(merge[0]!.body).toMatchObject({ name: 'Fatiga flota', type: 1, matchAllVehi: 0, beginTime: 0, endTime: 86399 })
     expect(permit).toHaveLength(1)
-    expect(permit[0]!.body).toMatchObject({ id: '55', ruleType: 'fatigue', isAssign: 1, ids: 'ABC-123' })
+    expect(permit[0]!.url.searchParams.get('id')).toBe('55')
+    expect(permit[0]!.url.searchParams.get('isAssign')).toBe('0')
+    expect(permit[0]!.body).toEqual({ permits: 'ABC-123' })
   })
 
   it('si la regla se guardó pero falla la asignación, reintentar no la duplica', async () => {
@@ -133,7 +135,7 @@ describe('RulesTab: escrituras', () => {
     const permits: unknown[] = []
     server.use(
       http.post(act('StandardVehicleRuleAction_saveRulePermitNew'), async ({ request }) => {
-        permits.push(await request.json())
+        permits.push(await request.text())
         return fail ? HttpResponse.json(cmsError, { status: 400 }) : HttpResponse.json({ result: 0 })
       }),
     )
@@ -207,14 +209,14 @@ describe('RulesTab: escrituras', () => {
 describe('RulesTab: asignar y quitar', () => {
   const assignRows = (state: string) => ({
     result: 0,
-    infos: state === '1' ? [{ id: 'ABC-123', vehiIDNO: 'ABC-123' }] : [{ id: 'XYZ-999', vehiIDNO: 'XYZ-999' }],
+    infos: state === '1' ? [{ id: 5, vehiIDNO: 'ABC-123' }] : [{ id: 6, vehiIDNO: 'XYZ-999' }],
     pagination: { totalRecords: 1 },
   })
 
   it('asigna a vehículos sin asignar y quita de asignados con confirmación', async () => {
     base()
     mockCms('StandardVehicleRuleAction_loadVehicleRules', { result: 0, infos: [rowOf(11, 'Turno noche', { matchAllVehi: 1 })], pagination: { totalRecords: 1 } })
-    mockCms('StandardVehicleRuleAction_getAssignVehicles', ({ url }) => assignRows(url.searchParams.get('state') ?? '0'))
+    mockCms('StandardVehicleRuleAction_getAssignVehicles', ({ url }) => assignRows(url.searchParams.get('isAssign') ?? '0'))
     const permit = mockCms('StandardVehicleRuleAction_saveRulePermitNew', { result: 0 })
     const user = userEvent.setup()
     renderWithProviders(<RulesTab />)
@@ -226,7 +228,8 @@ describe('RulesTab: asignar y quitar', () => {
     await user.dblClick(within(dialog).getByRole('button', { name: 'Asignar a 1 vehículo' }))
     expect(await screen.findByText('Regla «Turno noche» asignada a 1 vehículo.')).toBeInTheDocument()
     expect(permit).toHaveLength(1)
-    expect(permit[0]!.body).toMatchObject({ id: 11, ruleType: 'fatigue', isAssign: 1, ids: 'XYZ-999' })
+    expect(permit[0]!.url.searchParams.get('isAssign')).toBe('0')
+    expect(permit[0]!.body).toEqual({ permits: '6' })
 
     await user.selectOptions(within(dialog).getByLabelText('Mostrar'), 'Vehículos asignados')
     await user.click(await within(dialog).findByLabelText('ABC-123'))
@@ -234,7 +237,8 @@ describe('RulesTab: asignar y quitar', () => {
     expect(within(dialog).getByText('¿Quitar la regla «Turno noche» de 1 vehículo?')).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Sí, quitar' }))
     expect(await screen.findByText('Regla «Turno noche» quitada de 1 vehículo.')).toBeInTheDocument()
-    expect(permit[1]!.body).toMatchObject({ isAssign: 0, ids: 'ABC-123' })
+    expect(permit[1]!.url.searchParams.get('isAssign')).toBe('1')
+    expect(permit[1]!.body).toEqual({ permits: '5' })
   })
 
   it('asigna a empresas', async () => {
@@ -252,6 +256,9 @@ describe('RulesTab: asignar y quitar', () => {
     await user.click(await within(dialog).findByLabelText('Empresa Dos'))
     await user.click(within(dialog).getByRole('button', { name: 'Asignar a 1 empresa' }))
     expect(await screen.findByText('Regla «Turno noche» asignada a 1 empresa.')).toBeInTheDocument()
-    expect(permit[0]!.body).toMatchObject({ id: 11, ruleType: 1, isAssign: 1, cid: '2' })
+    expect(permit[0]!.url.searchParams.get('id')).toBe('11')
+    expect(permit[0]!.url.searchParams.get('ruleType')).toBe('1')
+    expect(permit[0]!.url.searchParams.get('isAssign')).toBe('0')
+    expect(permit[0]!.url.searchParams.get('cid')).toBe('2')
   })
 })

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button, Checkbox, Dialog, EmptyState, ErrorState, Input, Select, Skeleton, Tabs, toast } from '../../shared/ui'
 import { assignRuleToCompanies, assignRuleToVehicles, errorText, listAssignVehicles, listCompanies } from './api'
+import { ConfirmAction } from './ConfirmAction'
 import type { RuleType } from './ruleTypes'
 import type { RuleRow } from './serialize'
 
@@ -11,38 +12,6 @@ interface Props {
   rule: RuleRow
   type: RuleType
   onClose: () => void
-}
-
-/** Botón destructivo con confirmación en línea que nombra el objeto afectado. */
-function ConfirmAction({ label, question, confirmLabel, disabled, busy, onConfirm }: { label: string; question: string; confirmLabel: string; disabled: boolean; busy: boolean; onConfirm: () => void }) {
-  const [asking, setAsking] = useState(false)
-  if (!asking) {
-    return (
-      <Button variant="secondary" disabled={disabled} onClick={() => setAsking(true)}>
-        {label}
-      </Button>
-    )
-  }
-  return (
-    <div role="alert" className="flex flex-col gap-2 rounded border border-line p-3 text-sm">
-      <p>{question}</p>
-      <div className="flex gap-2">
-        <Button
-          variant="danger"
-          loading={busy}
-          onClick={() => {
-            setAsking(false)
-            onConfirm()
-          }}
-        >
-          {confirmLabel}
-        </Button>
-        <Button variant="secondary" onClick={() => setAsking(false)}>
-          Cancelar
-        </Button>
-      </div>
-    </div>
-  )
 }
 
 function VehiclesPanel({ rule, type }: Props) {
@@ -64,7 +33,7 @@ function VehiclesPanel({ rule, type }: Props) {
     setBusy(true)
     try {
       const n = selected.size
-      await assignRuleToVehicles(ruleId, type.key, [...selected], assign)
+      await assignRuleToVehicles(ruleId, [...selected], assign)
       toast.success(assign ? `Regla «${rule.name}» asignada a ${n} vehículo${n === 1 ? '' : 's'}.` : `Regla «${rule.name}» quitada de ${n} vehículo${n === 1 ? '' : 's'}.`)
       setSelected(new Set())
       await qc.invalidateQueries({ queryKey: ['reglas', 'assign'] })

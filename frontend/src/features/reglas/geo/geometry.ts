@@ -1,7 +1,7 @@
 import type { LatLng, Marker, RawMarker, Shape } from './types'
 
 /** Tipos de marca del CMS. */
-export const MARKER_TYPE = { point: 1, circleLegacy: 2, polygon: 3, route: 4, circle: 10 } as const
+export const MARKER_TYPE = { point: 1, rectangle: 2, polygon: 3, route: 4, circle: 10 } as const
 
 const R = 6371008.8
 const rad = (d: number) => (d * Math.PI) / 180
@@ -80,7 +80,8 @@ export interface GeometryPayload {
   markerType: number
   jingDu: string
   weiDu: string
-  radius?: number
+  /** 0 salvo en círculos (AreaInfo.js). */
+  radius: number
 }
 
 const join = (xs: number[]) => xs.map((n) => +n.toFixed(6)).join(',')
@@ -89,17 +90,16 @@ const join = (xs: number[]) => xs.map((n) => +n.toFixed(6)).join(',')
 export function toGeometryPayload(shape: Shape): GeometryPayload {
   switch (shape.kind) {
     case 'point':
-      return { markerType: MARKER_TYPE.point, jingDu: join([shape.pos[1]]), weiDu: join([shape.pos[0]]) }
+      return { markerType: MARKER_TYPE.point, jingDu: join([shape.pos[1]]), weiDu: join([shape.pos[0]]), radius: 0 }
     case 'circle':
       return { markerType: MARKER_TYPE.circle, jingDu: join([shape.center[1]]), weiDu: join([shape.center[0]]), radius: Math.round(shape.radius) }
-    case 'rectangle': {
-      const pts = rectanglePoints(shape.a, shape.b)
-      return { markerType: MARKER_TYPE.polygon, jingDu: join(pts.map((p) => p[1])), weiDu: join(pts.map((p) => p[0])) }
-    }
+    case 'rectangle':
+      // markerType 2 con las dos esquinas opuestas; el orden exacto lo confirma una marca real del CMS.
+      return { markerType: MARKER_TYPE.rectangle, jingDu: join([shape.a[1], shape.b[1]]), weiDu: join([shape.a[0], shape.b[0]]), radius: 0 }
     case 'polygon':
-      return { markerType: MARKER_TYPE.polygon, jingDu: join(shape.points.map((p) => p[1])), weiDu: join(shape.points.map((p) => p[0])) }
+      return { markerType: MARKER_TYPE.polygon, jingDu: join(shape.points.map((p) => p[1])), weiDu: join(shape.points.map((p) => p[0])), radius: 0 }
     case 'route':
-      return { markerType: MARKER_TYPE.route, jingDu: join(shape.points.map((p) => p[1])), weiDu: join(shape.points.map((p) => p[0])) }
+      return { markerType: MARKER_TYPE.route, jingDu: join(shape.points.map((p) => p[1])), weiDu: join(shape.points.map((p) => p[0])), radius: 0 }
   }
 }
 
@@ -107,40 +107,39 @@ const nums = (s: string | undefined) => (s ?? '').split(',').filter((x) => x.tri
 
 /** Lee la geometría de una marca del CMS. Devuelve `null` si no trae coordenadas utilizables. */
 export function shapeFromMarker(m: RawMarker): Shape | null {
-  const type = Number(m.m ?? 0)
+  const type = Number(m.m ?? m.markerType ?? 0)
   const lons = m.jingDu !== undefined ? nums(m.jingDu) : m.lon !== undefined ? [Number(m.lon)] : []
   const lats = m.weiDu !== undefined ? nums(m.weiDu) : m.lat !== undefined ? [Number(m.lat)] : []
   const count = Math.min(lons.length, lats.length)
   if (count === 0) return null
   const pts: LatLng[] = Array.from({ length: count }, (_, i) => [lats[i] as number, lons[i] as number])
-  const radius = Number(m.radius ?? m.r ?? 0)
+  const radius = Number(m.radius ?? 0)
   if (!pts.every((p) => Number.isFinite(p[0]) && Number.isFinite(p[1]))) return null
   const first = pts[0] as LatLng
-  if (type === MARKER_TYPE.circle || type === MARKER_TYPE.circleLegacy) return radius > 0 ? { kind: 'circle', center: first, radius } : { kind: 'point', pos: first }
+  if (type === MARKER_TYPE.circle) return radius > 0 ? { kind: 'circle', center: first, radius } : { kind: 'point', pos: first }
+  if (type === MARKER_TYPE.rectangle) {
+    if (pts.length === 4) return { kind: 'rectangle', a: pts[0] as LatLng, b: pts[2] as LatLng }
+    return pts.length === 2 ? { kind: 'rectangle', a: pts[0] as LatLng, b: pts[1] as LatLng } : null
+  }
   if (type === MARKER_TYPE.route) return pts.length >= 2 ? { kind: 'route', points: pts } : null
   if (type === MARKER_TYPE.polygon) {
-    if (pts.length === 4 && isAxisRectangle(pts)) return { kind: 'rectangle', a: pts[0] as LatLng, b: pts[2] as LatLng }
     return pts.length >= 3 ? { kind: 'polygon', points: pts } : null
   }
   return { kind: 'point', pos: first }
 }
 
-function isAxisRectangle(p: LatLng[]): boolean {
-  const [a, b, c, d] = p as [LatLng, LatLng, LatLng, LatLng]
-  return a[0] === b[0] && b[1] === c[1] && c[0] === d[0] && d[1] === a[1]
-}
-
 export function normalizeMarker(m: RawMarker): Marker {
   return {
     id: String(m.i),
-    name: m.n ?? '',
-    markerType: Number(m.m ?? 1),
+    name: m.n ?? m.name ?? '',
+    markerType: Number(m.m ?? m.markerType ?? 1),
     areaType: Number(m.t ?? 0),
-    share: Number(m.s ?? 0),
-    color: (m.c ?? m.color ?? 'FF0000').replace('#', ''),
+    share: Number(m.s ?? m.share ?? 0),
+    color: (m.color ?? 'FF0000').replace('#', ''),
     placeType: Number(m.tt ?? m.type ?? 12),
-    remark: m.remark ?? m.rm ?? '',
+    remark: m.remark ?? '',
     shape: shapeFromMarker(m),
+    mapType: m.mapType ?? m.mt,
   }
 }
 

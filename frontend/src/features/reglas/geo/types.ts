@@ -28,14 +28,18 @@ export interface RawMarker {
   lon?: number | string
   jingDu?: string
   weiDu?: string
+  /** Solo en el detalle (`findArea`), no en la lista corta. */
   radius?: number | string
-  r?: number | string
-  c?: string
   color?: string
-  tt?: number
   type?: number
   remark?: string
-  rm?: string
+  markerType?: number
+  name?: string
+  mapType?: number
+  share?: number | string
+  /** Claves de la lista corta: `mt` tipo de mapa, `tt` tipo de lugar. */
+  mt?: number
+  tt?: number
 }
 
 export interface Marker {
@@ -49,4 +53,5 @@ export interface Marker {
   placeType: number
   remark: string
   shape: Shape | null
+  mapType?: number
 }

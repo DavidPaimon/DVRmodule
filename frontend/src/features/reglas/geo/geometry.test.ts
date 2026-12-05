@@ -47,11 +47,12 @@ describe('serialización de geometría', () => {
     expect(back).toEqual(shape)
   })
   it('longitudes en jingDu y latitudes en weiDu', () => {
-    expect(toGeometryPayload({ kind: 'point', pos: [19.4, -99.1] })).toEqual({ markerType: 1, jingDu: '-99.1', weiDu: '19.4' })
+    expect(toGeometryPayload({ kind: 'point', pos: [19.4, -99.1] })).toEqual({ markerType: 1, jingDu: '-99.1', weiDu: '19.4', radius: 0 })
     expect(toGeometryPayload({ kind: 'circle', center: [1, 2], radius: 10.6 })).toMatchObject({ markerType: 10, radius: 11 })
   })
-  it('el rectángulo se guarda como polígono de 4 vértices', () => {
-    expect(toGeometryPayload(shapes[2]!).markerType).toBe(3)
+  it('el rectángulo se guarda como markerType 2 con dos esquinas; el círculo como 10 y los demás con radio 0', () => {
+    expect(toGeometryPayload(shapes[2]!)).toEqual({ markerType: 2, jingDu: '-99,-98', weiDu: '19,20', radius: 0 })
+    expect(toGeometryPayload(shapes[3]!).radius).toBe(0)
     expect(rectanglePoints([0, 0], [1, 2])).toHaveLength(4)
   })
   it('marcas sin coordenadas o con datos rotos dan null', () => {
@@ -60,7 +61,7 @@ describe('serialización de geometría', () => {
     expect(shapeFromMarker({ i: 1, m: 1, lat: 'x', lon: 'y' })).toBeNull()
   })
   it('lee marcas cortas del CMS', () => {
-    const m = normalizeMarker({ i: 4, n: 'Muelle', m: 2, t: 0, s: 1, lat: 10, lon: -70, radius: 100, c: 'abcdef' })
+    const m = normalizeMarker({ i: 4, n: 'Muelle', m: 10, t: 0, s: 1, lat: 10, lon: -70, radius: 100, color: 'abcdef' })
     expect(m).toMatchObject({ id: '4', name: 'Muelle', share: 1, color: 'abcdef', shape: { kind: 'circle', radius: 100 } })
   })
   it('distancia: ~111 km por grado de latitud', () => {

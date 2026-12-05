@@ -18,20 +18,38 @@ export function renderWithProviders(ui: ReactElement) {
   )
 }
 
-/** Registra una respuesta JSON para una acción CMS (GET o POST) y devuelve las peticiones recibidas. */
-export function mockCms(name: string, body: JsonBodyType | ((req: { url: URL; body: Record<string, unknown> | null }) => JsonBodyType), status = 200) {
-  const calls: Array<{ url: URL; body: Record<string, unknown> | null }> = []
+export interface Call {
+  url: URL
+  /** `json=<JSON>` ya interpretado o, si no hay, los campos del formulario. */
+  body: Record<string, unknown> | null
+  /** Campos crudos del formulario. */
+  form: Record<string, string> | null
+}
+
+async function readCall(request: Request): Promise<Call> {
+  const url = new URL(request.url)
+  if (request.method !== 'POST') return { url, body: null, form: null }
+  const ctype = request.headers.get('content-type') ?? ''
+  if (ctype.includes('application/json')) return { url, body: (await request.json()) as Record<string, unknown>, form: null }
+  const form = Object.fromEntries(new URLSearchParams(await request.text()))
+  const body = form.json ? (JSON.parse(form.json) as Record<string, unknown>) : form
+  return { url, body, form }
+}
+
+/** Registra una respuesta JSON para una ruta de la pasarela (GET o POST) y devuelve las peticiones recibidas. */
+export function mockRoute(path: string, body: JsonBodyType | ((req: Call) => JsonBodyType), status = 200) {
+  const calls: Call[] = []
   const handler = async ({ request }: { request: Request }) => {
-    const url = new URL(request.url)
-    let parsed: Record<string, unknown> | null = null
-    if (request.method === 'POST') parsed = (await request.json()) as Record<string, unknown>
-    const call = { url, body: parsed }
+    const call = await readCall(request)
     calls.push(call)
     return HttpResponse.json(typeof body === 'function' ? body(call) : body, { status })
   }
-  server.use(http.get(act(name), handler), http.post(act(name), handler))
+  server.use(http.get(path, handler), http.post(path, handler))
   return calls
 }
+
+export const mockCms = (name: string, body: JsonBodyType | ((req: Call) => JsonBodyType), status = 200) => mockRoute(act(name), body, status)
+export const mockRest = (path: string, body: JsonBodyType | ((req: Call) => JsonBodyType), status = 200) => mockRoute(`/api/rest${path}`, body, status)
 
 export const cmsError = { code: 'cms_error', message: 'El CMS rechazó la operación.' }
 
