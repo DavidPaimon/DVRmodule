@@ -50,12 +50,11 @@ function screenFor(idno: string, disks: Disk[]): SettingsScreen {
         ],
         save: {
           action: A,
+          query: { getUrl: 40, idno },
           confirm: 'Los cambios se aplican en el servidor de almacenamiento. Si reduces los días de retención se borrarán videos antiguos. ¿Guardar?',
           build: (v) => {
             const on = new Set(str(v.DISKS).split(',').filter(Boolean))
             return {
-              getUrl: 40,
-              idno,
               AUTODELFLAG: str(v.AUTODELFLAG),
               DAYALARM: str(v.DAYALARM),
               DAYNORMAL: str(v.DAYNORMAL),

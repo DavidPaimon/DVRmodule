@@ -37,7 +37,10 @@ describe('ningún secreto llega al DOM', () => {
   })
 
   it.each(withSecrets.map((s) => [s.id, s] as const))('«%s»: ajustes enmascarados', async (_id, s) => {
-    server.use(http.get('/api/cms/:action', () => HttpResponse.json(rawFor(s))))
+    server.use(
+      http.get('/api/cms/:action', () => HttpResponse.json(rawFor(s))),
+      http.get('/api/rest/808gps/SafeReportPushController_getSafeReportPushConfig.action', () => HttpResponse.json({ result: 0, responseMap: { day: '08', week: '09', month: '10' } })),
+    )
     renderUi(<SettingsPage screen={s} />)
     await screen.findByRole('heading', { level: 2, name: s.sections[0]!.title })
     expect(screen.getAllByLabelText('Valor guardado y oculto').length).toBeGreaterThan(0)

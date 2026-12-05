@@ -29,6 +29,12 @@ const capture = (url: string, method: 'post' | 'get' = 'post', body: Record<stri
   server.use(http[method](url, async ({ request }) => (calls.push(method === 'post' ? await request.json() : new URL(request.url).search), HttpResponse.json(body))))
   return calls
 }
+const pushHours = () => http.get('/api/rest/808gps/SafeReportPushController_getSafeReportPushConfig.action', () => HttpResponse.json({ result: 0, responseMap: { day: '08', week: '09', month: '10' } }))
+const captureUrl = (url: string) => {
+  const calls: string[] = []
+  server.use(http.post(url, ({ request }) => (calls.push(new URL(request.url).search), HttpResponse.json({ result: 0 }))))
+  return calls
+}
 const page = (p: string) =>
   renderUi(
     <Routes>
@@ -57,7 +63,7 @@ describe('guardados compuestos con secretos', () => {
 
   it('lee el valor vigente justo antes de guardar, lo fusiona en memoria y nunca lo pinta', async () => {
     let reads = 0
-    server.use(http.get('/api/cms/StandardServerAction_reportConfig', () => (reads++, HttpResponse.json(raw))))
+    server.use(http.get('/api/cms/StandardServerAction_reportConfig', () => (reads++, HttpResponse.json(raw))), pushHours())
     const calls = capture('/api/cms/StandardServerAction_saveWebChatConfig')
     renderUi(<SettingsPage screen={settings('comunicaciones')} />)
     const u = userEvent.setup()
@@ -70,13 +76,14 @@ describe('guardados compuestos con secretos', () => {
     expect(reads).toBe(2)
     const body = calls[0] as Record<string, unknown>
     expect(body.alyCallAccessKeyId).toBe('AK-SECRETO')
+    expect(body).toMatchObject({ dayReport: '08', weekReport: '09', monthReport: '10' })
     expect(body.emailSubscriptionsPushData).toMatchObject({ emailHost: 'smtp.nuevo', emailAddress: 'a@x.com;b@x.com', emailPassword: 'PW-UNO;PW-DOS' })
     expect(document.body.innerHTML).not.toMatch(/PW-UNO|PW-DOS|AK-SECRETO|AKS-SECRETO|WX-SECRETO/)
     expect(screen.queryByDisplayValue(/PW-|SECRETO/)).toBeNull()
   })
 
   it('un buzón quitado no arrastra la contraseña de otro y uno nuevo exige su código', async () => {
-    server.use(http.get('/api/cms/StandardServerAction_reportConfig', () => HttpResponse.json(raw)))
+    server.use(http.get('/api/cms/StandardServerAction_reportConfig', () => HttpResponse.json(raw)), pushHours())
     const calls = capture('/api/cms/StandardServerAction_saveWebChatConfig')
     renderUi(<SettingsPage screen={settings('comunicaciones')} />)
     const u = userEvent.setup()
@@ -92,7 +99,7 @@ describe('guardados compuestos con secretos', () => {
   })
 
   it('prueba de correo: pide confirmación y envía los buzones guardados por la pasarela REST', async () => {
-    server.use(http.get('/api/cms/StandardServerAction_reportConfig', () => HttpResponse.json(raw)))
+    server.use(http.get('/api/cms/StandardServerAction_reportConfig', () => HttpResponse.json(raw)), pushHours())
     const calls = capture('/api/rest/test-mailboxAndSMS/mailbox', 'post', { result: 0, message: 'Enviado' })
     renderUi(<SettingsPage screen={settings('comunicaciones')} />)
     const u = userEvent.setup()
@@ -183,6 +190,36 @@ describe('selectores y presets', () => {
   })
 })
 
+describe('parámetros en la URL y alarmas «todas»', () => {
+  it('servidores: el alta lleva ?svrtype= y la edición ?idno= como en el CMS', async () => {
+    server.use(http.get('/api/cms/StandardServerAction_standardServerList', () => HttpResponse.json({ result: 0, infos: [{ id: 2, name: 'GW', idno: 'gw2', lanip: '10.0.0.3', deviceIp: '1.1.1.1', deviceIp2: '1.1.1.1', devicePort: 1, clientIp: '1.1.1.1', clientIp2: '1.1.1.1', clientPort: 2 }] })))
+    const urls = captureUrl('/api/cms/StandardServerAction_save')
+    renderUi(<ListScreen def={list('gateway')} />)
+    const u = userEvent.setup()
+    await u.click(await screen.findByRole('button', { name: 'Editar servidor GW' }))
+    await u.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Guardar servidor' }))
+    await waitFor(() => expect(urls).toEqual(['?idno=gw2']))
+  })
+
+  it('con «todas» (-1) desmarcar una expande a la lista completa antes de quitarla', async () => {
+    server.use(http.get('/api/cms/StandardServerAction_loadAlarmPushConfig', () => HttpResponse.json({ result: 0, info: { armString: '-1' } })))
+    const calls = capture('/api/cms/StandardServerAction_alarmPushConfig')
+    renderUi(<SettingsPage screen={settings('envio-alarmas')} />)
+    const u = userEvent.setup()
+    const box = await screen.findByLabelText('Alarma de pérdida de video')
+    expect(box).toBeChecked()
+    const total = Number(/(\d+) de (\d+) activadas/.exec(screen.getByText(/de \d+ activadas/).textContent ?? '')?.[2])
+    await u.click(box)
+    await u.click(screen.getByRole('button', { name: /^Guardar alarmas incluidas/i }))
+    await waitFor(() => expect(calls).toHaveLength(1))
+    const ids = (calls[0] as { armString: string }).armString.split(',')
+    expect(ids).toHaveLength(total - 1)
+    expect(ids).not.toContain('4')
+    expect(ids).not.toContain('-1')
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+})
+
 describe('pantallas REST y servidores', () => {
   it('configuración personalizada: lista por REST, edita con POST y borra por ruta', async () => {
     server.use(http.get('/api/rest/server/queryConfigPage', () => HttpResponse.json({ result: 0, data: { records: [{ id: 5, name: 'Debug', configCode: 'DBG', configValue: '1' }] } })))
@@ -236,7 +273,9 @@ describe('pantallas REST y servidores', () => {
       http.get('/api/cms/StandardServerAction_standardServerList', ({ request }) => HttpResponse.json({ result: 0, infos: new URL(request.url).searchParams.get('svrtype') === '5' ? [{ id: 1, idno: 'sto1', name: 'STO' }] : [] })),
       http.get('/api/cms/StandardServerAction_serverStorageConfigInfo', () => HttpResponse.json({ result: 0, AUTODELFLAG: 1, RETAINSIZE: 100, DISKWARNSIZE: 50, DAYNORMAL: 30, DAYALARM: 200, DOWNTASK: 2, SPLITTIME: 30, DISKWARNFLAG: 1, DISKLIST: [{ DISK: 'D:', ENABLE: 1, allRoom: 1000, residual: 500 }, { DISK: 'E:', ENABLE: 0 }] })),
     )
-    const calls = capture('/api/cms/StandardServerAction_serverStorageConfigInfo')
+    const calls: unknown[] = []
+    const urls: string[] = []
+    server.use(http.post('/api/cms/StandardServerAction_serverStorageConfigInfo', async ({ request }) => (urls.push(new URL(request.url).search), calls.push(await request.json()), HttpResponse.json({ result: 0 }))))
     page('config-almacenamiento')
     const u = userEvent.setup()
     await u.selectOptions(await screen.findByLabelText('Servidor'), 'sto1')
@@ -250,6 +289,7 @@ describe('pantallas REST y servidores', () => {
     await u.click(screen.getByRole('button', { name: /^Guardar discos/i }))
     await u.click(await screen.findByRole('button', { name: 'Sí, guardar' }))
     await waitFor(() => expect(calls).toHaveLength(1))
-    expect(calls[0]).toMatchObject({ getUrl: 40, idno: 'sto1', DAYALARM: '300', DISKLIST: [{ DISK: 'D:', ENABLE: 1 }, { DISK: 'E:', ENABLE: 0 }], DISKWARNFLAG: '1' })
+    expect(urls[0]).toContain('getUrl=40&idno=sto1')
+    expect(calls[0]).toMatchObject({ DAYALARM: '300', DISKLIST: [{ DISK: 'D:', ENABLE: 1 }, { DISK: 'E:', ENABLE: 0 }], DISKWARNFLAG: '1' })
   })
 })

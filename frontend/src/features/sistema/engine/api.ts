@@ -1,5 +1,6 @@
 import { ApiError } from '../../../shared/api/ApiError'
 import { cms, type CmsParams } from '../../../shared/api/cms'
+import { request } from '../../../shared/api/client'
 import { rest } from '../../../shared/api/rest'
 
 /** El CMS a veces responde 200 con `result` distinto de 0: se trata como error. */
@@ -14,9 +15,14 @@ export function assertOk<T>(res: T): T {
 export const cmsRead = async <T>(action: string, params?: CmsParams, signal?: AbortSignal): Promise<T> =>
   assertOk(await cms<T>(action, params, { signal }))
 
-/** Escritura: el cuerpo viaja como JSON (puede llevar objetos anidados, como espera el CMS). */
-export const cmsWrite = async <T>(action: string, body: Record<string, unknown> = {}): Promise<T> =>
-  assertOk(await cms<T>(action, undefined, { body }))
+const ACTION_RE = /^[A-Za-z]+Action_[A-Za-z0-9_]+$/
+
+/** Escritura: el cuerpo viaja como JSON (con objetos anidados) y, si el CMS lo espera, parte de los datos va en la query. */
+export const cmsWrite = async <T>(action: string, body: Record<string, unknown> = {}, query?: CmsParams): Promise<T> => {
+  if (!query) return assertOk(await cms<T>(action, undefined, { body }))
+  if (!ACTION_RE.test(action)) throw new Error(`Acción CMS no válida: ${action}`)
+  return assertOk(await request<T>(`/api/cms/${action}`, { method: 'POST', query, body }))
+}
 
 export const restRead = async <T>(path: string, params?: CmsParams, body?: unknown): Promise<T> => assertOk(await rest<T>(path, params, body))
 export const restWrite = async <T>(path: string, body: unknown = {}, params?: CmsParams): Promise<T> => assertOk(await rest<T>(path, params, body))

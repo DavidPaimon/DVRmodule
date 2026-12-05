@@ -108,6 +108,8 @@ export const PARAMETROS: ScreenDef[] = [
         ],
         save: {
           action: `${S}saveParamsConfigEx`,
+          // `instr` y `style` solo los define la interfaz policial; el resto de instalaciones envía instr=0.
+          query: { instr: 0 },
           confirm: 'Estos parámetros afectan a toda la plataforma y la pantalla se recargará. ¿Guardar?',
           build: (v, s) => ({
             vehiclePassword: s.vehiclePassword,
@@ -139,6 +141,12 @@ export const PARAMETROS: ScreenDef[] = [
     keywords: ['smtp', 'email', 'correo', 'wechat', 'aliyun', 'llamada', 'buzon'],
     load: {
       action: `${S}reportConfig`,
+      // Horas de envío de WeChat: las lee el CMS con un servicio aparte (SafeReportPushController).
+      extra: async () => {
+        const res = await restRead<{ responseMap?: Record<string, unknown> }>('808gps/SafeReportPushController_getSafeReportPushConfig.action')
+        const m = obj(res.responseMap)
+        return { dayReport: m.day, weekReport: m.week, monthReport: m.month }
+      },
       pick: (raw): Values => {
         const w = obj(raw.wechatConfig)
         const sc = obj(raw.schoolWechatConfig)
@@ -159,8 +167,7 @@ export const PARAMETROS: ScreenDef[] = [
       {
         id: 'comunicaciones',
         title: 'Correo, llamadas y WeChat',
-        description:
-          'Se guardan juntos: el servidor reemplaza todo el bloque. Las horas de envío de WeChat (diaria, semanal y mensual) no se muestran porque su lectura usa un servicio que la pasarela no expone; por eso no se modifican.',
+        description: 'Se guardan juntos: el servidor reemplaza todo el bloque.',
         fields: [
           text('emailHost', 'Servidor SMTP', { maxLength: 32 }),
           num('emailPort', 'Puerto SMTP', { min: 1, max: 999999 }),
@@ -185,6 +192,9 @@ export const PARAMETROS: ScreenDef[] = [
           text('schoolComingSoonTemplateID', 'Bus escolar: plantilla «llega pronto»', { maxLength: 60 }),
           text('schoolReachTemplateID', 'Bus escolar: plantilla «llegó»', { maxLength: 60 }),
           text('schoolPayByCardTemplateID', 'Bus escolar: plantilla de pago con tarjeta', { maxLength: 60 }),
+          hour('dayReport', 'WeChat: hora del informe diario'),
+          hour('weekReport', 'WeChat: hora del informe semanal (lunes)'),
+          hour('monthReport', 'WeChat: hora del informe mensual (día 1)'),
           sw('enableBlack', 'Informe de empresas de control conjunto (etiqueta negra)'),
           hour('dayBlack', 'Etiqueta negra: hora del informe diario', { showIf: (v) => Boolean(v.enableBlack) }),
           hour('monthBlack', 'Etiqueta negra: hora del informe mensual', { showIf: (v) => Boolean(v.enableBlack) }),
@@ -200,6 +210,7 @@ export const PARAMETROS: ScreenDef[] = [
             alyCallAccessKeySecret: s.alyCallAccessKeySecret,
             alyCallTemplateId: str(v.alyCallTemplateId),
             wxProgramAppId: str(v.wxProgramAppId), appId: str(v.appId), wxProgramAppSecret: s.wxProgramAppSecret, appSecret: s.appSecret,
+            dayReport: str(v.dayReport), weekReport: str(v.weekReport), monthReport: str(v.monthReport),
             templateId: str(v.templateId), templateIdByReport: str(v.templateIdByReport), templateIdByInspect: str(v.templateIdByInspect),
             emailSubscriptionsPushData: {
               emailHost: str(v.emailHost),

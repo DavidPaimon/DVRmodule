@@ -78,6 +78,8 @@ export interface SaveDef {
   build?: (values: Values, secrets: Secrets) => Record<string, unknown>
   confirm?: string
   success?: string
+  /** Parámetros que el CMS espera en la query de la URL (no en el cuerpo). */
+  query?: Record<string, string | number>
 }
 
 export interface SectionAction {
@@ -105,6 +107,8 @@ export interface LoadDef {
   params?: Record<string, string | number | boolean | undefined | null>
   /** Sub-objeto de la respuesta donde están los valores. */
   root?: string
+  /** Lecturas adicionales cuyo resultado se mezcla en la respuesta cruda. */
+  extra?: () => Promise<Record<string, unknown>>
   /** Transforma la respuesta cruda (formatos compuestos del CMS). */
   pick?: (raw: Record<string, unknown>) => Record<string, unknown>
 }
@@ -135,6 +139,8 @@ export interface ListDef {
   /** Acción distinta para altas (el CMS separa `add` de `save`). */
   addAction?: string
   saveAction?: string
+  /** Query de la URL al guardar (el CMS usa `?idno=`, `?svrtype=`, `?id=`…). */
+  saveQuery?: (row: Record<string, unknown> | null) => Record<string, string | number>
   saveParams?: Record<string, string | number | boolean | undefined | null>
   /** Ruta de borrado; con `deleteInPath` el id va al final de la ruta (`/server/delConfig/<id>`). */
   deleteInPath?: boolean

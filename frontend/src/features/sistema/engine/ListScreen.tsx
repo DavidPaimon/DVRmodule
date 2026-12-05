@@ -16,7 +16,8 @@ function readList(def: ListDef, params: P, signal?: AbortSignal) {
   if (!isRest(def)) return cmsRead<unknown>(def.action, params, signal)
   return def.listPost ? restRead<unknown>(def.action, undefined, params) : restRead<unknown>(def.action, params)
 }
-const writeRow = (def: ListDef, action: string, body: Record<string, unknown>) => (isRest(def) ? restWrite(action, body) : cmsWrite(action, body))
+const writeRow = (def: ListDef, action: string, body: Record<string, unknown>, query?: Record<string, string | number>) =>
+  isRest(def) ? restWrite(action, body, query) : cmsWrite(action, body, query)
 
 export function ListScreen({ def }: { def: ListDef }) {
   const qc = useQueryClient()
@@ -174,7 +175,7 @@ function RowForm({ def, row, onClose, onSaved }: { def: ListDef; row: Row | null
       const secrets = Object.fromEntries(form.filter((f) => f.type === 'secret').map((f) => [f.key, String(values[f.key] ?? '')]))
       const body = toBody(section, values, secrets)
       for (const f of form) if (f.type === 'secret' && values[f.key] === '') delete body[f.saveKey ?? f.key]
-      await writeRow(def, action, { ...def.saveParams, ...body, ...(row ? { [def.idKey]: row[def.idKey] } : {}) })
+      await writeRow(def, action, { ...def.saveParams, ...body, ...(row ? { [def.idKey]: row[def.idKey] } : {}) }, def.saveQuery?.(row))
       toast.success(row ? `Se guardaron los cambios de ${def.noun}.` : `Se agregó ${def.noun}.`)
       onSaved()
     } catch (e) {

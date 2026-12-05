@@ -95,7 +95,7 @@ export const FUNCIONES: ScreenDef[] = [
           flags('regulatoryAssessmentReport', 'Evaluación regulatoria', L('regulatoryAssessmentReport')),
           flags('operationFaultReport', 'Operación y fallas', L('operationFaultReport')),
         ],
-        save: { action: `${S}saveFunctionConfig`, build: (v) => ({ type: 'reportFunctionConfigure', ...Object.fromEntries(Object.entries(v).map(([k, x]) => [k, str(x)])) }) },
+        save: { action: `${S}saveFunctionConfig`, query: { type: 'reportFunctionConfigure' }, build: (v) => Object.fromEntries(Object.entries(v).map(([k, x]) => [k, str(x)])) },
       },
     ],
   },

@@ -93,7 +93,7 @@ function Form({ screen, initial, onDirtyChange }: { screen: SettingsScreen; init
       // El CMS reemplaza todo el bloque: se lee el valor actual de los secretos justo ahora y se fusiona en memoria.
       const fresh = hasSecrets(s) ? await loadFreshSecrets(screen) : {}
       const secrets = resolveSecrets(s.fields, values, fresh)
-      await cmsWrite(s.save.action, toBody(s, values, secrets))
+      await cmsWrite(s.save.action, toBody(s, values, secrets), s.save.query)
       const changedSecrets = new Set([...changed].filter((k) => s.fields.find((f) => f.key === k)?.type === 'secret'))
       const saved: Values = Object.fromEntries(
         s.fields

@@ -76,6 +76,7 @@ const autorizacion: ListScreenDef = {
       }),
     ],
     saveAction: 'StandardUserAction_userAuthorize',
+    saveQuery: (row) => ({ id: String(row?.id ?? '') }),
   },
 }
 

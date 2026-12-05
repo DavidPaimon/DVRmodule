@@ -1,3 +1,4 @@
+808gps/SafeReportPushController_getSafeReportPushConfig.action
 LastSafetyAlarm
 after_login
 check_post_info
