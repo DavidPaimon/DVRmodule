@@ -37,6 +37,8 @@ Regla: una fase no está «terminada» hasta vaciar su lista o declarar el hueco
 - [ ] Test intermitente de LoginPage por timeout (ajeno a la fase): estabilizar.
 ## Fases 1-2 · Monitoreo/Reproducción — en curso (Apoyo 1)
 ## Fases 3-4 · Gestión/Reportes — en curso (Apoyo 2)
+- [ ] Gestión: router `/api/gestionrest/{path}` con lista cerrada (`/upkeep_manage/{list,getUpkeepById,merge,delete}`, `/custom/menu/{selectList,insert,update,deleteById}`, `/common/use/function/{selectList,insert,deleteBy,updateOrder}`), `CmsClient.send(suffix="")` y registro en `main.py`; mientras tanto Mantenimiento programado, Grupos de menú y Funciones comunes muestran «Disponible próximamente». Catálogos ya alineados con el análisis 42 (test `baseTable.test.ts`).
+- [ ] Gestión: sin alta real contrastada (solo mocks): relaciones de dispositivo al crear vehículo, `changePassword` por POST (el CMS usa GET), borrar vehículo (`deldev=2`), flotas (`add/save/moveSelect`). Conductor: el CMS rellena `validity` vacío con la fecha de hoy (E.3); no replicado. Región: la región superior solo es obligatoria para policía con cookie de región. Edición de Funciones comunes: el CMS usa `/custom/menu/update` (copia-pega, E.4); no se clona, ni `updateOrder`. Sin importar/exportar Excel, copiar, alta rápida por rango, autorización vehículo-usuario ni subida de imágenes (pasarela rechaza multipart).
 
 ## Infra (`feature/infra` 73ec940) — sin verificar en vivo (no hay Docker en el entorno)
 - [ ] `docker compose config`, build de imágenes, `nginx -t`, actionlint: correr en CI o en una máquina con Docker.

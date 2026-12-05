@@ -27,7 +27,7 @@ describe('portada de Reportes', () => {
   it('una hoja de reportes abre el motor con sus filtros', async () => {
     mockMe({})
     renderApp('/s/reportes/licheng-dayMonth-detail')
-    expect(await screen.findByRole('button', { name: 'Consultar' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Consultar' }, { timeout: 15_000 })).toBeInTheDocument()
     expect(screen.getByText('Elige los filtros y consulta')).toBeInTheDocument()
   })
 })

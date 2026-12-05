@@ -9,7 +9,7 @@ const t = (name: string, label: string, maxLength: number, extra: Partial<Field>
 
 const fields: Field[] = [
   t('account', 'Cuenta', 20, { required: true, noSpaces: true, createOnly: true, section: 'Acceso' }),
-  t('name', 'Nombre', 20, { section: 'Acceso' }),
+  t('name', 'Nombre', 20, { required: true, section: 'Acceso' }),
   { name: 'password', label: 'Contraseña', type: 'password', required: 'create', only: 'create', maxLength: 16, pattern: /^.{4,16}$/, patternMessage: 'La contraseña debe tener entre 4 y 16 caracteres.', section: 'Acceso' },
   {
     name: 'confirmPwd',

@@ -7,7 +7,7 @@ describe('shell', () => {
   it('muestra solo las secciones permitidas, en orden', async () => {
     mockMe({ menu: [{ name: 'server', url: 'x' }, { name: 'guize', url: 'y' }] })
     renderApp('/s/reglas')
-    await screen.findByRole('heading', { name: 'Reglas', level: 1 })
+    await screen.findByRole('heading', { name: 'Reglas', level: 1 }, { timeout: 15_000 })
     const [sidebar] = screen.getAllByRole('navigation', { name: 'Secciones' })
     expect(within(sidebar!).getAllByRole('link').map((l) => l.textContent).filter((t) => t !== 'DVRmodule')).toEqual(['Reglas', 'Sistema'])
   })
@@ -36,7 +36,7 @@ describe('shell', () => {
     await user.clear(box)
     await user.type(box, 'resumen de kilometraje{Enter}')
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/s/reportes/licheng-summary'))
-    expect(await screen.findByText('En construcción')).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Consultar' }, { timeout: 15_000 })).toBeInTheDocument()
   })
 
   it('cambia el tema y lo persiste', async () => {

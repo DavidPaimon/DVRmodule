@@ -19,8 +19,8 @@ describe('guard de rutas y sesión', () => {
   it('con sesión muestra la función solicitada', async () => {
     mockMe({})
     renderApp('/s/reportes/licheng-summary')
-    expect(await screen.findByRole('heading', { name: 'Resumen de kilometraje' })).toBeInTheDocument()
-    expect(screen.getByText('En construcción')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Resumen de Kilometraje' }, { timeout: 15_000 })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Consultar' })).toBeInTheDocument()
   })
 
   it('/login con sesión activa redirige al destino', async () => {

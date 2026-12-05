@@ -6,9 +6,9 @@ const ESTADO_SIM = [opt(1, 'Habilitada'), opt(0, 'No habilitada')]
 const fields: Field[] = [
   { name: 'cardNum', label: 'Número de SIM', type: 'text', maxLength: 20, required: true, noSpaces: true, createOnly: true },
   { name: 'company.id', label: 'Empresa', type: 'company', required: true },
-  { name: 'status', label: 'Estado', type: 'select', options: ESTADO_SIM, asNumber: true, default: '1' },
-  { name: 'registrationTime', label: 'Fecha de registro', type: 'date' },
-  { name: 'endTime', label: 'Vencimiento', type: 'date' },
+  { name: 'status', label: 'Estado', type: 'select', options: ESTADO_SIM, asNumber: true, default: '1', required: true },
+  { name: 'registrationTime', label: 'Fecha de registro', type: 'date', required: true },
+  { name: 'endTime', label: 'Vencimiento', type: 'date', hint: 'Opcional; el CMS no lo compara con la fecha de registro.' },
   { name: 'city', label: 'Ciudad de emisión', type: 'text', maxLength: 15 },
   { name: 'operator', label: 'Operadora', type: 'text', maxLength: 15 },
   { name: 'msisdn', label: 'Línea (MSISDN)', type: 'text', maxLength: 20, pattern: /^[0-9a-zA-Z]*$/, patternMessage: 'La línea solo admite letras y números.' },
@@ -47,7 +47,6 @@ export const sims: EntityConfig = {
   fields,
   find: { action: 'StandardSIMCardInfoAction_findSIMInfo', idParam: 'id', query: { type: 'edit' }, pick: (resp) => (resp.sim ?? {}) as Row },
   save: { action: 'StandardSIMCardInfoAction_mergeSIMInfo', encoding: 'json-field' },
-  check: (v) => (v.registrationTime && v.endTime && String(v.endTime) < String(v.registrationTime) ? { endTime: 'El vencimiento no puede ser anterior al registro.' } : {}),
   remove: {
     action: 'StandardSIMCardInfoAction_deleteSIMInfo',
     idParam: 'id',

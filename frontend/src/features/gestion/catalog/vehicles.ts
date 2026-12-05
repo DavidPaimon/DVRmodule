@@ -104,7 +104,9 @@ export const vehicles: EntityConfig = {
   save: {
     action: 'StandardVehicleAction_mergeVehicleNew',
     encoding: 'json-field',
-    // Estructura de `relations` tomada del formulario original (VehicleInfoNew.js); los nombres de canal se unen con comas (TODO-verificar contra un alta real).
+    // El CMS manda siempre este parámetro; solo trae valor al restaurar un vehículo borrado (VehicleInfoNew.js:4327, 5075).
+    query: () => ({ vehicleRestoreVehicId: '' }),
+    // Estructura de `relations` tomada del formulario original (VehicleInfoNew.js); verificada contra VehicleInfoNew.js:4548-4735 (device, chnAttr/ioInAttr/ioOutAttr/tempAttr y `module` = máscara de módulos; bit 0 = video). Sin comprobar contra un alta real (solo mocks).
     build: (values, original, mode, initial) => {
       const base = defaultBuild(vehicles, values, original, mode, initial)
       const dev = base.dev1 as Row | undefined
@@ -126,6 +128,7 @@ export const vehicles: EntityConfig = {
             ioInAttr: '',
             ioOutAttr: '',
             tempAttr: '',
+            module: video ? 1 : 0,
           },
         ]
       }

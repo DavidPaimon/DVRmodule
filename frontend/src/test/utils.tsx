@@ -35,7 +35,16 @@ export function LocationProbe() {
   return <output data-testid="location">{l.pathname + l.search}</output>
 }
 
+/** Empresas y vehículos vacíos: los reportes (VehiclePicker) los piden al montar. */
+export function mockVehicleOptions() {
+  server.use(
+    http.get('/api/cms/StandardLoginAction_loadCompanyList', () => HttpResponse.json({ result: 0, companys: [] })),
+    http.get('/api/cms/StandardLoginAction_getUserVehicleExForIndex', () => HttpResponse.json({ result: 0, vehicles: [] })),
+  )
+}
+
 export function renderApp(path = '/') {
+  mockVehicleOptions()
   useAuth.setState({ status: 'idle', me: null, sessionExpired: false, error: null })
   return render(
     <QueryClientProvider client={queryClient}>

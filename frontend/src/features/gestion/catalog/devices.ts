@@ -19,7 +19,7 @@ const fields: Field[] = [
   { name: 'loginPwd', label: 'Contraseña de acceso', type: 'password', maxLength: 20, advanced: true },
   txt('gbCode', 'Código GB', 20, { advanced: true, pattern: /^\d{20}$/, patternMessage: 'El código GB tiene 20 dígitos.' }),
   txt('imeiCode', 'IMEI', 20, { advanced: true }),
-  txt('macAddress', 'Dirección MAC', 20, { advanced: true }),
+  txt('macAddress', 'Dirección MAC', 20, { advanced: true, pattern: /^[A-Fa-f\d]{2}(:[A-Fa-f\d]{2}){5}$/, patternMessage: 'La MAC tiene el formato AA:BB:CC:DD:EE:FF.' }),
   txt('installationPlace', 'Lugar de instalación', 20, { advanced: true }),
   txt('transportEnterprise', 'Empresa de transporte', 20, { advanced: true }),
   txt('serverAddress', 'Dirección del servidor', 20, { advanced: true }),
@@ -97,5 +97,6 @@ export const devices: EntityConfig = {
     blockedReason: (r) => (r.install === 1 ? 'Está instalado en un vehículo. Quítalo del vehículo antes de borrarlo.' : undefined),
   },
   rowActions: [passwordAction({ type: 'dev', idOf: (r) => str(r, 'id'), subject: 'el dispositivo' })],
-  notes: 'TODO-verificar: formulario inferido de findDevice y del análisis; el canal y las opciones avanzadas del equipo no se editan aquí.',
+  check: (v) => (v.loginPwd && !String(v.loginAccount ?? '').trim() ? { loginAccount: 'Si hay contraseña de acceso, escribe también el usuario.' } : {}),
+  notes: 'Campos y claves verificados contra DeviceInfoNew.js (1415-1700). El canal, las opciones avanzadas y el rango de IDs no se editan aquí.',
 }

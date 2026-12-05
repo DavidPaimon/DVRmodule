@@ -6,7 +6,7 @@ import { ConfirmDialog } from '../../../shared/ui/ConfirmDialog'
 import { FormDialog } from '../../../shared/ui/FormDialog'
 import { MenuChecklist, useMenuOptions } from '../catalog/menuGroups'
 import { describeError, errorText } from '../engine/errors'
-import { postBody } from '../engine/transport'
+import { postBody, readRest } from '../engine/transport'
 import { useCan } from '../engine/useCan'
 import type { Field, Row } from '../engine/types'
 
@@ -21,9 +21,9 @@ const MAX = 10
 const UNAVAILABLE = 'Esta pantalla usa un servicio del CMS que la pasarela todavía no expone. Se habilitará cuando se agregue esa ruta; no se perdió ningún dato.'
 const KEY = ['gestion', 'funciones-comunes']
 
-const itemName = (r: Row): string => String(r.subName ?? r.functionName ?? r.name ?? r.value ?? '')
+const itemName = (r: Row): string => String(r.dataSubName ?? r.subName ?? r.functionName ?? r.name ?? r.value ?? '')
 
-/** TODO-verificar: forma de los elementos de selectList (el listado de prueba estaba vacío) y del reordenamiento, que aún no se clona. */
+/** Forma verificada contra AllFunction.js y FunctionHandler.js: selectList es GET y cada elemento trae id, dataName, dataSubName y dataLang. El reordenamiento (`updateOrder`) y la edición no se clonan: el CMS edita con /custom/menu/update, que es de grupos de menú (docs/analisis/42 §E.4). */
 export default function FunctionsPage() {
   return (
     <div>
@@ -41,7 +41,7 @@ export function FunctionsEditor() {
   const labels = new Map(options.map((o) => [o.value, o.label]))
   const q = useQuery({
     queryKey: KEY,
-    queryFn: async () => ((await postBody<{ data?: Record<string, Row[]> }>('common/use/function/selectList', {})).data ?? {}),
+    queryFn: async () => ((await readRest<{ data?: Record<string, Row[]> }>('common/use/function/selectList')).data ?? {}),
     retry: false,
   })
   const [adding, setAdding] = useState<string | null>(null)

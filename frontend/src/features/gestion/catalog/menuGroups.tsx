@@ -47,5 +47,5 @@ export const menuGroups: EntityConfig = {
   },
   remove: { action: 'custom/menu/deleteById', rest: true, method: 'GET', idParam: 'id' },
   unavailable: 'Esta pantalla usa un servicio del CMS que la pasarela todavía no expone. Se habilitará cuando se agregue esa ruta; no se perdió ningún dato.',
-  notes: 'TODO-verificar: el grupo se asigna a cuentas desde otra pantalla del CMS que aún no está clonada.',
+  notes: 'Alta y edición verificadas contra customMenuGroup/MenuGroupInfo.js. Sin privilegio propio en el árbol de roles; la asignación a cuentas no se clona todavía (docs/PENDIENTES.md).',
 }

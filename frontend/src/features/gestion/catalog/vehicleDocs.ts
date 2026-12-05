@@ -7,14 +7,18 @@ const t = (name: string, label: string, maxLength: number, extra: Partial<Field>
 const num = (name: string, label: string, maxLength: number, extra: Partial<Field> = {}): Field => ({ name, label, type: 'number', maxLength, min: 0, ...extra })
 
 const plate = (): Field => t('vehiIdno', 'Placa', 20, { required: true, noSpaces: true, createOnly: true, hint: 'Debe existir en Vehículos.' })
-const range = (): Field[] => [
+const range = (reminderRequired = false): Field[] => [
   { name: 'startTime', label: 'Vigente desde', type: 'date', required: true },
   { name: 'endTime', label: 'Vigente hasta', type: 'date', required: true },
-  num('reminderDays', 'Días de aviso antes del vencimiento', 6, { integer: true }),
+  num('reminderDays', 'Días de aviso antes del vencimiento', 6, { integer: true, required: reminderRequired }),
 ]
 const remark = (): Field => ({ name: 'remark', label: 'Observaciones', type: 'textarea', maxLength: 128 })
-const rangeCheck = (what: string) => (v: Record<string, unknown>) =>
-  v.startTime && v.endTime && String(v.endTime) < String(v.startTime) ? { endTime: `El rango de fechas ${what} no es válido: el fin es anterior al inicio.` } : {}
+/** Seguros, certificados y licencias exigen fin > inicio; la reparación admite el mismo día (VehicleRepairInfo.js:217). */
+const rangeCheck = (what: string, strict = true) => (v: Record<string, unknown>) => {
+  if (!v.startTime || !v.endTime) return {}
+  const bad = strict ? String(v.endTime) <= String(v.startTime) : String(v.endTime) < String(v.startTime)
+  return bad ? { endTime: `El rango de fechas ${what} no es válido: el fin debe ser ${strict ? 'posterior' : 'igual o posterior'} al inicio.` } : {}
+}
 
 const common = {
   gender: 'f' as const,
@@ -41,12 +45,12 @@ export const drivingCertificates: EntityConfig = {
   ],
   fields: [
     plate(),
-    t('travelNumber', 'Número de licencia', 64),
-    t('natureOfUse', 'Uso', 64),
-    t('brandModelNumber', 'Marca y modelo', 64),
-    t('engineNumber', 'Número de motor', 64),
+    t('travelNumber', 'Número de licencia', 64, { required: true }),
+    t('natureOfUse', 'Uso', 64, { required: true }),
+    t('brandModelNumber', 'Marca y modelo', 64, { required: true }),
+    t('engineNumber', 'Número de motor', 64, { required: true }),
     t('vehicleCode', 'Código VIN', 20),
-    ...range(),
+    ...range(true),
     num('carLength', 'Largo (mm)', 9),
     num('carWidth', 'Ancho (mm)', 9),
     num('carHeight', 'Alto (mm)', 9),
@@ -85,12 +89,12 @@ export const transportCertificates: EntityConfig = {
   ],
   fields: [
     plate(),
-    t('transportNumber', 'Número de certificado', 64),
-    t('businessScope', 'Actividad autorizada', 64),
+    t('transportNumber', 'Número de certificado', 64, { required: true }),
+    t('businessScope', 'Actividad autorizada', 64, { required: true }),
     t('businessScopeCode', 'Código de actividad', 20),
     t('swipeIssue', 'Autoridad emisora', 20),
-    ...range(),
-    { name: 'assessmentExpiration', label: 'Vencimiento de la evaluación técnica', type: 'date' },
+    ...range(true),
+    { name: 'assessmentExpiration', label: 'Vencimiento de la evaluación técnica', type: 'date', required: true },
     remark(),
   ],
   find: { action: 'StandardVehicleTransportAction_findVehicelTransport', idParam: 'vehiId', query: { type: 'edit' }, rowParams: { vehiIdno: 'vehiIdno' }, pick: (resp) => (resp.safe ?? {}) as Row },
@@ -128,15 +132,15 @@ export const insurances: EntityConfig = {
   fields: [
     plate(),
     t('safeCom', 'Aseguradora', 64, { required: true }),
-    t('agent', 'Agente', 32),
-    { name: 'telephone', label: 'Teléfono', type: 'phone', maxLength: 20, read: ['telePhone'] },
-    t('safeType', 'Tipo de seguro', 20),
+    t('agent', 'Agente', 32, { required: true }),
+    { name: 'telephone', label: 'Teléfono', type: 'phone', maxLength: 20, read: ['telePhone'], required: true },
+    t('safeType', 'Tipo de seguro', 20, { required: true }),
     t('safeIdno', 'Número de póliza', 24, { required: true }),
     t('policyholderName', 'Tomador', 20),
     t('beneficiaryName', 'Beneficiario', 20),
     { name: 'startTime', label: 'Vigente desde', type: 'date', required: true },
     { name: 'endTime', label: 'Vigente hasta', type: 'date', required: true },
-    num('count', 'Días de aviso antes del vencimiento', 6, { integer: true }),
+    num('count', 'Días de aviso antes del vencimiento', 6, { integer: true, required: true }),
     num('price', 'Precio', 9),
     num('discount', 'Descuento (%)', 3, { max: 100 }),
     { name: 'safeCondition', label: 'Condiciones', type: 'textarea', maxLength: 128 },
@@ -179,10 +183,10 @@ export const repairs: EntityConfig = {
   ],
   fields: [
     plate(),
-    t('repairType', 'Tipo de reparación', 64, { required: true }),
+    t('repairType', 'Tipo de reparación', 64),
     t('repairCompany', 'Taller', 64),
-    ...range(),
-    num('repairFee', 'Costo', 7),
+    ...range(true),
+    num('repairFee', 'Costo', 7, { required: true }),
     remark(),
   ],
   find: { action: 'StandardVehicleRepairAction_findVehicelRepair', idParam: 'id', query: { type: 'edit' }, rowParams: { vehiIdno: 'vehiIdno' }, pick: (resp) => (resp.safe ?? {}) as Row },
@@ -203,6 +207,6 @@ export const repairs: EntityConfig = {
       return base
     },
   },
-  check: rangeCheck('de la reparación'),
+  check: rangeCheck('de la reparación', false),
   remove: { action: 'StandardVehicleRepairAction_deleteVehicelRepair', idParam: 'id' },
 }
