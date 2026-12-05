@@ -9,8 +9,10 @@ import { EntityDialog } from './EntityDialog'
 import { nombrar, removeRows } from './crud'
 import { describeError } from './errors'
 import { fetchList } from './transport'
+import { useAuth } from '../../auth/store'
 import { useCan, useIsAdmin } from './useCan'
-import type { ActionSpec, EntityConfig, Mode, Row } from './types'
+import { useOptions } from './lookups'
+import type { AccessCtx, ActionSpec, EntityConfig, FilterSpec, Mode, Row } from './types'
 import { getPath, text } from './values'
 
 const storeKey = (id: string) => `gestion:filtros:${id}`
@@ -42,13 +44,21 @@ function persist(cfg: EntityConfig, a: Applied): void {
   }
 }
 
+function SourceFilter({ spec, value, onChange }: { spec: FilterSpec; value: string; onChange: (v: string) => void }) {
+  const opts = useOptions(spec.source)
+  return <Select label={spec.label} options={[{ value: '', label: 'Todos' }, ...(opts.data ?? [])]} value={value} onChange={(e) => onChange(e.target.value)} disabled={opts.isLoading} />
+}
+
 type Pending =
   | { kind: 'entity'; mode: Mode; row: Row | null }
   | { kind: 'action'; action: ActionSpec; rows: Row[] }
+  | { kind: 'detail'; row: Row }
 
 export function CrudPage({ cfg }: { cfg: EntityConfig }) {
   const can = useCan()
   const admin = useIsAdmin()
+  const myPrivileges = useAuth((s) => s.me?.privileges)
+  const access: AccessCtx = useMemo(() => ({ has: (p) => (myPrivileges ?? []).includes(p), admin }), [myPrivileges, admin])
   const rp = cfg.list.rp ?? 15
   const [applied, setApplied] = useState<Applied>(() => loadApplied(cfg))
   const [draft, setDraft] = useState<Applied>(applied)
@@ -58,6 +68,14 @@ export function CrudPage({ cfg }: { cfg: EntityConfig }) {
 
   const params = useMemo(() => {
     const p: Record<string, string> = { ...applied.filters }
+    for (const f of cfg.list.filters ?? []) {
+      if (f.map) {
+        const v = p[f.param]
+        delete p[f.param]
+        if (v) Object.assign(p, f.map(v))
+      }
+    }
+    for (const f of cfg.list.filters ?? []) if (f.type === 'date' && p[f.param]) p[f.param] = `${p[f.param]} ${f.endOfDay ? '23:59:59' : '00:00:00'}`
     if (cfg.list.searchParam) p[cfg.list.searchParam] = applied.search
     return p
   }, [applied, cfg.list.searchParam])
@@ -67,13 +85,15 @@ export function CrudPage({ cfg }: { cfg: EntityConfig }) {
     queryKey: ['gestion', cfg.id, 'list', page, params],
     queryFn: ({ signal }) => fetchList({ action: cfg.list.action, rest: cfg.list.rest, query: cfg.list.query, page, rp, params }, signal),
     placeholderData: keepPreviousData,
+    refetchInterval: cfg.list.refreshMs,
+    refetchIntervalInBackground: false,
     retry: false,
     enabled: !blocked,
   })
 
-  const canCreate = Boolean(cfg.save) && !cfg.readOnly && !cfg.noCreate && can(cfg.privileges?.create)
-  const canEdit = Boolean(cfg.save) && !cfg.readOnly && can(cfg.privileges?.edit)
-  const canRemove = Boolean(cfg.remove) && !cfg.readOnly && can(cfg.privileges?.remove)
+  const canCreate = Boolean(cfg.save) && !cfg.readOnly && !cfg.noCreate && can(cfg.privileges?.create) && !cfg.hideCreateFor?.(access)
+  const canEdit = Boolean(cfg.save) && !cfg.readOnly && !cfg.noEdit && can(cfg.privileges?.edit)
+  const canRemove = Boolean(cfg.remove) && !cfg.readOnly && can(cfg.privileges?.remove) && !cfg.hideRemoveFor?.(access)
 
   const deleteAction: ActionSpec = {
     id: 'delete',
@@ -103,7 +123,7 @@ export function CrudPage({ cfg }: { cfg: EntityConfig }) {
     setPage(1)
   }
 
-  const bulk = [...(cfg.bulkActions ?? []), ...(canRemove ? [deleteAction] : [])].filter((a) => can(a.privileges) && (!a.adminOnly || admin))
+  const bulk = [...(cfg.bulkActions ?? []), ...(canRemove ? [deleteAction] : [])].filter((a) => can(a.privileges) && (!a.adminOnly || admin) && !a.hideFor?.(access))
   const selectable = bulk.length > 0
   const id = (r: Row) => String(cfg.rowId(r))
   const rows = query.data?.rows ?? []
@@ -134,7 +154,7 @@ export function CrudPage({ cfg }: { cfg: EntityConfig }) {
     })
   })
 
-  const rowActions = (cfg.rowActions ?? []).filter((a) => can(a.privileges) && (!a.adminOnly || admin))
+  const rowActions = (cfg.rowActions ?? []).filter((a) => can(a.privileges) && (!a.adminOnly || admin) && !a.hideFor?.(access))
   columns.push({
     key: '__actions',
     header: 'Acciones',
@@ -147,11 +167,16 @@ export function CrudPage({ cfg }: { cfg: EntityConfig }) {
               Editar
             </Button>
           ) : (
-            cfg.fields.length > 0 && (
+            cfg.fields.length > 0 && !cfg.detail && (
               <Button variant="ghost" className="px-3" onClick={() => setPending({ kind: 'entity', mode: 'view', row: r })} aria-label={`Ver ${cfg.rowLabel(r)}`}>
                 Ver
               </Button>
             )
+          )}
+          {cfg.detail && (
+            <Button variant="ghost" className="px-3" onClick={() => setPending({ kind: 'detail', row: r })} aria-label={`${cfg.detail.label}: ${cfg.rowLabel(r)}`}>
+              {cfg.detail.label}
+            </Button>
           )}
           {rowActions
             .filter((a) => !a.visible || a.visible(r))
@@ -218,7 +243,11 @@ export function CrudPage({ cfg }: { cfg: EntityConfig }) {
             />
           )}
           {(cfg.list.filters ?? []).map((f) =>
-            f.type === 'select' ? (
+            f.type === 'date' ? (
+              <Input key={f.param} label={f.label} type="date" value={draft.filters[f.param] ?? ''} onChange={(e) => setDraft((d) => ({ ...d, filters: { ...d.filters, [f.param]: e.target.value } }))} />
+            ) : f.type === 'select' && f.source ? (
+              <SourceFilter key={f.param} spec={f} value={draft.filters[f.param] ?? ''} onChange={(v) => setDraft((d) => ({ ...d, filters: { ...d.filters, [f.param]: v } }))} />
+            ) : f.type === 'select' ? (
               <Select key={f.param} label={f.label} options={f.options ?? []} value={draft.filters[f.param] ?? ''} onChange={(e) => setDraft((d) => ({ ...d, filters: { ...d.filters, [f.param]: e.target.value } }))} />
             ) : (
               <Input key={f.param} label={f.label} value={draft.filters[f.param] ?? ''} onChange={(e) => setDraft((d) => ({ ...d, filters: { ...d.filters, [f.param]: e.target.value } }))} />
@@ -273,6 +302,7 @@ export function CrudPage({ cfg }: { cfg: EntityConfig }) {
       )}
 
       {pending?.kind === 'entity' && <EntityDialog cfg={cfg} mode={pending.mode} row={pending.row} onClose={() => setPending(null)} />}
+      {pending?.kind === 'detail' && cfg.detail && cfg.detail.render(pending.row, () => setPending(null))}
       {pending?.kind === 'action' && (
         <ActionDialog
           cfgId={cfg.id}

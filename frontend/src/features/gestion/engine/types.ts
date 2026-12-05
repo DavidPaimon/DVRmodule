@@ -25,7 +25,7 @@ export interface Option {
 }
 
 /** Fuente dinámica de opciones, resuelta por el motor con una sola petición cacheada. */
-export type OptionsSource = 'companies' | 'roles' | 'regions'
+export type OptionsSource = 'companies' | 'roles' | 'regions' | 'departments'
 
 export interface Field {
   /** Ruta con puntos dentro del registro (`company.id`). */
@@ -91,9 +91,21 @@ export interface FilterSpec {
   /** Parámetro que recibe el CMS. */
   param: string
   label: string
-  type: 'select' | 'text'
+  type: 'select' | 'text' | 'date'
   options?: Option[]
   default?: string
+  /** Opciones dinámicas (departamentos); se muestran con «Todos» al inicio. */
+  source?: OptionsSource
+  /** Traduce el valor elegido a los parámetros reales del CMS (p. ej. `empresa-depto` → dos parámetros). */
+  map?: (value: string) => Record<string, string>
+  /** `date`: el CMS espera `AAAA-MM-DD hh:mm:ss`; fin de día = 23:59:59. */
+  endOfDay?: boolean
+}
+
+/** Privilegios del usuario para decisiones de interfaz (el CMS sigue siendo la autoridad). */
+export interface AccessCtx {
+  has: (privilege: number) => boolean
+  admin: boolean
 }
 
 export interface ActionContext {
@@ -111,6 +123,8 @@ export interface ActionSpec {
   /** Solo cuentas administradoras o maestras. */
   adminOnly?: boolean
   visible?: (row: Row) => boolean
+  /** Oculta la acción para ciertos perfiles (solo comodidad de interfaz, no es seguridad). */
+  hideFor?: (ctx: AccessCtx) => boolean
   /** Si existe, pide confirmación nombrando el objeto. */
   confirm?: (name: string, count: number) => { title: string; body: string; label: string }
   danger?: boolean
@@ -137,6 +151,8 @@ export interface EntityConfig {
     rest?: boolean
     query?: Record<string, string>
     rp?: number
+    /** Recarga automática en milisegundos (se pausa con la pestaña oculta). */
+    refreshMs?: number
     searchParam?: string
     searchPlaceholder?: string
     filters?: FilterSpec[]
@@ -182,12 +198,18 @@ export interface EntityConfig {
   check?: (values: Values, mode: Mode) => Partial<Record<string, string>>
   rowActions?: ActionSpec[]
   bulkActions?: ActionSpec[]
+  /** Vista de detalle propia (historial, datos completos); se muestra como botón «label» por fila. */
+  detail?: { label: string; render: (row: Row, close: () => void) => ReactNode }
+  hideCreateFor?: (ctx: AccessCtx) => boolean
+  hideRemoveFor?: (ctx: AccessCtx) => boolean
   /** Si existe, la pantalla no puede operar todavía (p. ej. falta una ruta de la pasarela) y lo explica. */
   unavailable?: string
   /** Aviso añadido al texto de confirmación al borrar. */
   removeNote?: string
   /** Pista que se muestra en el diálogo cuando el formulario es inferido. */
   notes?: string
+  /** Sin edición (solo alta, vista y borrado). */
+  noEdit?: boolean
   /** Sin alta/edición/borrado (solo consulta). */
   readOnly?: boolean
   /** No permite altas (p. ej. exige subir archivos). */

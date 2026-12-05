@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { departmentOptions, loadDepartments } from './departments'
 import { cmsRead, fetchList } from './transport'
 import type { Option, OptionsSource, Row } from './types'
 
@@ -24,6 +25,7 @@ async function loadRoles(): Promise<Option[]> {
 const loaders: Record<OptionsSource, () => Promise<Option[]>> = {
   companies: loadCompanies,
   roles: loadRoles,
+  departments: async () => departmentOptions(await loadDepartments()),
   regions: async () => {
     const r = await fetchList({ action: 'StandardRegionAction_loadRegions', query: { type: '1' }, page: 1, rp: 200, params: {} })
     return r.rows.map((row: Row) => ({ value: String(row.id), label: String(row.name ?? row.id) }))
