@@ -38,6 +38,41 @@ navegador ──HTTPS──> frontend (React, estático)
 - Mapa: Leaflet + OSM. Video: hls.js / mpegts.js. Gráficas: Recharts.
 - Diseño: mobile-first, poco ruido (un acento, sin cajas anidadas, sin mayúsculas sostenidas), táctiles ≥ 44 px, estado nunca solo por color, tema claro/oscuro.
 
+## Arquitectura de servicios (v2, despliegue)
+
+```
+            ┌──────────── nginx (TLS, CSP, límites, WS) ────────────┐
+navegador ─>│  /            → web   (estático, React)                │
+            │  /api/*       → api   (FastAPI, N workers)             │──> CMSV6 web (.action, REST)
+            │  /api/media/* → media (FastAPI/uvicorn, streaming)     │──> CMSV6 medios (6604/6605/6611)
+            └────────────────────────────────────────────────────────┘
+                         api ⇄ redis (sesiones revocadas, rate limit, caché)
+```
+
+| Servicio | Responsabilidad | Por qué separado |
+|---|---|---|
+| `web` | SPA estática | caché y despliegue independientes |
+| `api` | auth, sesión, pasarelas `.action` / REST / comandos, agregados | peticiones cortas, escala horizontal |
+| `media` | proxy de streaming (HLS/FLV/WS), descargas, imágenes | conexiones largas y ancho de banda; no debe ahogar a `api` |
+| `redis` | estado compartido: denylist de sesiones, rate limit, caché `/me` y de servidores | permite varios workers/réplicas |
+| `nginx` | TLS, cabeceras, límites de cuerpo, upgrade WS, compresión | único punto de entrada |
+
+- `api` y `media` comparten el paquete `app/core` (sesión, CSRF, errores) y tienen puntos de entrada distintos (`app.main:app`, `app.media_main:app`).
+- Estado detrás de una interfaz `Store` (Redis en producción, memoria en desarrollo/tests).
+- Observabilidad: logs JSON con `request_id` (sin datos sensibles), `/api/health` (vivo) y `/api/ready` (CMS y Redis alcanzables), métricas Prometheus en `/metrics` (solo red interna).
+- CI (GitHub Actions): lint + tests + build + `pip-audit`/`npm audit` en cada PR a `developer`/`main`.
+- Sin base de datos propia mientras el CMS sea la fuente de verdad; si aparece dato propio (auditoría de comandos, preferencias) se añade PostgreSQL con migraciones Alembic.
+
+### Pasarelas del `api`
+
+| Ruta | Destino | Control |
+|---|---|---|
+| `/api/cms/{Accion}` | `{CMS}/{Accion}.action` | allowlist `allowed_actions.txt` |
+| `/api/rest/{ruta}` | `{CMS}/{ruta}` (REST y `/report/*.action`) | allowlist de prefijos `allowed_rest_prefixes.txt` + regex estricta |
+| `/api/gw/{destino}/{grupo}/{codigo}` | servidores C++ del CMS (`gateway`, `user`, `storage`, `login`): comandos PTZ, TTS, manejo de alarmas, calendario de grabaciones | allowlist `(destino, grupo, código)`; host resuelto en servidor con `getGateStoServer` y validado contra hosts permitidos; registro de auditoría de cada comando |
+
+En todas: sesión obligatoria, CSRF en todo método, `jsession` inyectado en servidor, sin host ni URL aportados por el cliente, errores normalizados.
+
 ## Navegación simplificada (todo CMSV6 reagrupado)
 
 | Sección | Contiene (origen CMSV6) |

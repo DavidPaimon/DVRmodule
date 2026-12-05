@@ -37,7 +37,8 @@ def test_post_form_and_json_strip_jsession(logged, cms):
     body = route.calls.last.request.content.decode()
     assert "x=1" in body and "EVIL" not in body
     assert logged.post(
-        "/api/cms/StandardVehicleAction_list", json={"x": 1, "jsession": "EVIL"}
+        "/api/cms/StandardVehicleAction_list", json={"x": 1, "jsession": "EVIL"},
+        headers={"X-Body-Encoding": "json"},
     ).status_code == 200
     sent = json.loads(route.calls.last.request.content)
     assert sent == {"x": 1}
@@ -138,7 +139,7 @@ def test_unexpected_error_hides_trace(logged, cms, monkeypatch):
     def boom(*a, **k):
         raise RuntimeError("secret-detail")
 
-    monkeypatch.setattr("app.routers.cms._decrypt_fields", boom)
+    monkeypatch.setattr("app.core.passthrough.decrypt_fields", boom)
     cms.get(URL).respond(json={"a": 1})
     r = logged.get("/api/cms/StandardVehicleAction_list")
     assert r.status_code == 500

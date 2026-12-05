@@ -1,5 +1,7 @@
 from typing import Any
 
+from fastapi.responses import JSONResponse
+
 
 class AppError(Exception):
     def __init__(
@@ -20,3 +22,9 @@ class AppError(Exception):
 
 def error_body(code: str, message: str, **extra: Any) -> dict[str, Any]:
     return {"code": code, "message": message, **extra}
+
+
+def store_unavailable_response() -> JSONResponse:
+    return JSONResponse(
+        error_body("store_unavailable", "Servicio temporalmente no disponible."), 503
+    )

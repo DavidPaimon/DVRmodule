@@ -3,9 +3,33 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { server } from '../../test/server'
 import { ApiError } from './ApiError'
 import { cms } from './cms'
-import { request, setUnauthorizedHandler } from './client'
+import { readCsrfToken, request, setUnauthorizedHandler } from './client'
 
 afterEach(() => setUnauthorizedHandler(null))
+
+describe('readCsrfToken', () => {
+  // jsdom (http) descarta cookies __Host- (exigen Secure): se simula document.cookie.
+  const withCookie = (value: string) =>
+    vi.spyOn(document, 'cookie', 'get').mockReturnValue(value)
+  afterEach(() => vi.restoreAllMocks())
+
+  it('lee __Host-dvr_csrf', () => {
+    withCookie('a=1; __Host-dvr_csrf=hostTok')
+    expect(readCsrfToken()).toBe('hostTok')
+  })
+  it('cae a dvr_csrf si no hay prefijo', () => {
+    withCookie('dvr_csrf=plainTok')
+    expect(readCsrfToken()).toBe('plainTok')
+  })
+  it('prefiere __Host- cuando están ambas', () => {
+    withCookie('dvr_csrf=plainTok; __Host-dvr_csrf=hostTok')
+    expect(readCsrfToken()).toBe('hostTok')
+  })
+  it('devuelve undefined sin cookie', () => {
+    withCookie('otra=1')
+    expect(readCsrfToken()).toBeUndefined()
+  })
+})
 
 describe('request', () => {
   it('envía CSRF en GET y en POST con la cookie dvr_csrf', async () => {
