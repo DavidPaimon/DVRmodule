@@ -17,3 +17,9 @@ Luego: revisión, capturas PC/móvil, tests/lint/build, push.
 - C1 alarmas commit. Huecos: 66/11 consume cola (aislado fetchAlarms), flags.userId asumido, faltan intercom popup, inspecciones, queryMeidaImg
 - C2 video commit. Hueco: interfono deshabilitado; PTZ confirma una vez por canal; LocationPage.test falla (placeholder reemplazado por alarmas) → arreglar en integración
 - Ola 3 lanzada: G (deviceSetting → features/dispositivo-remoto + docs/analisis/14b), H (reconcilia video/ y alarms/ con .analysis/mirror_auth), E avisado del mirror_auth. Allowlist: .analysis/allowed_actions_v2.txt → copiar a backend/app/core/allowed_actions.txt las acciones usadas (al final, script grep).
+- E reproducción commit (estado parcial: huecos en settingPlus/searchParam/downloadTasklist/getVideoTag/binExport; E recibió aviso mirror_auth y puede seguir)
+- D commit (grupos, multi, AI, inicio). cmsPost enruta acciones /report/ a /api/rest/report/<a>.action (actionPath). Pendiente: alarmas AI sin feed (VITE_ALARM_FEED=server, POST /api/alarms/feed inexistente); mocks sin conectar a src/mocks/handlers.ts
+- Doc 41 (delta) recibido: G cancelado (deviceSetting→fase 9); H y E2 corrigen contradicciones. Peer: deviceSetting NO es mío.
+- G: análisis 14b commit; código dispositivo-remoto SIN verificar aparcado en scratchpad/parked (fase 9).
+- E2 commit. Pendiente BFF: allowlist (downloadTasklist, get/setVideoTag, saveViolationRecord, judgmentTicketExist, generateTicket, parsingBinFile, binFileExcel, StandardReportAlarmSuBiao_detail, gw user/2/124), /api/rest/user/system/param/*. SegmentDialog sin uso.
+- Integración: remark añadido, mocks en browser.ts, allowed_actions.txt (66), tsc+eslint verdes; tests por timeouts bajo carga (load 24). Siguiente: dvr-validator (suite+build+capturas) y auditoría seguridad media proxy.
