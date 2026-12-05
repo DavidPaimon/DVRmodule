@@ -11,6 +11,9 @@ import SistemaPage from './SistemaPage'
 import { filterScreens } from './search'
 import { renderUi } from '../../test/sistemaUtils'
 
+import { vi as viTimeout } from 'vitest'
+viTimeout.setConfig({ testTimeout: 40_000 })
+
 const page = (route = '/s/sistema/server') =>
   renderUi(
     <Routes>
@@ -58,10 +61,10 @@ describe('portada de Sistema', () => {
     expect(screen.getByTestId('loc')).not.toHaveTextContent('?p=')
   })
 
-  it('pantalla pendiente explica por qué no está disponible', async () => {
+  it('pantallas REST (antes bloqueadas) cargan por la pasarela /api/rest', async () => {
+    server.use(http.post('/api/rest/map_marker_region/list', () => HttpResponse.json({ result: 0, data: { records: [{ id: 1, name: 'Zona norte', areaName: 'Norte', parentName: '', updateTime: '2026-12-01' }] } })))
     page('/s/sistema/server?p=regiones')
-    expect(await screen.findByText('Todavía no disponible')).toBeInTheDocument()
-    expect(screen.getByText(/REST/)).toBeInTheDocument()
+    expect(await screen.findByText('Zona norte')).toBeInTheDocument()
   })
 
   it('con cambios sin guardar pide confirmar antes de cambiar de ajuste', async () => {

@@ -24,6 +24,7 @@ table_custom_filed
 taxiAndRideHailingScreen
 taxiQueryCount
 taxi_supervision
+test-mailboxAndSMS
 upkeep_manage
 user
 vehicleDrivingSummaryController

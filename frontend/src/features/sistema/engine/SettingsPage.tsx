@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { AlertCircle, Info } from 'lucide-react'
-import { ErrorState, Button, Dialog, Skeleton, toast } from '../../../shared/ui'
+import { ErrorState, Button, Dialog, Input, Skeleton, toast } from '../../../shared/ui'
 import { FieldControl } from './FieldControl'
 import { cmsWrite, errorText } from './api'
-import { loadSettings } from './loadSettings'
-import { changedKeys, isVisible, sectionDirty, toParams, validateSection } from './model'
+import { loadFreshSecrets, loadSettings } from './loadSettings'
+import { changedKeys, hasSecrets, isVisible, resolveSecrets, sectionDirty, toBody, validateSection } from './model'
 import type { Loaded } from './loadSettings'
-import type { FieldDef, SectionDef, SettingsScreen, Values } from './types'
+import type { PairRow } from './model'
+import type { FieldDef, SectionAction, SectionDef, SettingsScreen, Values } from './types'
 
 const WIDE = new Set(['textarea', 'flags', 'multi', 'list'])
 
@@ -37,6 +38,28 @@ function Form({ screen, initial, onDirtyChange }: { screen: SettingsScreen; init
   const [saving, setSaving] = useState<string | null>(null)
   const [confirm, setConfirm] = useState<SectionDef | null>(null)
   const busy = useRef(false)
+  const [action, setAction] = useState<{ s: SectionDef; a: SectionAction } | null>(null)
+  const [actionInput, setActionInput] = useState('')
+  const [actionBusy, setActionBusy] = useState(false)
+  const actionLock = useRef(false)
+
+  const runAction = async () => {
+    if (!action || actionLock.current) return
+    actionLock.current = true
+    setActionBusy(true)
+    try {
+      const fresh = await loadFreshSecrets(screen)
+      const res = await action.a.run(actionInput.trim(), values, resolveSecrets(action.s.fields, values, fresh))
+      if (res.ok) toast.success(res.message || action.a.success)
+      else toast.error(`${action.a.label}: ${res.message ?? 'el servidor no pudo completar la prueba.'}`)
+      setAction(null)
+    } catch (e) {
+      toast.error(`${action.a.label}: ${errorText(e)}`)
+    } finally {
+      actionLock.current = false
+      setActionBusy(false)
+    }
+  }
 
   const dirtyBySection = useMemo(() => Object.fromEntries(screen.sections.map((s) => [s.id, sectionDirty(s, values, baseline)])), [screen, values, baseline])
   const dirty = Object.values(dirtyBySection).some(Boolean)
@@ -65,10 +88,20 @@ function Form({ screen, initial, onDirtyChange }: { screen: SettingsScreen; init
     setSaving(s.id)
     setFailed((x) => ({ ...x, [s.id]: '' }))
     try {
-      const { params, changedSecrets } = toParams(s, values)
-      const changes = changedKeys(s.fields, values, baseline).size
-      await cmsWrite(s.save.action, params)
-      setBaseline((b) => ({ ...b, ...Object.fromEntries(s.fields.filter((f) => f.type !== 'secret').map((f) => [f.key, values[f.key]])) }))
+      const changed = changedKeys(s.fields, values, baseline)
+      const changes = changed.size
+      // El CMS reemplaza todo el bloque: se lee el valor actual de los secretos justo ahora y se fusiona en memoria.
+      const fresh = hasSecrets(s) ? await loadFreshSecrets(screen) : {}
+      const secrets = resolveSecrets(s.fields, values, fresh)
+      await cmsWrite(s.save.action, toBody(s, values, secrets))
+      const changedSecrets = new Set([...changed].filter((k) => s.fields.find((f) => f.key === k)?.type === 'secret'))
+      const saved: Values = Object.fromEntries(
+        s.fields
+          .filter((f) => f.type !== 'secret')
+          .map((f) => [f.key, f.type === 'pairs' ? (values[f.key] as PairRow[]).map((r, i) => ({ a: r.a.trim(), p: '', src: i })) : values[f.key]]),
+      )
+      setBaseline((b) => ({ ...b, ...saved }))
+      setValues((o) => ({ ...o, ...Object.fromEntries(s.fields.filter((f) => f.type === 'pairs').map((f) => [f.key, saved[f.key]])) }))
       setSecretSet((o) => ({ ...o, ...Object.fromEntries([...changedSecrets].map((k) => [k, true])) }))
       if (changedSecrets.size) setRev((r) => r + 1)
       setValues((o) => ({ ...o, ...Object.fromEntries([...changedSecrets].map((k) => [k, ''])) }))
@@ -143,6 +176,24 @@ function Form({ screen, initial, onDirtyChange }: { screen: SettingsScreen; init
                 {disabled ? '' : isDirty ? 'Hay cambios sin guardar.' : 'Sin cambios.'}
               </span>
             </div>
+            {s.actions && s.actions.length > 0 && (
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                {s.actions.map((a) => (
+                  <Button
+                    key={a.id}
+                    variant="secondary"
+                    disabled={isDirty || Boolean(s.disabledReason)}
+                    onClick={() => {
+                      setActionInput('')
+                      setAction({ s, a })
+                    }}
+                  >
+                    {a.label}
+                  </Button>
+                ))}
+                {isDirty && <span className="text-sm text-muted">Guarda los cambios antes de probar.</span>}
+              </div>
+            )}
             {failed[s.id] && (
               <p role="alert" className="flex items-start gap-2 text-sm text-danger">
                 <AlertCircle aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
@@ -152,6 +203,26 @@ function Form({ screen, initial, onDirtyChange }: { screen: SettingsScreen; init
           </section>
         )
       })}
+      <Dialog
+        open={action !== null}
+        onClose={() => setAction(null)}
+        title={action?.a.label ?? ''}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setAction(null)}>
+              Cancelar
+            </Button>
+            <Button loading={actionBusy} disabled={Boolean(action?.a.inputLabel) && actionInput.trim() === ''} onClick={() => void runAction()}>
+              Sí, enviar prueba
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-3">
+          <p className="text-sm">{action?.a.confirm}</p>
+          {action?.a.inputLabel && <Input label={action.a.inputLabel} value={actionInput} onChange={(e) => setActionInput(e.target.value)} />}
+        </div>
+      </Dialog>
       <Dialog
         open={confirm !== null}
         onClose={() => setConfirm(null)}

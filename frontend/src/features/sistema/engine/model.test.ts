@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { flagsToShield, shieldToFlags } from '../catalog/mapas'
-import { changedKeys, readValues, toParams, validateSection } from './model'
+import { changedKeys, readValues, resolveSecrets, toBody, validateSection } from './model'
 import type { FieldDef, SectionDef } from './types'
 
 const fields: FieldDef[] = [
@@ -21,12 +21,11 @@ describe('model', () => {
     expect(JSON.stringify(values)).not.toContain('TOP-SECRET')
   })
 
-  it('arma parámetros: secretos solo si cambian, formato 1/0 y listas unidas', () => {
+  it('arma el cuerpo: secreto vigente fusionado en memoria, formato 1/0 y listas unidas', () => {
     const { values } = readValues(fields, { a: 'x', n: 2, s: true, k: 'old', l: 'p;q', f: '010' })
-    expect(toParams(section, values).params).toEqual({ a: 'x', n: 2, s: '1', l: 'p;q', f: '010' })
-    const { params, changedSecrets } = toParams(section, { ...values, k: 'nuevo' })
-    expect(params.k).toBe('nuevo')
-    expect([...changedSecrets]).toEqual(['k'])
+    const fresh = { k: 'vigente-en-el-cms' }
+    expect(toBody(section, values, resolveSecrets(fields, values, fresh))).toEqual({ a: 'x', n: 2, s: '1', k: 'vigente-en-el-cms', l: 'p;q', f: '010' })
+    expect(toBody(section, { ...values, k: 'nuevo' }, resolveSecrets(fields, { ...values, k: 'nuevo' }, fresh)).k).toBe('nuevo')
   })
 
   it('detecta cambios y valida rangos y obligatorios', () => {

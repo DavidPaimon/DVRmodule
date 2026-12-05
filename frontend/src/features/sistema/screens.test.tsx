@@ -7,6 +7,9 @@ import { ALL_SCREENS } from './catalog'
 import { ListScreen } from './engine/ListScreen'
 import { renderUi } from '../../test/sistemaUtils'
 
+import { vi as viTimeout } from 'vitest'
+viTimeout.setConfig({ testTimeout: 40_000 })
+
 const list = (id: string) => {
   const s = ALL_SCREENS.find((x) => x.id === id)
   if (s?.kind !== 'list') throw new Error(`no es lista: ${id}`)

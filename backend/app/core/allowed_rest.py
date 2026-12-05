@@ -5,7 +5,7 @@ from app.config import REST_PREFIX_RE
 
 _FILE = Path(__file__).with_name("allowed_rest_prefixes.txt")
 REST_PATH_RE = re.compile(
-    r"[A-Za-z][A-Za-z0-9_]*(/[A-Za-z0-9_]+)*(/[A-Za-z0-9_]+(\.action)?)"
+    r"[A-Za-z][A-Za-z0-9_-]*(/[A-Za-z0-9_]+)*(/[A-Za-z0-9_]+(\.action)?)"
 )
 
 

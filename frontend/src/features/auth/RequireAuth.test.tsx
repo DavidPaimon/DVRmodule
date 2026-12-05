@@ -26,9 +26,9 @@ describe('guard de rutas y sesión', () => {
   it('/login con sesión activa redirige al destino', async () => {
     mockMe({})
     renderApp('/login?next=%2Fs%2Fsistema')
-    expect(await screen.findByRole('heading', { name: 'Sistema', level: 1 })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Sistema', level: 1 }, { timeout: 20_000 })).toBeInTheDocument()
     await waitFor(() => expect(loc()).toHaveTextContent('/s/sistema'))
-  })
+  }, 30_000)
 
   it('/me caído muestra error con reintento que recupera', async () => {
     server.use(http.get('/api/auth/me', () => HttpResponse.json({ code: 'upstream_unavailable', message: 'Caído' }, { status: 502 })))

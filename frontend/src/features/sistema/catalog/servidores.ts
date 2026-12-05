@@ -57,7 +57,7 @@ function serverList(id: string, title: string, svrtype: number, extra: FieldDef[
   }
 }
 
-const offline = (def: number, label: string) => num('offlineTimeout', label, { min: 1, max: 86400, unit: 's', default: def })
+const offline = (def: number, label: string) => num('offlineTimeout', label, { min: 30, max: 1800, unit: 's', default: def })
 
 const loginPick = (raw: Record<string, unknown>): Values => ({ ...raw, status: raw.status ? 'En línea' : 'Sin conexión' })
 
@@ -114,9 +114,9 @@ export const SERVIDORES: ScreenDef[] = [
     text('device1078Port', 'Puerto de equipos 1078', { required: true, maxLength: 64 }),
     text('authorizeCode', 'Clave de la empresa', { maxLength: 64 }),
   ]),
-  serverList('datos', 'Servidores de datos', 13, [num('offlineTimeout', 'Tiempo de espera', { min: 1, max: 86400, unit: 's', default: 60, saveKey: 'timeOut' })]),
+  serverList('datos', 'Servidores de datos', 13, [num('offlineTimeout', 'Tiempo de espera', { min: 60, max: 1800, unit: 's', default: 60 })]),
   serverList('almacenamiento', 'Servidores de almacenamiento', 5, [offline(60, 'Tiempo sin conexión')], 'Solo existen si tu licencia incluye almacenamiento.'),
-  serverList('descarga', 'Servidores de descarga', 7, [offline(60, 'Tiempo sin conexión'), num('area', 'Estación de descarga (identificador)', { required: true, min: 0 })], 'Solo existen si tu licencia incluye descarga automática.'),
+  serverList('descarga', 'Servidores de descarga', 7, [offline(60, 'Tiempo sin conexión'), { key: 'area', label: 'Estación de descarga', type: 'select', required: true, remote: { action: `${S}allStation`, listKey: 'stations', value: 'id', label: 'name' } }], 'Solo existen si tu licencia incluye descarga automática.'),
   serverList('analisis', 'Servidores de análisis', 100, [offline(60, 'Tiempo sin conexión')]),
   {
     kind: 'list',
@@ -152,7 +152,7 @@ export const SERVIDORES: ScreenDef[] = [
     description: 'Detecta las IP de este servidor y reemplaza las direcciones de inicio de sesión.',
     keywords: ['ip', 'detectar', 'instalacion'],
   },
-  { kind: 'blocked', id: 'recursos', group: G, title: 'Uso de recursos del servidor', description: 'CPU, memoria e hilos por servidor.', reason: 'La consulta de recursos (loadServerResourceUsage) no tiene estructura de respuesta verificada. Se habilitará cuando se confirme contra el CMS.', keywords: ['cpu', 'memoria'] },
-  { kind: 'blocked', id: 'transmision', group: G, title: 'Información de la transmisión', description: 'Vehículos y usuarios conectados a un servidor de medios.', reason: 'Usa un servicio REST (/server/stream/*) que la pasarela actual no expone. Requiere un router nuevo en el backend.', keywords: ['streaming', 'media'] },
-  { kind: 'blocked', id: 'config-almacenamiento', group: G, title: 'Configuración de almacenamiento', description: 'Discos y retención de un servidor de almacenamiento o de medios.', reason: 'Se lee y escribe mediante comandos hacia el servidor C++ (getUrl 38/40) cuya respuesta no está verificada. Pendiente de confirmar antes de habilitar escritura.', keywords: ['disco', 'retencion'] },
+  { kind: 'custom', custom: 'resources', id: 'recursos', group: G, title: 'Uso de recursos del servidor', description: 'CPU, memoria e hilos por servidor.', keywords: ['cpu', 'memoria', 'hilos'] },
+  { kind: 'custom', custom: 'streaming', id: 'transmision', group: G, title: 'Información de la transmisión', description: 'Vehículos y usuarios conectados a un servidor de medios.', keywords: ['streaming', 'media', 'video'] },
+  { kind: 'custom', custom: 'storageConfig', id: 'config-almacenamiento', group: G, title: 'Configuración de almacenamiento', description: 'Discos y retención de un servidor de almacenamiento o de medios.', keywords: ['disco', 'retencion', 'grabacion'] },
 ]

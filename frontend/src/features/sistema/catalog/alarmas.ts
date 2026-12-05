@@ -1,10 +1,21 @@
 import type { FieldDef, ListScreenDef, ScreenDef, SettingsScreen } from '../engine/types'
 import { ALARM_CATALOG } from './alarmCatalog'
+import { ALARMS_DAILY_EX, ALARMS_MODE_10, ALARMS_WISDOM, SAFETY_PROTOCOLS } from './alarmModes.generated'
 import { opts, sel, text } from './dsl'
 
 const S = 'StandardServerAction_'
 
-export const ALARM_OPTIONS = ALARM_CATALOG.map(([value, label, group]) => ({ value, label, group }))
+const toOptions = (rows: ReadonlyArray<readonly [string, string, string]>, exclude: ReadonlySet<string> = new Set()) =>
+  rows.filter(([id]) => !exclude.has(id)).map(([value, label, group]) => ({ value, label, group }))
+
+export const ALARM_OPTIONS = toOptions(ALARM_CATALOG)
+const TPMS_IDS = new Set(ALARM_CATALOG.filter(([, , g]) => g === 'Presión de neumáticos').map(([id]) => id))
+const SETS = {
+  dailyEx: toOptions(ALARMS_DAILY_EX, new Set(['542', '543'])),
+  mode10: toOptions(ALARMS_MODE_10),
+  comprehensive: toOptions(ALARMS_MODE_10, new Set(['632', ...TPMS_IDS])),
+  wisdom: toOptions(ALARMS_WISDOM),
+}
 
 export const RULE_CATALOG: ReadonlyArray<readonly [id: string, name: string, group: string]> = [
   ['1', 'Regla de fatiga', 'Fatiga'], ['41', 'Aviso de infracción por fatiga', 'Fatiga'], ['42', 'Vehículo en marcha: tiempo límite diario', 'Fatiga'],
@@ -21,15 +32,15 @@ export const RULE_CATALOG: ReadonlyArray<readonly [id: string, name: string, gro
   ['18', 'Carretera temporal', 'Otras'], ['23', 'Accesorio', 'Otras'], ['38', 'Embargo por vencer', 'Otras'], ['51', 'Recordatorio de vencimiento', 'Otras'], ['54', 'Parada y prohibición de operar', 'Otras'], ['57', 'Estadística de pasajeros', 'Otras'],
 ]
 
-const alarmField = (readKey: string, saveKey: string, label: string, required = false): FieldDef => ({
+const alarmField = (options: FieldDef['options'], readKey: string, saveKey: string, label: string, required = false): FieldDef => ({
   key: 'alarms',
   label,
   type: 'multi',
-  options: ALARM_OPTIONS,
+  options,
   readKey,
   saveKey,
   required,
-  help: 'La lista incluye los tipos de seguridad activa. Los demás identificadores que ya estén guardados se conservan al guardar.',
+  help: 'Cada alarma aparece por categoría. Si el servidor tiene guardado algún identificador que esta lista no conoce, se conserva al guardar.',
   validate: required ? (v) => (String(v ?? '').trim() === '' ? 'Deja al menos una alarma seleccionada.' : undefined) : undefined,
 })
 
@@ -41,7 +52,7 @@ function alarmScreen(
   readKey: string,
   saveAction: string,
   saveKey: string,
-  opt: { required?: boolean; extra?: Record<string, string | number>; keywords?: string[] } = {},
+  opt: { required?: boolean; extra?: Record<string, string | number>; keywords?: string[]; set: keyof typeof SETS },
 ): SettingsScreen {
   return {
     kind: 'settings',
@@ -55,7 +66,7 @@ function alarmScreen(
       {
         id,
         title: 'Alarmas incluidas',
-        fields: [alarmField(readKey, saveKey, 'Tipos de alarma', opt.required)],
+        fields: [alarmField(SETS[opt.set], readKey, saveKey, 'Tipos de alarma', opt.required)],
         save: { action: `${S}${saveAction}`, build: (v) => ({ [saveKey]: String(v.alarms ?? ''), ...opt.extra }) },
       },
     ],
@@ -95,13 +106,13 @@ const nombreAlarma: ListScreenDef = {
 }
 
 export const ALARMAS: ScreenDef[] = [
-  alarmScreen('alarmas-clave-ex', 'Alarmas clave: informes y atención', 'Alarmas que alimentan los informes de seguridad, controladores en red y trámite de alarmas.', 'getKeyAlarmConfigEx', 'dataValue', 'saveKeyAlarmConfigEx', 'summaryAlarm'),
-  alarmScreen('alarmas-clave-integral', 'Alarmas clave integrales', 'Alarmas del flujo de atención de seguridad activa.', 'getComprehenKeyAlarmConfig', 'dataValue', 'saveComprehenKeyAlarmConfig', 'alarms', { required: true }),
-  alarmScreen('alarmas-clave-seguridad', 'Alarmas clave del informe de seguridad', 'Equivale a «Alarmas clave: informes y atención» con otro servicio del CMS; configúrala igual.', 'getKeyAlarmConfig', 'dataValue', 'saveKeyAlarmConfig', 'summaryAlarm'),
-  alarmScreen('alarmas-pantalla', 'Alarmas de la pantalla grande', 'Alarmas que muestra la pantalla de seguridad (WisdomScreen).', 'getWisdomScreenAlarmConfig', 'dataValue', 'saveWisdomScreenAlarmConfig', 'summaryAlarm', { keywords: ['pantalla'] }),
-  alarmScreen('envio-alarmas', 'Envío de alarmas', 'Qué alarmas se envían por push, SMS o correo a las cuentas.', 'loadAlarmPushConfig', 'armString', 'alarmPushConfig', 'armString', { extra: { accountID: 0 }, keywords: ['push', 'sms', 'correo', 'envio'] }),
-  alarmScreen('estadisticas-alarmas', 'Estadísticas de alarmas personalizadas', 'Alarmas que se cuentan en las estadísticas.', 'getAlarmCustSummary', 'sAlarm', 'saveAlarmSummaryConfig', 'summaryAlarm', { keywords: ['estadisticas'] }),
-  alarmScreen('alarmas-905', 'Tipos de alarma de infracción 905', 'Solo plataformas 905 de China.', 'get905AlarmCustSummary', 'sAlarm', 'save905AlarmConfig', 'summaryAlarm', { keywords: ['905'] }),
+  alarmScreen('alarmas-clave-ex', 'Alarmas clave: informes y atención', 'Alarmas que alimentan los informes de seguridad, controladores en red y trámite de alarmas.', 'getKeyAlarmConfigEx', 'dataValue', 'saveKeyAlarmConfigEx', 'summaryAlarm', { set: 'dailyEx' }),
+  alarmScreen('alarmas-clave-integral', 'Alarmas clave integrales', 'Alarmas del flujo de atención de seguridad activa.', 'getComprehenKeyAlarmConfig', 'dataValue', 'saveComprehenKeyAlarmConfig', 'alarms', { required: true, set: 'comprehensive' }),
+  alarmScreen('alarmas-clave-seguridad', 'Alarmas clave del informe de seguridad', 'Equivale a «Alarmas clave: informes y atención» con otro servicio del CMS; configúrala igual.', 'getKeyAlarmConfig', 'dataValue', 'saveKeyAlarmConfig', 'summaryAlarm', { set: 'dailyEx' }),
+  alarmScreen('alarmas-pantalla', 'Alarmas de la pantalla grande', 'Alarmas que muestra la pantalla de seguridad (WisdomScreen).', 'getWisdomScreenAlarmConfig', 'dataValue', 'saveWisdomScreenAlarmConfig', 'summaryAlarm', { keywords: ['pantalla'], set: 'wisdom' }),
+  alarmScreen('envio-alarmas', 'Envío de alarmas', 'Qué alarmas se envían por push, SMS o correo a las cuentas.', 'loadAlarmPushConfig', 'armString', 'alarmPushConfig', 'armString', { extra: { accountID: 0 }, keywords: ['push', 'sms', 'correo', 'envio'], set: 'mode10' }),
+  alarmScreen('estadisticas-alarmas', 'Estadísticas de alarmas personalizadas', 'Alarmas que se cuentan en las estadísticas.', 'getAlarmCustSummary', 'sAlarm', 'saveAlarmSummaryConfig', 'summaryAlarm', { keywords: ['estadisticas'], set: 'mode10' }),
+  alarmScreen('alarmas-905', 'Tipos de alarma de infracción 905', 'Solo plataformas 905 de China.', 'get905AlarmCustSummary', 'sAlarm', 'save905AlarmConfig', 'summaryAlarm', { keywords: ['905'], set: 'mode10' }),
   {
     kind: 'settings',
     id: 'tipos-seguridad-activa',
@@ -114,8 +125,8 @@ export const ALARMAS: ScreenDef[] = [
       {
         id: 'tipos',
         title: 'Tipos activos',
-        description: 'La selección auxiliar por protocolo provincial (solo China) no se incluye.',
-        fields: [{ ...alarmField('otherSetting.protocol', 'protocol', 'Tipos de alarma', true), key: 'protocol' }],
+        description: 'La selección auxiliar por protocolo solo marca casillas; después puedes desmarcar alarmas sueltas.',
+        fields: [{ ...alarmField(ALARM_OPTIONS, 'otherSetting.protocol', 'protocol', 'Tipos de alarma', true), key: 'protocol', presets: SAFETY_PROTOCOLS.map((p) => ({ label: p.name, ids: p.ids })) }],
         save: {
           action: `${S}saveReportConfigEx`,
           confirm: 'La selección reemplaza a la actual en toda la plataforma y la pantalla se recargará. ¿Guardar?',

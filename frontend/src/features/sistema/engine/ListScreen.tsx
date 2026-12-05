@@ -1,13 +1,22 @@
 import { useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { ListTree, Pencil, Plus, Trash2 } from 'lucide-react'
 import { Button, DataTable, Dialog, IconButton, Input, toast, type Column as TableColumn } from '../../../shared/ui'
 import { FieldControl } from './FieldControl'
-import { cmsRead, cmsWrite, errorText } from './api'
-import { MASK, isVisible, readValues, toParams, validateSection } from './model'
+import { cmsRead, cmsWrite, errorText, extractRows, restRead, restWrite } from './api'
+import { MASK, isVisible, readValues, toBody, validateSection } from './model'
 import type { ListDef, SectionDef, Values } from './types'
 
 type Row = Record<string, unknown>
+type P = Record<string, string | number | boolean | undefined | null>
+
+const isRest = (d: ListDef) => d.transport === 'rest'
+
+function readList(def: ListDef, params: P, signal?: AbortSignal) {
+  if (!isRest(def)) return cmsRead<unknown>(def.action, params, signal)
+  return def.listPost ? restRead<unknown>(def.action, undefined, params) : restRead<unknown>(def.action, params)
+}
+const writeRow = (def: ListDef, action: string, body: Record<string, unknown>) => (isRest(def) ? restWrite(action, body) : cmsWrite(action, body))
 
 export function ListScreen({ def }: { def: ListDef }) {
   const qc = useQueryClient()
@@ -15,16 +24,12 @@ export function ListScreen({ def }: { def: ListDef }) {
   const [applied, setApplied] = useState('')
   const [editing, setEditing] = useState<{ row: Row | null } | null>(null)
   const [removing, setRemoving] = useState<Row | null>(null)
+  const [child, setChild] = useState<Row | null>(null)
 
-  const params = { ...def.params, ...(def.filter && applied ? { [def.filter.key]: applied } : {}) }
-  const key = ['sistema', 'lista', def.action, JSON.stringify(params)]
+  const params: P = { ...def.params, ...(def.filter && applied ? { [def.filter.key]: applied } : {}) }
   const q = useQuery({
-    queryKey: key,
-    queryFn: async ({ signal }) => {
-      const raw = await cmsRead<Row>(def.action, params, signal)
-      const items = raw?.[def.itemsKey ?? 'infos']
-      return Array.isArray(items) ? (items as Row[]) : []
-    },
+    queryKey: ['sistema', 'lista', def.action, JSON.stringify(params)],
+    queryFn: async ({ signal }) => extractRows(await readList(def, params, signal), def.itemsKey),
     staleTime: 0,
     refetchInterval: def.pollMs,
   })
@@ -40,12 +45,13 @@ export function ListScreen({ def }: { def: ListDef }) {
     render: (r) => (c.secret ? MASK : c.render ? c.render(r) : String(r[c.key] ?? '—')),
     sortValue: c.secret ? undefined : (r) => (c.render ? c.render(r) : String(r[c.key] ?? '')),
   }))
-  if (editable || def.deleteAction)
+  if (editable || def.deleteAction || def.child)
     columns.push({
       key: '_acciones',
       header: 'Acciones',
       render: (r) => (
         <span className="flex">
+          {def.child && <IconButton label={`${def.child.label} de ${String(r[def.nameKey] ?? '')}`} icon={<ListTree className="h-5 w-5" />} onClick={() => setChild(r)} />}
           {editable && <IconButton label={`Editar ${def.noun} ${String(r[def.nameKey] ?? '')}`} icon={<Pencil className="h-5 w-5" />} onClick={() => setEditing({ row: r })} />}
           {def.deleteAction && <IconButton label={def.deleteLabel ? `${verb} de ${String(r[def.nameKey] ?? '')}` : `${verb} ${def.noun} ${String(r[def.nameKey] ?? '')}`} icon={<Trash2 className="h-5 w-5" />} onClick={() => setRemoving(r)} />}
         </span>
@@ -89,9 +95,7 @@ export function ListScreen({ def }: { def: ListDef }) {
         emptyTitle={`No hay ${def.noun} para mostrar`}
         emptyDescription={addable ? `Usa «${def.addLabel ?? `Agregar ${def.noun}`}» para crear el primero.` : undefined}
       />
-      {editing && def.form && def.saveAction && (
-        <RowForm def={def} row={editing.row} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); refresh() }} />
-      )}
+      {editing && def.form && def.saveAction && <RowForm def={def} row={editing.row} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); refresh() }} />}
       <Dialog
         open={removing !== null}
         onClose={() => setRemoving(null)}
@@ -102,6 +106,11 @@ export function ListScreen({ def }: { def: ListDef }) {
           {def.deleteLabel ? `Vas a ${verb.toLowerCase()} de` : `Vas a ${verb.toLowerCase()} ${def.noun}`} «{String(removing?.[def.nameKey] ?? '')}». {def.deleteWarning ?? 'Esta acción no se puede deshacer.'}
         </p>
       </Dialog>
+      {def.child && (
+        <Dialog open={child !== null} onClose={() => setChild(null)} title={child ? `${def.child.label}: ${String(child[def.nameKey] ?? '')}` : ''}>
+          {child && <ListScreen def={def.child.def(child)} />}
+        </Dialog>
+      )}
     </div>
   )
 }
@@ -114,7 +123,10 @@ function RemoveButtons({ def, row, onClose, onDone }: { def: ListDef; row: Row |
     lock.current = true
     setBusy(true)
     try {
-      await cmsWrite(def.deleteAction, { [def.deleteParam ?? def.idKey]: row[def.idKey] as string | number })
+      const id = row[def.idKey] as string | number
+      if (def.deleteInPath) await restRead(`${def.deleteAction}/${encodeURIComponent(String(id))}`)
+      else if (isRest(def)) await restRead(def.deleteAction, { [def.deleteParam ?? def.idKey]: id })
+      else await cmsWrite(def.deleteAction, { [def.deleteParam ?? def.idKey]: id })
       toast.success(def.deleteLabel ? `Listo: ${def.deleteLabel.toLowerCase()} de «${String(row[def.nameKey] ?? '')}».` : `Se borró ${def.noun} «${String(row[def.nameKey] ?? '')}».`)
       onDone()
     } catch (e) {
@@ -150,14 +162,19 @@ function RowForm({ def, row, onClose, onSaved }: { def: ListDef; row: Row | null
   const submit = async () => {
     if (lock.current) return
     const errs = validateSection(section, values)
+    for (const f of form) if (f.type === 'secret' && f.required && values[f.key] === '' && !init.secretSet[f.key]) errs[f.key] = 'Este dato es obligatorio.'
     setErrors(errs)
-    if (Object.keys(errs).length || !def.saveAction) return
+    const action = !row && def.addAction ? def.addAction : def.saveAction
+    if (Object.keys(errs).length || !action) return
     lock.current = true
     setBusy(true)
     setFailed('')
     try {
-      const { params } = toParams(section, values)
-      await cmsWrite(!row && def.addAction ? def.addAction : def.saveAction, { ...def.saveParams, ...params, ...(row ? { [def.idKey]: row[def.idKey] as string | number } : {}) })
+      // Un secreto sin cambios no se reenvía en formularios de un solo registro.
+      const secrets = Object.fromEntries(form.filter((f) => f.type === 'secret').map((f) => [f.key, String(values[f.key] ?? '')]))
+      const body = toBody(section, values, secrets)
+      for (const f of form) if (f.type === 'secret' && values[f.key] === '') delete body[f.saveKey ?? f.key]
+      await writeRow(def, action, { ...def.saveParams, ...body, ...(row ? { [def.idKey]: row[def.idKey] } : {}) })
       toast.success(row ? `Se guardaron los cambios de ${def.noun}.` : `Se agregó ${def.noun}.`)
       onSaved()
     } catch (e) {

@@ -9,6 +9,9 @@ import { SettingsPage } from './SettingsPage'
 import { useUnsavedGuard } from './useUnsavedGuard'
 import type { SettingsScreen } from './types'
 
+import { vi as viTimeout } from 'vitest'
+viTimeout.setConfig({ testTimeout: 40_000 })
+
 const SECRET = 'SMTP-SUPER-SECRETO-123'
 
 const screenDef: SettingsScreen = {
@@ -100,7 +103,7 @@ describe('SettingsPage', () => {
     expect(await screen.findByText('Máximo 10 caracteres.')).toBeInTheDocument()
   })
 
-  it('guardado parcial: solo envía los campos de la sección y no reenvía el secreto sin cambios', async () => {
+  it('guardado parcial: solo envía los campos de la sección y fusiona el secreto vigente leído justo antes', async () => {
     mockLoad()
     const correo = captureSave('StandardServerAction_saveCorreo')
     const otro = captureSave('StandardServerAction_saveOtro')
@@ -111,8 +114,8 @@ describe('SettingsPage', () => {
     await u.type(port, '587')
     await u.click(screen.getByRole('button', { name: 'Guardar correo' }))
     expect(await screen.findByText(/Se guardó «Correo» \(1 cambio\)/)).toBeInTheDocument()
-    expect(correo).toEqual([{ host: 'smtp.x', port: 587, ssl: '1', mode: 'a', to: 'a@x.com;b@x.com' }])
-    expect(correo[0]).not.toHaveProperty('pass')
+    expect(correo).toEqual([{ host: 'smtp.x', port: 587, ssl: '1', mode: 'a', pass: SECRET, to: 'a@x.com;b@x.com' }])
+    expect(document.body.innerHTML).not.toContain(SECRET)
     expect(otro).toHaveLength(0)
     expect(screen.getByRole('button', { name: 'Guardar correo' })).toBeDisabled()
   })

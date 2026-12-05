@@ -1,5 +1,5 @@
 import type { ListScreenDef, ScreenDef, Values } from '../engine/types'
-import { flags, list, num, port, secret, sel, sw, text, host } from './dsl'
+import { flags, num, port, secret, sel, sw, text, host } from './dsl'
 import { GEO } from './parametros'
 
 const S = 'StandardServerAction_'
@@ -49,14 +49,14 @@ export const MAPAS: ScreenDef[] = [
       action: `${S}reportConfig`,
       pick: (raw): Values => {
         const shield = raw.shield as { maps?: number | string } | undefined
-        return { maps: shieldToFlags(Number(shield?.maps ?? 0)), mapCenter: dv(raw.mapCenter), mapZoom: dv(raw.mapZoom) }
+        return { ...raw, maps: shieldToFlags(Number(shield?.maps ?? 0)), mapCenter: dv(raw.mapCenter), mapZoom: dv(raw.mapZoom) }
       },
     },
     sections: [
       {
         id: 'mapas',
         title: 'Proveedores y vista inicial',
-        description: 'Los datos del servidor guardan los mapas ocultos; aquí los ves como activados.',
+        description: 'El servidor guarda una máscara de mapas protegidos (ocultos): cada casilla marcada allí es un mapa que aquí aparece desactivado.',
         fields: [
           flags('maps', 'Mapas disponibles', MAP_NAMES, {
             validate: (v) => {
@@ -68,8 +68,21 @@ export const MAPAS: ScreenDef[] = [
           }),
           text('mapCenter', 'Centro por defecto (latitud, longitud)', { pattern: /^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/, patternMessage: 'Escribe «latitud, longitud» con números.' }),
           num('mapZoom', 'Zoom inicial', { min: 1, max: 22 }),
+          // Interfaz SiWei: desactivada en la pantalla del CMS (`&& false`), pero el servidor recibe sus valores; se conservan tal cual.
+          text('roadInfoUid', 'roadInfoUid', { showIf: () => false }),
+          text('roadInfoUrl', 'roadInfoUrl', { showIf: () => false }),
+          text('speedLimitUid', 'speedLimitUid', { showIf: () => false }),
+          text('speedLimitUrl', 'speedLimitUrl', { showIf: () => false }),
         ],
-        save: { action: `${S}saveMapConfig`, build: (v) => ({ map: flagsToShield(String(v.maps)), mapCenter: str(v.mapCenter), mapZoom: str(v.mapZoom) }), confirm: 'La lista de mapas cambia para todos los usuarios y la pantalla se recargará. ¿Guardar?' },
+        save: {
+          action: `${S}saveMapConfig`,
+          confirm: 'La lista de mapas cambia para todos los usuarios y la pantalla se recargará. ¿Guardar?',
+          build: (v) => ({
+            map: flagsToShield(String(v.maps)),
+            mapCenterData: { mapCenter: str(v.mapCenter), mapZoom: str(v.mapZoom) },
+            roadInfoData: { roadInfoUrl: str(v.roadInfoUrl), roadInfoUid: str(v.roadInfoUid), speedLimitUrl: str(v.speedLimitUrl), speedLimitUid: str(v.speedLimitUid) },
+          }),
+        },
       },
     ],
   },
@@ -80,7 +93,7 @@ export const MAPAS: ScreenDef[] = [
     title: 'Resolución de direcciones',
     description: 'Cómo se convierten las coordenadas en direcciones de calle en toda la plataforma.',
     keywords: ['geocoder', 'direcciones', 'calle', 'openstreetmap'],
-    load: { action: `${S}reportConfig`, pick: (raw): Values => ({ ...raw, maxAnalysis: (raw.otherSetting as Record<string, unknown> | undefined)?.maxAnalysis, customBaiduGeoCoderUrl: str(raw.customBaiduGeoCoderUrl) }) },
+    load: { action: `${S}reportConfig`, pick: (raw): Values => ({ ...raw, maxAnalysis: (raw.otherSetting as Record<string, unknown> | undefined)?.maxAnalysis }) },
     sections: [
       {
         id: 'geocodificador',
@@ -88,16 +101,24 @@ export const MAPAS: ScreenDef[] = [
         fields: [
           num('maxAnalysis', 'Máximo de puntos GPS por consulta (0 = sin límite)', { min: 0, max: 100000 }),
           sw('geoCoderIsEnable', 'Usar un proveedor de direcciones'),
-          sel('useGeoCoderType', 'Proveedor', GEO, { required: true, default: 'default', showIf: (v) => Boolean(v.geoCoderIsEnable) }),
-          host('lanip', 'Servidor propio: dirección local'),
-          host('clientIp', 'Servidor propio: IP pública 1'),
+          sel('useGeoCoderType', 'Proveedor', GEO, { default: 'default', showIf: (v) => Boolean(v.geoCoderIsEnable), validate: (v, all) => (all.geoCoderIsEnable && !str(v) ? 'Elige un proveedor.' : undefined) }),
+          text('cti', 'URL de CTI', { showIf: (v) => Boolean(v.geoCoderIsEnable) && v.useGeoCoderType === 'CTI', validate: (v, all) => (all.useGeoCoderType === 'CTI' && !str(v).trim() ? 'Este dato es obligatorio.' : undefined) }),
+          text('situo', 'URL de SITUO', { showIf: (v) => Boolean(v.geoCoderIsEnable) && v.useGeoCoderType === 'SITUO', validate: (v, all) => (all.useGeoCoderType === 'SITUO' && !str(v).trim() ? 'Este dato es obligatorio.' : undefined) }),
+          host('lanip', 'Servidor propio: dirección local', { required: true }),
+          host('clientIp', 'Servidor propio: IP pública 1', { required: true }),
           host('clientIp2', 'Servidor propio: IP pública 2'),
           host('clientIp3', 'Servidor propio: IP pública 3'),
-          port('clientPort', 'Servidor propio: puerto', { required: false }),
-          sw('customBaiduGeoCoderIsEnable', 'Usar servidores Baidu propios'),
-          list('customBaiduGeoCoderUrl', 'Servidores Baidu propios (IP:puerto)', { sep: ';', showIf: (v) => Boolean(v.customBaiduGeoCoderIsEnable) }),
+          port('clientPort', 'Servidor propio: puerto'),
         ],
-        save: { action: `${S}saveGeoCoderConfig`, confirm: 'Cambiar el proveedor afecta las direcciones que ve toda la plataforma. ¿Guardar?' },
+        save: {
+          action: `${S}saveGeoCoderConfig`,
+          confirm: 'Cambiar el proveedor afecta las direcciones que ve toda la plataforma. ¿Guardar?',
+          build: (v) => ({
+            maxAnalysis: str(v.maxAnalysis),
+            geoCoderData: { geoCoderIsEnable: v.geoCoderIsEnable ? 1 : 0, useGeoCoderType: str(v.useGeoCoderType), cti: str(v.cti), situo: str(v.situo) },
+            webGeoCoderData: { lanip: str(v.lanip), clientIp: str(v.clientIp), clientIp2: str(v.clientIp2), clientIp3: str(v.clientIp3), clientPort: str(v.clientPort) },
+          }),
+        },
       },
     ],
   },

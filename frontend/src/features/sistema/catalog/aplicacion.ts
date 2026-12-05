@@ -1,5 +1,6 @@
 import type { FieldDef, ScreenDef, SectionDef } from '../engine/types'
 import { opts } from './dsl'
+import { APP_LABELS } from './appLabels'
 import { APP_PARAMS, type AppParam } from './appParams.generated'
 
 const G = 'aplicacion'
@@ -9,16 +10,23 @@ const SOURCE_OPTIONS = opts(['0', 'NavInfo (Easy Weihang)'], ['1', 'Kay Rucker (
 
 const TEXT_KEYS = new Set(['DOMAIN', 'DayVehi', 'DayUser', 'TtsSendRoadSpeedLimitTemplate', 'TtsSendGpsSpeedLimitTemplate'])
 
+function defaultHint(p: AppParam): string | undefined {
+  const d = p.d.filter((x) => x !== null)
+  if (d.length === 0 || p.t === 'CheckBox') return undefined
+  return `Valor predeterminado: ${d.join(' a ')}.`
+}
+
 function toFields(p: AppParam): FieldDef[] {
-  const help = p.n || undefined
+  const label = APP_LABELS[p.k[0] as string] ?? p.l
+  const help = defaultHint(p)
   if (p.k.length === 2) {
     const [lo, hi] = p.r
     const [k1, k2] = p.k as [string, string]
     return [
-      { key: k1, label: `${p.l} (mínimo)`, type: 'number', min: lo?.[0] ?? undefined, max: lo?.[1] ?? undefined, default: p.d[0] ?? undefined, help, decimal: false },
+      { key: k1, label: `${label} (mínimo)`, type: 'number', min: lo?.[0] ?? undefined, max: lo?.[1] ?? undefined, default: p.d[0] ?? undefined, help, decimal: false },
       {
         key: k2,
-        label: `${p.l} (máximo)`,
+        label: `${label} (máximo)`,
         type: 'number',
         min: hi?.[0] ?? undefined,
         max: hi?.[1] ?? undefined,
@@ -28,7 +36,7 @@ function toFields(p: AppParam): FieldDef[] {
     ]
   }
   const key = p.k[0] as string
-  const base = { key, label: p.l, help, default: (p.d[0] ?? undefined) as string | number | undefined }
+  const base = { key, label, help, default: (p.d[0] ?? undefined) as string | number | undefined }
   if (p.t === 'CheckBox') return [{ ...base, type: 'switch', default: p.d[0] === '1' || p.d[0] === 1 }]
   if (p.t === 'ComBobox') return [{ ...base, type: 'select', options: SOURCE_OPTIONS, required: true }]
   const [r] = p.r
@@ -41,7 +49,7 @@ function screen(id: string, title: string, description: string, group: keyof typ
   const section: SectionDef = {
     id,
     title: 'Parámetros',
-    description: 'Los nombres y notas de cada parámetro son los que define el servidor (en inglés). Un cambio mal puesto altera cómo se interpretan los datos de los equipos.',
+    description: 'Cada parámetro corresponde a una clave del servidor de aplicación. Un valor mal puesto altera cómo se interpretan los datos de los equipos.',
     fields,
     save: { action: `${S}${save}`, confirm: 'Estos parámetros los lee el servidor de aplicación y afectan a todos los equipos. ¿Guardar?' },
   }

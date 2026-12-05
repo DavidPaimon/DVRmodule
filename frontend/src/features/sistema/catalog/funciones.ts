@@ -14,14 +14,13 @@ const agreement = (id: string, title: string, readKey: string, flagKey: string, 
   id,
   group: 'seguridad',
   title,
-  description: 'Texto que verán los usuarios. Se edita como texto plano y se muestra sin formato HTML.',
+  description: 'Texto que verán los usuarios. El CMS lo guarda como HTML; aquí se edita el código tal cual y nunca se interpreta en pantalla.',
   keywords: ['acuerdo', 'legal', 'texto'],
   load: {
     action: `${S}reportConfig`,
     pick: (raw): Values => {
       const v = dv(raw[readKey])
-      const i = v.indexOf(';')
-      return { enabled: i < 0 ? '0' : v.slice(0, i), content: i < 0 ? '' : v.slice(i + 1) }
+      return { enabled: v.split(';')[0] === '1' ? '1' : '0', content: str(raw[contentKey]) }
     },
   },
   sections: [
@@ -29,7 +28,7 @@ const agreement = (id: string, title: string, readKey: string, flagKey: string, 
       id: id,
       title,
       fields: [sw('enabled', 'Mostrar este acuerdo'), area('content', 'Contenido', { maxLength: 20000 })],
-      save: { action, build: (v) => ({ [flagKey]: v.enabled ? '1' : '0', [contentKey]: encodeURIComponent(str(v.content)) }) },
+      save: { action, build: (v) => ({ [flagKey]: v.enabled ? '1;' : '0;', [contentKey]: encodeURI(str(v.content)) }) },
     },
   ],
 })
@@ -69,7 +68,7 @@ export const FUNCIONES: ScreenDef[] = [
       {
         id: 'generales',
         title: 'Funciones generales',
-        description: 'Posiciones de la variante estándar. Si el servidor devuelve más de 50, solo se editan las últimas 50 (las primeras 25 son de la variante policial).',
+        description: 'Cada opción es una posición fija de la cadena que guarda el servidor (50 en la variante estándar).',
         fields: [flags('commonManagement', 'Opciones', L('commonManagementStd'), { readKey: 'commonManagementNew' })],
         save: { action: SAVE_CUSTOM, build: (v) => ({ commonManagement: str(v.commonManagement) }), confirm: 'Estas opciones cambian el comportamiento de toda la plataforma. ¿Guardar?' },
       },
@@ -96,7 +95,7 @@ export const FUNCIONES: ScreenDef[] = [
           flags('regulatoryAssessmentReport', 'Evaluación regulatoria', L('regulatoryAssessmentReport')),
           flags('operationFaultReport', 'Operación y fallas', L('operationFaultReport')),
         ],
-        save: { action: `${S}saveFunctionConfig` },
+        save: { action: `${S}saveFunctionConfig`, build: (v) => ({ type: 'reportFunctionConfigure', ...Object.fromEntries(Object.entries(v).map(([k, x]) => [k, str(x)])) }) },
       },
     ],
   },
@@ -107,24 +106,14 @@ export const FUNCIONES: ScreenDef[] = [
     title: 'Estadísticas diarias por ruta',
     description: 'Estadísticas de carretera por ruta (principalmente China).',
     keywords: ['ruta', 'diario', 'linea'],
-    load: {
-      action: `${S}reportConfig`,
-      pick: (raw): Values => ({ enable: raw.dailyReportRouteIsEnable, user: raw.dailyReportRouteUser, area: raw.dailyReportRouteArea, width: raw.dailyReportRouteLineWidth }),
-    },
+    load: { action: `${S}reportConfig`, pick: (raw): Values => ({ enable: raw.dailyReportRouteIsEnable, width: raw.dailyReportRouteLineWidth }) },
     sections: [
       {
         id: 'ruta',
         title: 'Ruta',
-        fields: [
-          sw('enable', 'Activar estadísticas por ruta'),
-          text('user', 'Usuarios autorizados (identificadores separados por coma)'),
-          text('area', 'Línea o área (identificador)'),
-          num('width', 'Ancho de línea', { unit: 'm', min: 1, max: 100000, required: true, default: 100 }),
-        ],
-        save: {
-          action: `${S}mergeDailyReportStatistics`,
-          build: (v) => ({ routeStatisticalConfig: JSON.stringify({ dailyReportRouteIsEnable: v.enable ? '1' : '0', dailyReportRouteUser: v.user, dailyReportRouteArea: v.area, dailyReportRouteLineWidth: v.width }) }),
-        },
+        description: 'Los usuarios autorizados y la línea o área se administran en el módulo de reglas; aquí solo se activa y se define el ancho.',
+        fields: [sw('enable', 'Activar estadísticas por ruta'), num('width', 'Ancho de línea', { unit: 'm', min: 1, max: 100000, required: true, default: 100 })],
+        save: { action: `${S}mergeDailyReportStatistics`, build: (v) => ({ routeStatisticalConfig: { isEnable: v.enable ? '1' : '0', lineWidth: str(v.width) } }) },
       },
     ],
   },
@@ -142,9 +131,9 @@ export const FUNCIONES: ScreenDef[] = [
         description: 'Activar «Prohibir el acceso a la API» o «solo POST» puede romper integraciones existentes.',
         fields: [
           flags('safeConfigDataReport', 'Políticas activas', L('safeConfigDataReport')),
-          area('crosUrl', 'Orígenes permitidos para CORS (uno por línea)'),
-          area('fileType', 'Tipos de archivo permitidos al subir'),
-          area('xssFilter', 'Filtro XSS (lista o patrón)'),
+          text('crosUrl', 'Orígenes permitidos para CORS (Access-Control-Allow-Origin)', { readKey: 'otherSetting.crosUrl', maxLength: 1000 }),
+          text('fileType', 'Tipos de archivo permitidos al subir', { readKey: 'otherSetting.fileType', maxLength: 1000 }),
+          text('xssFilter', 'Filtro XSS (lista o patrón)', { readKey: 'otherSetting.xssFilter', maxLength: 10000 }),
           secret('authenticationCode', 'Código de autenticación', { maxLength: 200 }),
         ],
         save: { action: SAVE_CUSTOM, confirm: 'Estos cambios aplican a todo el servidor y pueden dejar sin acceso a clientes de la API. ¿Guardar?' },

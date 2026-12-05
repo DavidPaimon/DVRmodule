@@ -1,9 +1,12 @@
-import { useId, useMemo, useState } from 'react'
+import { useRef, useId, useMemo, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { AlertCircle, Plus, Trash2 } from 'lucide-react'
 import { cn } from '../../../shared/lib/cn'
+import { cmsUpload } from '../../../shared/api/upload'
 import { normalize } from '../../../shared/lib/normalize'
-import { Button, Checkbox, IconButton, Input, PasswordInput, Select } from '../../../shared/ui'
-import { MASK } from './model'
+import { Button, Checkbox, IconButton, Input, PasswordInput, Select, Spinner } from '../../../shared/ui'
+import { cmsRead, errorText, extractRows, restRead } from './api'
+import { MASK, type PairRow } from './model'
 import type { FieldDef, Option } from './types'
 
 export interface FieldControlProps {
@@ -40,6 +43,19 @@ function Switch({ label, help, checked, disabled, onChange }: { label: string; h
         </span>
         <span className="ml-2 w-6 text-left text-xs text-muted">{checked ? 'Sí' : 'No'}</span>
       </button>
+    </div>
+  )
+}
+
+function Presets({ presets, disabled, onApply }: { presets: Array<{ label: string; ids: readonly string[] }>; disabled?: boolean; onApply: (ids: readonly string[]) => void }) {
+  const [i, setI] = useState('0')
+  const cur = presets[Number(i)]
+  return (
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+      <Select label="Selección auxiliar por protocolo" value={i} disabled={disabled} options={presets.map((p, k) => ({ value: String(k), label: p.label }))} onChange={(e) => setI(e.target.value)} className="flex-1" />
+      <Button variant="secondary" disabled={disabled || !cur} onClick={() => cur && onApply(cur.ids)}>
+        Marcar las alarmas de este protocolo
+      </Button>
     </div>
   )
 }
@@ -134,12 +150,120 @@ function CheckList({
   )
 }
 
+function RemoteSelect({ field: f, value, error, disabled, onChange }: Pick<FieldControlProps, 'field' | 'value' | 'error' | 'disabled' | 'onChange'>) {
+  const r = f.remote!
+  const q = useQuery({
+    queryKey: ['sistema', 'opciones', r.action],
+    queryFn: async ({ signal }) => extractRows(r.rest ? await restRead<unknown>(r.action) : await cmsRead<unknown>(r.action, undefined, signal), r.listKey),
+    staleTime: 60_000,
+  })
+  if (q.isPending) return <Spinner label={`Cargando ${f.label.toLowerCase()}`} />
+  if (q.isError)
+    return (
+      <div className="flex flex-col gap-1.5">
+        <span className="text-sm font-medium">{f.label}</span>
+        <p role="alert" className="text-sm text-danger">
+          No se pudieron cargar las opciones. {errorText(q.error)}
+        </p>
+        <Button variant="secondary" className="self-start" onClick={() => void q.refetch()}>
+          Reintentar
+        </Button>
+      </div>
+    )
+  const options = q.data.map((o) => ({ value: String(o[r.value] ?? ''), label: String(o[r.label] ?? '') }))
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Select label={f.label} value={String(value ?? '')} disabled={disabled} options={[{ value: '', label: 'Sin elegir' }, ...options]} onChange={(e) => onChange(e.target.value)} />
+      <Hint error={error} help={f.help} />
+    </div>
+  )
+}
+
+function ImageField({ field: f, value, error, disabled, onChange }: Pick<FieldControlProps, 'field' | 'value' | 'error' | 'disabled' | 'onChange'>) {
+  const img = f.image!
+  const ref = useRef<HTMLInputElement>(null)
+  const [busy, setBusy] = useState(false)
+  const [problem, setProblem] = useState('')
+  const pick = async (file: File | undefined) => {
+    if (!file) return
+    setProblem('')
+    const ext = file.name.split('.').pop()?.toLowerCase() ?? ''
+    if (!img.accept.includes(ext)) return setProblem(`Formato no permitido. Usa ${img.accept.join(', ')}.`)
+    if (file.size > img.maxBytes) return setProblem(`La imagen pesa ${(file.size / 1048576).toFixed(1)} MB; el máximo es ${(img.maxBytes / 1048576).toFixed(0)} MB.`)
+    setBusy(true)
+    try {
+      const res = await cmsUpload(img.uploadAction, img.uploadQuery, file)
+      const name = [res.fileName, res.name, res.url, res.path].find((x): x is string => typeof x === 'string' && x !== '')
+      onChange(name ?? file.name)
+    } catch (e) {
+      setProblem(errorText(e, 'No se pudo subir la imagen.'))
+    } finally {
+      setBusy(false)
+      if (ref.current) ref.current.value = ''
+    }
+  }
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-sm font-medium">{f.label}</span>
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="min-h-touch break-all py-2 text-base">{String(value ?? '') || 'Sin imagen'}</span>
+        <input ref={ref} type="file" className="sr-only" aria-label={`Elegir archivo para ${f.label}`} accept={img.accept.map((x) => `.${x}`).join(',')} disabled={disabled || busy} onChange={(e) => void pick(e.target.files?.[0])} />
+        <Button variant="secondary" loading={busy} disabled={disabled} onClick={() => ref.current?.click()}>
+          {value ? 'Cambiar imagen' : 'Subir imagen'}
+        </Button>
+        {Boolean(value) && (
+          <Button variant="ghost" disabled={disabled || busy} onClick={() => onChange('')}>
+            Quitar imagen
+          </Button>
+        )}
+      </div>
+      <Hint error={problem || error} help={f.help ?? `Formatos: ${img.accept.join(', ')}. Máximo ${(img.maxBytes / 1048576).toFixed(0)} MB.`} />
+    </div>
+  )
+}
+
+function PairsField({ field: f, value, error, disabled, onChange }: Pick<FieldControlProps, 'field' | 'value' | 'error' | 'disabled' | 'onChange'>) {
+  const p = f.pairs!
+  const rows = (value as PairRow[]) ?? []
+  const patch = (i: number, part: Partial<PairRow>) => onChange(rows.map((r, j) => (j === i ? { ...r, ...part } : r)))
+  return (
+    <div className="flex flex-col gap-3">
+      <span className="text-sm font-medium">{f.label}</span>
+      {rows.length === 0 && <p className="text-sm text-muted">Todavía no hay buzones.</p>}
+      {rows.map((r, i) => (
+        <div key={i} className="grid gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+          <Input label={`${p.addressLabel} ${i + 1}`} value={r.a} disabled={disabled} onChange={(e) => patch(i, { a: e.target.value })} />
+          <PasswordInput
+            label={`${p.secretLabel} ${i + 1}`}
+            autoComplete="off"
+            value={r.p}
+            disabled={disabled}
+            placeholder={r.src >= 0 ? MASK : ''}
+            hint={r.src >= 0 ? 'Vacío = conservar el guardado.' : undefined}
+            onChange={(e) => patch(i, { p: e.target.value })}
+          />
+          <IconButton label={`Quitar buzón ${i + 1}`} disabled={disabled} icon={<Trash2 className="h-5 w-5" />} onClick={() => onChange(rows.filter((_, j) => j !== i))} />
+        </div>
+      ))}
+      <Button variant="secondary" className="self-start" disabled={disabled} onClick={() => onChange([...rows, { a: '', p: '', src: -1 }])}>
+        <Plus aria-hidden className="h-4 w-4" />
+        Agregar buzón
+      </Button>
+      <Hint error={error} help={f.help} />
+    </div>
+  )
+}
+
 export function FieldControl({ field: f, value, error, secretSet, disabled, onChange }: FieldControlProps) {
   const [editingSecret, setEditingSecret] = useState(false)
   const areaId = useId()
   const label = f.unit ? `${f.label} (${f.unit})` : f.label
 
   switch (f.type) {
+    case 'pairs':
+      return <PairsField field={f} value={value} error={error} disabled={disabled} onChange={onChange} />
+    case 'image':
+      return <ImageField field={f} value={value} error={error} disabled={disabled} onChange={onChange} />
     case 'switch':
       return (
         <div>
@@ -148,6 +272,7 @@ export function FieldControl({ field: f, value, error, secretSet, disabled, onCh
         </div>
       )
     case 'select':
+      if (f.remote) return <RemoteSelect field={f} value={value} error={error} disabled={disabled} onChange={onChange} />
       return (
         <div className="flex flex-col gap-1.5">
           <Select label={label} value={String(value ?? '')} disabled={disabled} options={[...(f.required ? [] : [{ value: '', label: 'Sin elegir' }]), ...(f.options ?? [])]} onChange={(e) => onChange(e.target.value)} />
@@ -271,6 +396,7 @@ export function FieldControl({ field: f, value, error, secretSet, disabled, onCh
         onChange(s.size === all.length && extras.length === 0 ? '-1' : [...all.filter((o) => s.has(o.value)).map((o) => o.value), ...extras].join(','))
       return (
         <div className="flex flex-col gap-2">
+          {f.presets && f.presets.length > 0 && <Presets presets={f.presets} disabled={disabled} onApply={(ids) => commit(new Set([...sel, ...ids.filter((x) => known.has(x))]))} />}
           <CheckList
             field={f}
             items={all}

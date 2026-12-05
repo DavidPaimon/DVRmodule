@@ -1,5 +1,4 @@
-import type { CmsParams } from '../../../shared/api/cms'
-import type { FieldDef, SectionDef, Values } from './types'
+import type { FieldDef, SectionDef, Secrets, Values } from './types'
 
 export const MASK = '••••••••'
 
@@ -9,7 +8,7 @@ export function isVisible(f: FieldDef, v: Values): boolean {
   return f.showIf ? f.showIf(v) : true
 }
 
-function getPath(raw: Record<string, unknown>, key: string): unknown {
+export function getPath(raw: Record<string, unknown>, key: string): unknown {
   return key.split('.').reduce<unknown>((o, k) => (o && typeof o === 'object' ? (o as Record<string, unknown>)[k] : undefined), raw)
 }
 
@@ -33,8 +32,14 @@ export function readValues(fields: FieldDef[], raw: Record<string, unknown>): { 
         secretSet[f.key] = !emptyish(r)
         values[f.key] = ''
         break
+      case 'pairs': {
+        const p = f.pairs
+        const addrs = p && !emptyish(getPath(raw, p.addressKey)) ? String(getPath(raw, p.addressKey)).split(';') : []
+        values[f.key] = addrs.map((a, src) => ({ a, p: '', src }))
+        break
+      }
       case 'switch':
-        values[f.key] = emptyish(r) ? Boolean(f.default) : r === true || TRUE.has(String(r).toLowerCase())
+        values[f.key] = emptyish(r) ? Boolean(f.default) : (r === true || TRUE.has(String(r).toLowerCase())) !== Boolean(f.invert)
         break
       case 'list':
         values[f.key] = emptyish(r) ? [] : String(r).split(f.sep ?? ';').filter((s) => s !== '')
@@ -59,6 +64,8 @@ export function changedKeys(fields: FieldDef[], values: Values, baseline: Values
     if (f.type === 'readonly') continue
     if (f.type === 'secret') {
       if (typeof values[f.key] === 'string' && values[f.key] !== '') s.add(f.key)
+    } else if (f.type === 'pairs') {
+      if (!same(values[f.key], baseline[f.key])) s.add(f.key)
     } else if (!same(values[f.key], baseline[f.key])) s.add(f.key)
   }
   return s
@@ -71,7 +78,7 @@ export function sectionDirty(section: SectionDef, values: Values, baseline: Valu
 function encode(f: FieldDef, v: unknown): string | number {
   switch (f.type) {
     case 'switch':
-      return v ? '1' : '0'
+      return (f.invert ? !v : v) ? '1' : '0'
     case 'number':
       return v === '' || v === undefined ? '' : Number(v)
     case 'list':
@@ -81,29 +88,75 @@ function encode(f: FieldDef, v: unknown): string | number {
   }
 }
 
-/** Parámetros por defecto: todos los campos de la sección salvo secretos sin cambiar. */
-export function toParams(section: SectionDef, values: Values): { params: CmsParams; changedSecrets: Set<string> } {
-  const changedSecrets = new Set<string>()
-  const params: CmsParams = {}
-  for (const f of section.fields) {
-    if (f.type === 'readonly') continue
+export interface PairRow {
+  a: string
+  p: string
+  src: number
+}
+
+/** Secretos vigentes: el valor nuevo si el usuario lo cambió; si no, el que el CMS tiene hoy (leído justo antes de guardar). */
+export function resolveSecrets(fields: FieldDef[], values: Values, fresh: Secrets): Secrets {
+  const out: Secrets = {}
+  for (const f of fields) {
     if (f.type === 'secret') {
       const v = values[f.key]
-      if (typeof v === 'string' && v !== '') {
-        changedSecrets.add(f.key)
-        params[f.saveKey ?? f.key] = v
-      }
-      continue
+      out[f.key] = typeof v === 'string' && v !== '' ? v : String(fresh[f.key] ?? '')
+    } else if (f.type === 'pairs') {
+      const old = (fresh[f.key] as string[] | undefined) ?? []
+      out[f.key] = (values[f.key] as PairRow[]).map((r) => (r.p !== '' ? r.p : (old[r.src] ?? '')))
     }
-    params[f.saveKey ?? f.key] = encode(f, values[f.key])
   }
-  if (section.save?.build) return { params: section.save.build(values, changedSecrets), changedSecrets }
-  return { params, changedSecrets }
+  return out
+}
+
+/** Extrae solo los secretos de una respuesta cruda del CMS; viven únicamente en memoria. */
+export function secretsFromRaw(fields: FieldDef[], raw: Record<string, unknown>): Secrets {
+  const out: Secrets = {}
+  for (const f of fields) {
+    if (f.type === 'secret') out[f.key] = String(getPath(raw, f.readKey ?? f.key) ?? '')
+    else if (f.type === 'pairs' && f.pairs) {
+      const s = getPath(raw, f.pairs.secretKey)
+      out[f.key] = emptyish(s) ? [] : String(s).split(';')
+    }
+  }
+  return out
+}
+
+export const hasSecrets = (section: SectionDef) => section.fields.some((f) => f.type === 'secret' || f.type === 'pairs')
+
+/** Cuerpo por defecto: todos los campos de la sección, con los secretos vigentes ya fusionados. */
+export function toBody(section: SectionDef, values: Values, secrets: Secrets): Record<string, unknown> {
+  if (section.save?.build) return section.save.build(values, secrets)
+  const body: Record<string, unknown> = {}
+  for (const f of section.fields) {
+    if (f.type === 'readonly') continue
+    if (f.type === 'secret') body[f.saveKey ?? f.key] = secrets[f.key] ?? ''
+    else if (f.type === 'pairs' && f.pairs) {
+      const rows = values[f.key] as PairRow[]
+      body[f.pairs.addressKey] = rows.map((r) => r.a).join(';')
+      body[f.pairs.secretKey] = (secrets[f.key] as string[]).join(';')
+    } else body[f.saveKey ?? f.key] = encode(f, values[f.key])
+  }
+  return body
 }
 
 export function validateField(f: FieldDef, value: unknown, all: Values): string | undefined {
   if (f.type === 'readonly') return undefined
   const str = typeof value === 'string' ? value.trim() : ''
+  if (f.type === 'pairs' && f.pairs) {
+    const rows = value as PairRow[]
+    const seen = new Set<string>()
+    for (const r of rows) {
+      const a = r.a.trim()
+      if (!a) return `Cada ${f.pairs.addressLabel.toLowerCase()} es obligatorio.`
+      const bad = f.pairs.validateAddress?.(a)
+      if (bad) return bad
+      if (seen.has(a.toLowerCase())) return `«${a}» está repetido.`
+      seen.add(a.toLowerCase())
+      if (r.p === '' && r.src < 0) return `Escribe ${f.pairs.secretLabel.toLowerCase()} de «${a}».`
+    }
+    return f.validate?.(value, all)
+  }
   if (f.type === 'secret') {
     if (str && f.maxLength && str.length > f.maxLength) return `Máximo ${f.maxLength} caracteres.`
     return f.validate?.(value, all)

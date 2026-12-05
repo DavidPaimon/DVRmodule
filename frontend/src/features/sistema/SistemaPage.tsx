@@ -13,6 +13,9 @@ import { DbMaintenanceScreen } from './screens/DbMaintenanceScreen'
 import { LogsScreen } from './screens/LogsScreen'
 import { OneClickIpScreen } from './screens/OneClickIpScreen'
 import { OverviewScreen } from './screens/OverviewScreen'
+import { ResourcesScreen } from './screens/ResourcesScreen'
+import { StorageConfigScreen } from './screens/StorageConfigScreen'
+import { StreamingScreen } from './screens/StreamingScreen'
 import { filterScreens } from './search'
 
 function Detail({ screen, onOpen, onDirty }: { screen: ScreenDef; onOpen: (id: string) => void; onDirty: (d: boolean) => void }): ReactNode {
@@ -39,6 +42,12 @@ function Detail({ screen, onOpen, onDirty }: { screen: ScreenDef; onOpen: (id: s
           return <LogsScreen />
         case 'dbMaintenance':
           return <DbMaintenanceScreen />
+        case 'resources':
+          return <ResourcesScreen />
+        case 'streaming':
+          return <StreamingScreen />
+        case 'storageConfig':
+          return <StorageConfigScreen />
       }
   }
 }

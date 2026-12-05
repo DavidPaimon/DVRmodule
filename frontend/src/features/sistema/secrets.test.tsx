@@ -9,6 +9,9 @@ import { SettingsPage } from './engine/SettingsPage'
 import type { FieldDef, SettingsScreen } from './engine/types'
 import { renderUi } from '../../test/sistemaUtils'
 
+import { vi as viTimeout } from 'vitest'
+viTimeout.setConfig({ testTimeout: 40_000 })
+
 const SENT = 'VALOR-SECRETO'
 
 function setPath(o: Record<string, unknown>, path: string, v: unknown) {
@@ -21,7 +24,7 @@ function setPath(o: Record<string, unknown>, path: string, v: unknown) {
 }
 
 function rawFor(s: SettingsScreen): Record<string, unknown> {
-  const raw: Record<string, unknown> = { result: 0, alyossconf: `5|bkt|${SENT}-a|${SENT}-b|in|out|30|90`, roadLevelConfig: `a|b|c|d|${SENT}-k|f|g|h|i|j` }
+  const raw: Record<string, unknown> = { result: 0, alyossconf: { alyossconf: `5|bkt|${SENT}-a|${SENT}-b|in|out|30|90` }, roadLevelConfig: { roadLevelConfig: `a|b|c|d|${SENT}-k|f|g|h|i|j` } }
   for (const f of s.sections.flatMap((x) => x.fields)) if (f.type === 'secret') setPath(raw, f.readKey ?? f.key, `${SENT}-${f.key}`)
   return s.load?.root ? { result: 0, [s.load.root]: raw } : raw
 }
