@@ -23,3 +23,10 @@ Luego: revisión, capturas PC/móvil, tests/lint/build, push.
 - G: análisis 14b commit; código dispositivo-remoto SIN verificar aparcado en scratchpad/parked (fase 9).
 - E2 commit. Pendiente BFF: allowlist (downloadTasklist, get/setVideoTag, saveViolationRecord, judgmentTicketExist, generateTicket, parsingBinFile, binFileExcel, StandardReportAlarmSuBiao_detail, gw user/2/124), /api/rest/user/system/param/*. SegmentDialog sin uso.
 - Integración: remark añadido, mocks en browser.ts, allowed_actions.txt (66), tsc+eslint verdes; tests por timeouts bajo carga (load 24). Siguiente: dvr-validator (suite+build+capturas) y auditoría seguridad media proxy.
+- Peer: developer 8bb21ed (multipart, ACTION_RE SuBiao, X-Body-Encoding). Fusionar developer al cerrar bloque (tras endurecimiento media + validador). Auditoría media: F-001 alto + 3 medios en corrección.
+- Media endurecido commit (F-001..004 + bajos). Residual: lista claves q HLS supuesta; estado en memoria (1 worker).
+## PAUSA (orden del dueño vía DVRmodule, 5-dic)
+- Detenidos: validador (ac45a41…, sin informe) y vite mock (puerto 5188). Sin agentes ni procesos activos.
+- Último hash pusheado: 5acf5aa (feature/monitoreo). Sin cambios sin commit salvo este archivo.
+- Al reanudar: (1) fusionar developer (8bb21ed+: multipart, X-Body-Encoding; ojo main.py create_app(routers) y allowed_actions.txt por unión), (2) relanzar dvr-validator (suite completa sin carga, build, capturas PC/móvil con dev:mock; libs chromium: extraer a scratchpad si faltan), (3) revisar GET/POST real de statusEx con 1 lectura real, (4) cierre al peer.
+- Huecos conocidos: ver bloques C1/C2/D/E/H arriba; diálogos sin cubrir: SnapCommand, RecordingCommand, PhoneBook, QuestionsIssued, EventSettings, InformationSetting, SettingInformation2003/2012, equipmentInspection, 809, muckTruck/taxi/Hebei; alarmas: feed AI sin /api/alarms/feed, 66/11 consume cola; interfono WS no soportado.
