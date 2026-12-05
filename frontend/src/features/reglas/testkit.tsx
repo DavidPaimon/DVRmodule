@@ -1,6 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
-import { http, HttpResponse, type JsonBodyType } from 'msw'
+import { delay, http, HttpResponse, type JsonBodyType } from 'msw'
 import type { ReactElement } from 'react'
 import { queryClient } from '../../shared/api/queryClient'
 import { ToastViewport } from '../../shared/ui'
@@ -37,18 +37,19 @@ async function readCall(request: Request): Promise<Call> {
 }
 
 /** Registra una respuesta JSON para una ruta de la pasarela (GET o POST) y devuelve las peticiones recibidas. */
-export function mockRoute(path: string, body: JsonBodyType | ((req: Call) => JsonBodyType), status = 200) {
+export function mockRoute(path: string, body: JsonBodyType | ((req: Call) => JsonBodyType), status = 200, delayMs = 0) {
   const calls: Call[] = []
   const handler = async ({ request }: { request: Request }) => {
     const call = await readCall(request)
     calls.push(call)
+    if (delayMs) await delay(delayMs)
     return HttpResponse.json(typeof body === 'function' ? body(call) : body, { status })
   }
   server.use(http.get(path, handler), http.post(path, handler))
   return calls
 }
 
-export const mockCms = (name: string, body: JsonBodyType | ((req: Call) => JsonBodyType), status = 200) => mockRoute(act(name), body, status)
+export const mockCms = (name: string, body: JsonBodyType | ((req: Call) => JsonBodyType), status = 200, delayMs = 0) => mockRoute(act(name), body, status, delayMs)
 export const mockRest = (path: string, body: JsonBodyType | ((req: Call) => JsonBodyType), status = 200) => mockRoute(`/api/rest${path}`, body, status)
 
 export const cmsError = { code: 'cms_error', message: 'El CMS rechazó la operación.' }
