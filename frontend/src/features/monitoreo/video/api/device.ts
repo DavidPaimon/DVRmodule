@@ -43,16 +43,22 @@ export const DEFAULT_COLOR: VideoColor = { brightness: 128, contrast: 0, hue: 0,
 export const setVideoColor = (devIdno: string, chn: number, c: VideoColor) =>
   gw<Res>('gateway', 2, 50, { DevIDNO: devIdno, Chn: chn, Exposure: c.exposure, Brightness: c.brightness, Constract: c.contrast, Hue: c.hue, Saturate: c.saturation }, {})
 
-/** Control de vehículo: `GET user /2/7?DevIDNO&CtrlType&Usr&Pwd` (`Pwd` = MD5, contrato del CMS). */
+/** Control de vehículo: `GET user /2/7?DevIDNO&CtrlType&Usr&Pwd` (`Pwd` = MD5, contrato del CMS; `vehicleControl.js`). `result:1` = equipo fuera de línea. */
 export const sendControl = (devIdno: string, ctrlType: number, account: string, password: string) =>
   gw<Res>('user', 2, 7, { DevIDNO: devIdno, CtrlType: ctrlType, Usr: account, Pwd: md5(password) })
 
-/** Intervalo de reporte GPS (0-3600 s): `GET user /2/15?DevIDNO&Start=1&Type=1&Distance=0&Time`. */
+/** Intervalo de reporte GPS (0-3600 s) al equipo GPS (`getGpsDevice`): `GET user /2/15?DevIDNO&Start=1&Type=1&Distance=0&Time` (`gpsReportInterval.js`). */
 export const setGpsInterval = (devIdno: string, seconds: number) => gw<Res>('user', 2, 15, { DevIDNO: devIdno, Start: 1, Type: 1, Distance: 0, Time: seconds })
 
-/** TTS: `POST user /2/5` con cuerpo `{DevIDNO, Text (encodeURIComponent), vehiIdnos (placa), Flag}`. */
+/** Texto TTS como lo envía `issuedInformation.js`: comillas escapadas y SIN saltos de línea (se quitan, no se cambian por espacio). */
+export const ttsText = (text: string): string => text.replace(/["]/g, '\\"').replace(/[\r\n]/g, '')
+
+/**
+ * TTS: `POST user /2/5` con cuerpo `{DevIDNO, Text (encodeURIComponent), vehiIdnos (placa), Flag}`.
+ * `Flag` 0 no es válido: el CMS manda 32768 cuando no se marca ningún tipo.
+ */
 export const sendTts = (devIdno: string, text: string, flag: number, plate: string) =>
-  gw<Res>('user', 2, 5, undefined, { DevIDNO: devIdno, Text: encodeURIComponent(text.replace(/"/g, '\\"')), vehiIdnos: plate, Flag: flag })
+  gw<Res>('user', 2, 5, undefined, { DevIDNO: devIdno, Text: encodeURIComponent(ttsText(text)), vehiIdnos: plate, Flag: flag === 0 ? 32768 : flag })
 
 export interface CaptureResponse {
   result?: number

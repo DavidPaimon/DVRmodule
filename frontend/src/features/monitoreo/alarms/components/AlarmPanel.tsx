@@ -17,6 +17,7 @@ import { rowSearchText } from '../present'
 import { useAlarmRev } from '../useAlarmRev'
 import type { AlarmEvent, AlarmRow, MainCategory } from '../types'
 import { AlarmDetailSheet } from './AlarmDetailSheet'
+import { AlarmTools } from './AlarmTools'
 import { COLUMNS } from '../columns'
 import { AlarmTable } from './AlarmTable'
 import { HandleDialog } from './HandleDialog'
@@ -132,6 +133,7 @@ export function AlarmPanel() {
           <span>No se pudieron leer las alarmas nuevas: {feed.error}. Se reintenta solo.</span>
         </p>
       )}
+      <AlarmTools onTalk={locateDev} />
       <div role="tablist" aria-label="Categorías de alarmas" className="flex shrink-0 gap-1 overflow-x-auto border-b border-line">
         {MAIN_ORDER.filter((m) => m !== 'clock' || (pendingByMain.get('clock') ?? 0) > 0 || tab === 'clock').map((m) => {
           const n = pendingByMain.get(m) ?? 0

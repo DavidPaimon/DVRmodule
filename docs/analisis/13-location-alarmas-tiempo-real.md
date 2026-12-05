@@ -1331,3 +1331,11 @@ Reconocimiento facial (`faceRecognitionClassifyAlarmTypes`): 636, 646, 647, 648,
 - `alarmStorage` (cache local de alarmas) esta desactivado por defecto (`isCacheAlarmStorage=false`); no se confirmo si algun flag del servidor lo activa.
 - Bug probable del formulario "Limpiar Alarma" (5.3): no replicar.
 - Verticales (PetroChina ZSY, taxi, residuos, bus, hazmat, Shanghai/Fujian 809, police/V9) solo mencionadas donde afectan al flujo; no se documentaron todas sus ramas de `doRecvAlarm`.
+
+## Correcciones con espejo autenticado
+Implementado en `features/monitoreo/alarms`:
+- **Histórico**: `POST StandardPositionAction_queryAlarmDetail` con `begintime`, `endtime`, `toMap`, `json` (= `encodeURIComponent` de `{vehiIdnos, vehiIds, typeIdno, condiIdno, sourceIdno, reportStatus, handleWay, alarmLengthValue}`) y `pagin` (`{currentPage,pageRecords}`); filas con `guid, idno, vehiIdno, companyName, armTypeStr, bTimeStr/eTimeStr, timeLength, startPosition, armInfoDesc, handleStatus (0 = sin atender), handleuser, handleContent ('a&texto'), handleTime`. Los valores del filtro `condiIdno` ('' / 0 / 1) son inferidos.
+- **Bloqueo**: `POST StandardPositionAction_saveAlarmShield?type=1|2|99` con `armString` (tipos de inicio separados por coma); por vehículo `StandardVehicleAlarmShieldAction_mergeVehicleAlarmShield` con `addList`/`delList` (el CMS manda solo las diferencias).
+- **Solicitudes de conversación** (`talkRequestDialog`): una fila por equipo, cuenta atrás de 10 s, «Hablar» (uno solo), «Rechazar» y casilla `POST StandardServerAction_toBlockIntercomRequests` (`dataValue` 1/0). El audio bidireccional sigue sin soporte en el proxy.
+- **Imágenes de rostros/placas**: `POST /media/queryMeidaImg` (`{guids}` por lotes de 10) → `data[{label, downloadUrl, alarmType}]`; parecido = `p2` (tipo 100) o `p1/100` (144/150).
+- **Frases de atención**: `getLastMsg` es correcto aquí (solo el panel de alarma lo usa).

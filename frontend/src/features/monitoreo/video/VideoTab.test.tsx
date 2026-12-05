@@ -73,13 +73,13 @@ describe('VideoTab', () => {
 })
 
 describe('registro de slots', () => {
-  it('register.tsx deja la pestaña Video, 5 acciones y el overlay', async () => {
+  it('register.tsx deja la pestaña Video, 6 acciones y el overlay', async () => {
     await import('./register')
     const { useLocationSlots } = await import('../location/slots')
     const { renderHook } = await import('@testing-library/react')
     const { result } = renderHook(() => useLocationSlots())
     expect(result.current.detailTabs.map((t) => t.id)).toContain('video')
-    expect(result.current.detailActions.filter((a) => a.id.startsWith('video-'))).toHaveLength(5)
+    expect(result.current.detailActions.filter((a) => a.id.startsWith('video-'))).toHaveLength(6)
     expect(result.current.mapOverlays.map((o) => o.id)).toContain('video-streams')
   })
 })

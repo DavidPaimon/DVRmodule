@@ -2339,3 +2339,20 @@ Todo es sondeo, sin WebSocket. Permisos mutuamente excluyentes por rol; los text
 9. **Estado de `receive_notice/8`** y `StandardUserAction_setParamInfos.action` (preferencias): solo se vio la llamada, no su efecto.
 10. **Riesgos de diseño detectados** (para no copiarlos): ids de fila basados en `tr.length`; `CtrlType` de grabación por canal usa suma en vez de máscara; TTS: nota de UI "240" vs límite real 1023; `monitorChemical.addAllProduceMarker` se invoca desde `location_ztree.js:3614` pero no existe en `monitorChemical.js` (versión distinta o código muerto) y `runCompanyStatusTimer` no tiene quien lo arranque en los archivos revisados; `StandardTTSAction_sendVehiCtrlCmdEx` (reenvío HTTP) existe pero no se usa en estos archivos; cookies de preferencia con doble ruta (`/` y `/808gps/`).
 11. **Sesión vencida**: solo `result==2`/`111002` fuera de `cmsserver` fuerza re-login; los streams y los comandos C++ no reintentan.
+
+## Correcciones con espejo autenticado
+Fuente: `.analysis/mirror_auth` y doc 41. Qué estaba supuesto y qué es real (ya implementado en `features/monitoreo/video`):
+| Tema | Supuesto | Real |
+|---|---|---|
+| Frases fijas TTS (§7.5) | `GET getLastMsg` / `GET delFixedTtsInfo` | `POST StandardTTSAction_getFixedTtsInfoList` → `infos[{id,content}]`; `POST addFixedTtsInfo` (`content=encodeURIComponent`); `POST delFixedTtsInfo?ttsId`. `getLastMsg` solo existe en el panel de alarma |
+| Límite del mensaje | 240 caracteres | 1023 (tras escapar `"` y quitar saltos de línea, que se eliminan, no se cambian por espacio). Sin tipo marcado, `Flag=32768`. Envío de a uno, solo a vehículos en línea |
+| Códigos `result` | 1 = fuera de línea | Tabla de `getServerErrorMessage` (23 = fuera de línea, 45 = no admite, 1 = error interno). Solo `2/7` trata 1 como fuera de línea |
+| Grabación multicanal (`CtrlType` 9/10) | canal único | suma de índices `<< 16` + id, casillas por canal; control 14 usa disco 0/1; 19 (cambiar cámara) está comentado, no se ofrece; 16/17 no existen |
+| Intervalo GPS | primer equipo | equipo GPS (`getGpsDevice`); con dos equipos se elige GPS o video |
+| Comandos `2/74` | solo 33027/33028/33281 | ~35 `Command` (doc 41, 0.1); implementados 33792, 33282, 34048, 33029, 35072, 34562, 33031, 36867, 35594/35595, 33281 |
+| Parámetros: selects | sin opciones | opciones reales de `init*`; frecuencia de cuadro e `ImageVideoQuality` envían id+1; «Personalizar…» = valor 100-127; campos de varias casillas = máscara de bits (casilla 1 = bit 0). Generado por `video/params/gen-real.mjs` |
+| Guardar en otros vehículos | no existía | mismo `vehi_data` por `2/74 Command=33027` a cada vehículo, en cola |
+| Medios por fechas | solo búsqueda en equipo | `StandardReportMediaAction_photoList/audioList/videoList` (`filetype` 2/0/1, `vehiIdnos`, `vehiIds`, 8 por página; `infos[]` con `fileUrl, channel, fileType, fileTimeStr, alarmType`) |
+| Encuesta de video | solo descrita | mínimo 10 s, inactividad 5 min, bucle, solo ACC encendido (`poll.ts`) |
+| Remapeo de canales | no existía | `chnParse|<lógico>=<dev>:<canal>;…` en la nota del vehículo (`chnParse.ts`; falta que la flota normalizada reenvíe `remark`) |
+| Parámetros de video (siteInfo) | no existía | cookies del navegador; al servidor solo `setParamInfos` con `p1`=escucha, `p3`=video |

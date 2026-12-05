@@ -5,7 +5,7 @@ export type ParamValues = Record<string, ParamValue | Record<string, ParamValue>
 
 export const allFields = (tabs: ParamTab[]): ParamField[] => tabs.flatMap((t) => t.groups.flatMap((g) => g.fields))
 
-const isNumeric = (f: ParamField) => f.kind === 'select' || f.min !== undefined || f.max !== undefined
+const isNumeric = (f: ParamField) => f.kind === 'select' || f.kind === 'multi' || f.min !== undefined || f.max !== undefined
 
 /** Lee `P117.P1` / `129` de la respuesta del terminal (tolerante a ausentes). */
 export function readValue(resp: Record<string, unknown> | undefined, key: string): string | undefined {
@@ -34,7 +34,11 @@ export function validateField(f: ParamField, raw: string): string | null {
     const n = Number(v)
     if (f.min !== undefined && n < f.min) return `Debe ser al menos ${f.min}.`
     if (f.max !== undefined && n > f.max) return `Debe ser como máximo ${f.max}.`
-    if (f.options && !f.options.some((o) => o.value === n)) return 'Elige una de las opciones.'
+    if (f.kind === 'multi' && (n < 0 || n > 0x7fffffff)) return 'Valor fuera de rango.'
+    if (f.options && !f.options.some((o) => o.value === n)) {
+      if (!f.custom) return 'Elige una de las opciones.'
+      if (n < f.custom.min || n > f.custom.max) return `El valor personalizado debe estar entre ${f.custom.min} y ${f.custom.max}.`
+    }
   }
   return null
 }

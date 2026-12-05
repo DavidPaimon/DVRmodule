@@ -6,8 +6,11 @@ import { Input } from '../../../../shared/ui/Input'
 import { Select } from '../../../../shared/ui/Select'
 import { Tabs } from '../../../../shared/ui/Tabs'
 import { readParams, writeParams, type ParamProtocol } from '../api/device'
-import { resultMessage, toDeviceResult } from '../api/commandResult'
+import { useMonitorVehicles } from '../../data/useMonitorVehicles'
+import { VehicleTreeSelect } from '../../fleet/VehicleTreeSelect'
+import { errorMessage, resultMessage, toDeviceResult, type DeviceResult } from '../api/commandResult'
 import { PARAMS_808, PARAMS_905 } from '../params/catalog.generated'
+import { bitsToMask, enrichCatalog, maskToBits } from '../params/extras'
 import type { ParamField } from '../params/types'
 import { allFields, buildValues, fillFromResponse } from '../params/values'
 import type { MonitorVehicle } from '../../types'
@@ -27,9 +30,17 @@ export function ParamsDialog({ vehicle, open, onClose }: { vehicle: MonitorVehic
   const [step, setStep] = useState<Step>(null)
   const [readOnce, setReadOnce] = useState(false)
   const [pendingValues, setPendingValues] = useState<ReturnType<typeof buildValues>['values']>({})
-  const tabs = protocol === '808' ? PARAMS_808 : PARAMS_905
+  const tabs = useMemo(() => enrichCatalog(protocol, protocol === '808' ? PARAMS_808 : PARAMS_905), [protocol])
+  const [customOn, setCustomOn] = useState<ReadonlySet<string>>(new Set())
+  const [others, setOthers] = useState<number[]>([])
+  const { vehicles: fleet } = useMonitorVehicles({ poll: false, fleet: { refresh: false } })
   const fields = useMemo(() => allFields(tabs), [tabs])
   const name = vehicleName(vehicle)
+  const targets = useMemo(() => {
+    const byId = new Map(fleet.map((v) => [v.id, v]))
+    const extra = others.map((i) => byId.get(i)).filter((v): v is MonitorVehicle => !!v).map((v) => ({ id: v.id, dev: v.devIdnos[0] ?? v.devices[0]?.id ?? '', name: vehicleName(v) }))
+    return [{ id: vehicle.id, dev, name }, ...extra.filter((t) => t.dev)]
+  }, [fleet, others, vehicle.id, dev, name])
 
   const switchProtocol = (p: ParamProtocol) => {
     setProtocol(p)
@@ -37,6 +48,8 @@ export function ParamsDialog({ vehicle, open, onClose }: { vehicle: MonitorVehic
     setEnabled(new Set())
     setErrors({})
     setReadOnce(false)
+    setCustomOn(new Set())
+    setOthers([])
   }
   const toggle = (key: string, on: boolean) =>
     setEnabled((cur) => {
@@ -68,8 +81,49 @@ export function ParamsDialog({ vehicle, open, onClose }: { vehicle: MonitorVehic
     const v = inputs[f.key] ?? ''
     const err = errors[f.key]
     const hint = [f.min !== undefined && f.max !== undefined ? `Entre ${f.min} y ${f.max}.` : '', f.hint ?? ''].filter(Boolean).join(' ') || undefined
-    if (f.kind === 'select' && f.options)
-      return <Select label={f.label} value={v} onChange={(e) => set(f.key, e.target.value)} options={[{ value: '', label: 'Sin cambio' }, ...f.options.map((o) => ({ value: String(o.value), label: o.label }))]} />
+    if (f.kind === 'multi' && f.bits) {
+      const mask = /^\d+$/.test(v) ? Number(v) : 0
+      const on = maskToBits(mask, f.bits.length)
+      return (
+        <fieldset className="flex flex-col gap-1 md:col-span-2">
+          <legend className="mb-1 text-sm font-medium">{f.label}</legend>
+          <div className="grid gap-x-4 sm:grid-cols-2">
+            {f.bits.map((label, i) => (
+              <Checkbox key={i} label={label} checked={on.has(i)} onChange={(e) => { const n = new Set(on); if (e.target.checked) n.add(i); else n.delete(i); set(f.key, String(bitsToMask(n))) }} />
+            ))}
+          </div>
+          {err && <p role="alert" className="text-sm text-danger">{err}</p>}
+        </fieldset>
+      )
+    }
+    if (f.kind === 'select' && f.options) {
+      const known = f.options.some((o) => String(o.value) === v)
+      const isCustom = !!f.custom && (customOn.has(f.key) || (v !== '' && !known))
+      const opts = [{ value: '', label: 'Sin cambio' }, ...f.options.map((o) => ({ value: String(o.value), label: o.label })), ...(f.custom ? [{ value: 'custom', label: 'Personalizar…' }] : [])]
+      return (
+        <div className="flex flex-col gap-2">
+          <Select
+            label={f.label}
+            value={isCustom ? 'custom' : v}
+            options={opts}
+            onChange={(e) => {
+              if (e.target.value === 'custom') {
+                setCustomOn((c) => new Set(c).add(f.key))
+                set(f.key, '')
+                toggle(f.key, true)
+              } else {
+                setCustomOn((c) => { const n = new Set(c); n.delete(f.key); return n })
+                set(f.key, e.target.value)
+              }
+            }}
+          />
+          {!isCustom && err && <p role="alert" className="text-sm text-danger">{err}</p>}
+          {isCustom && f.custom && <Input label={`${f.label} (personalizado)`} inputMode="numeric" value={known ? '' : v} onChange={(e) => set(f.key, e.target.value)} hint={`Entre ${f.custom.min} y ${f.custom.max}.`} error={err} />}
+        </div>
+      )
+    }
+    if (f.kind === 'select')
+      return <Input label={f.label} value={v} inputMode="numeric" onChange={(e) => set(f.key, e.target.value)} hint="El catálogo no trae las opciones de este campo: escribe el valor numérico." error={err} />
     if (f.kind === 'textarea')
       return (
         <div className="flex flex-col gap-1.5">
@@ -123,8 +177,9 @@ export function ParamsDialog({ vehicle, open, onClose }: { vehicle: MonitorVehic
             <Button variant="secondary" onClick={() => setStep('read')} disabled={!dev}>{readOnce ? 'Volver a leer del equipo' : 'Leer del equipo'}</Button>
           </div>
           <p className="text-sm text-muted">
-            Lee los valores actuales del terminal, marca solo lo que quieras cambiar y envíalo. Los parámetros no marcados no se tocan. El catálogo cubre los campos simples; los de varias casillas aún no están.
+            Lee los valores actuales del terminal, marca solo lo que quieras cambiar y envíalo. Los parámetros no marcados no se tocan. Los campos de varias casillas están en la última pestaña. Quedan fuera los parámetros por canal de la pestaña de video y las fotos por tiempo o distancia.
           </p>
+          <VehicleTreeSelect label="Enviar también a otros vehículos (mismos parámetros)" value={others} onChange={(ids) => setOthers(ids.filter((i) => i !== vehicle.id))} placeholder="Solo este vehículo" title="Vehículos que recibirán los mismos parámetros" />
           {errors._ && <p role="alert" className="text-sm text-danger">{errors._}</p>}
           {Object.keys(errors).filter((k) => k !== '_').length > 0 && <p role="alert" className="text-sm text-danger">Corrige los campos marcados en rojo antes de enviar.</p>}
           <Tabs key={protocol} label="Grupos de parámetros" tabs={panels} />
@@ -159,13 +214,24 @@ export function ParamsDialog({ vehicle, open, onClose }: { vehicle: MonitorVehic
         open={open && step === 'write'}
         onClose={() => setStep(null)}
         title="Enviar parámetros al equipo"
-        vehicleName={name}
-        effect={`Cambia ${enabled.size} ${enabled.size === 1 ? 'parámetro' : 'parámetros'} del terminal (${protocol === '808' ? 'JT/T 808' : 'JT/T 905'}). Un valor incorrecto puede dejar el equipo sin reportar.`}
-        devices={[dev]}
+        vehicleName={targets.length === 1 ? name : `${name} y ${targets.length - 1} más`}
+        effect={`Cambia ${enabled.size} ${enabled.size === 1 ? 'parámetro' : 'parámetros'} del terminal (${protocol === '808' ? 'JT/T 808' : 'JT/T 905'}) en ${targets.length} ${targets.length === 1 ? 'vehículo' : 'vehículos'}. Un valor incorrecto puede dejar el equipo sin funcionar bien. Se envía de a uno.`}
+        devices={targets.map((t) => t.dev)}
         danger
         confirmLabel="Enviar parámetros"
-        successMessage={`Parámetros enviados a ${name}.`}
-        run={async () => [await toDeviceResult(dev, () => writeParams(dev, vehicle.id, protocol, pendingValues), 'Parámetros configurados.')]}
+        successMessage={targets.length === 1 ? `Parámetros enviados a ${name}.` : `Parámetros enviados a ${targets.length} vehículos.`}
+        run={async (): Promise<DeviceResult[]> => {
+          const out: DeviceResult[] = []
+          for (const t of targets) {
+            try {
+              const r = await writeParams(t.dev, t.id, protocol, pendingValues)
+              out.push({ devIdno: t.dev, ok: r?.result === 0, message: r?.result === 0 ? `${t.name}: parámetros configurados.` : `${t.name}: ${resultMessage(r?.result)}` })
+            } catch (e) {
+              out.push({ devIdno: t.dev, ok: false, message: `${t.name}: ${errorMessage(e)}` })
+            }
+          }
+          return out
+        }}
         onDone={(r) => {
           if (r.every((x) => x.ok)) setEnabled(new Set())
         }}

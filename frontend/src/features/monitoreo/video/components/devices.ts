@@ -19,3 +19,13 @@ export function channelLabel(v: MonitorVehicle, index: number): string {
   const name = d?.channelNames[index] || v.channelNames[index]
   return name ? `Canal ${index + 1} · ${name}` : `Canal ${index + 1}`
 }
+
+/** Equipo GPS (`getGpsDevice(true)`): el que no tiene canales de video; si todos los tienen, el primero. */
+export function gpsDevice(v: MonitorVehicle): Device | undefined {
+  return v.devices.find((d) => d.channels === 0) ?? v.devices[0]
+}
+
+/** Equipo que recibe el TTS: el primero en línea; sin estado por equipo se usa el estado del vehículo. */
+export function ttsDevice(v: MonitorVehicle): string | undefined {
+  return v.live.online ? (v.devIdnos[0] ?? v.devices[0]?.id) : undefined
+}

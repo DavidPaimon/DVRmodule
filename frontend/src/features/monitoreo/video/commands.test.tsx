@@ -12,7 +12,9 @@ import { ParamsDialog } from './components/ParamsDialog'
 import { PtzPanel } from './components/PtzPanel'
 import { TtsDialog } from './components/TtsDialog'
 import { resetCaptureRules, useCaptures } from './captures'
-import { makeVehicle, withCsrf } from './testUtils'
+import { monitoreoHandlers } from '../__mocks__/handlers'
+import { videoHandlers } from './__mocks__/handlers'
+import { makeVehicle, renderWithQuery, withCsrf } from './testUtils'
 
 const v = makeVehicle()
 const noop = () => {}
@@ -50,7 +52,8 @@ describe('comandos de control', () => {
     server.use(http.get('/api/gw/user/2/7', ({ request }) => { calls.push(new URL(request.url)); return HttpResponse.json({ result: 0 }) }))
     render(<CommandsDialog vehicle={v} open onClose={noop} />)
     await userEvent.selectOptions(screen.getByLabelText('Comando'), '9')
-    await userEvent.selectOptions(screen.getByLabelText('Canal'), '2')
+    await userEvent.click(screen.getByLabelText('Canal 1 · Frontal'))
+    await userEvent.click(screen.getByLabelText('Canal 3'))
     await userEvent.click(screen.getByRole('button', { name: 'Enviar comando' }))
     expect(screen.getByText(/Escribe tu contraseña/)).toBeInTheDocument()
     expect(calls).toHaveLength(0)
@@ -59,6 +62,36 @@ describe('comandos de control', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Iniciar grabación' }))
     await waitFor(() => expect(calls).toHaveLength(1))
     expect(calls[0]!.searchParams.get('CtrlType')).toBe(String((2 << 16) + 9))
+  })
+
+  it('grabación en varios canales: CtrlType lleva la SUMA de índices en los 16 bits altos (como el CMS real)', async () => {
+    const calls: URL[] = []
+    server.use(http.get('/api/gw/user/2/7', ({ request }) => { calls.push(new URL(request.url)); return HttpResponse.json({ result: 0 }) }))
+    render(<CommandsDialog vehicle={v} open onClose={noop} initial="recording" />)
+    expect(screen.getByRole('radio', { name: 'Grabación' })).toBeChecked()
+    expect(screen.queryByRole('option', { name: 'Cortar combustible' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByLabelText('Canal 2 · Cabina'))
+    await userEvent.click(screen.getByLabelText('Canal 3'))
+    await userEvent.type(screen.getByLabelText('Tu contraseña'), 'x')
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar comando' }))
+    const dlg = await screen.findByRole('dialog', { name: 'Confirmar comando' })
+    expect(dlg).toHaveTextContent('CH1, CH2, CH3')
+    await userEvent.click(within(dlg).getByRole('button', { name: 'Iniciar grabación' }))
+    await waitFor(() => expect(calls).toHaveLength(1))
+    expect(calls[0]!.searchParams.get('CtrlType')).toBe(String(((0 + 1 + 2) << 16) + 9))
+  })
+
+  it('con GPS y video separados elige el equipo y el intervalo GPS va al equipo GPS', async () => {
+    const calls: URL[] = []
+    server.use(http.get('/api/gw/user/2/15', ({ request }) => { calls.push(new URL(request.url)); return HttpResponse.json({ result: 0 }) }))
+    const two = makeVehicle({ devices: [{ id: 'VID1', sim: '', model: null, channels: 4, channelNames: [] }, { id: 'GPS1', sim: '', model: null, channels: 0, channelNames: [] }], devIdnos: ['VID1', 'GPS1'] })
+    render(<CommandsDialog vehicle={two} open onClose={noop} />)
+    expect(screen.getByLabelText('Equipo')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Configurar intervalo' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Configurar intervalo' }))
+    await waitFor(() => expect(calls).toHaveLength(1))
+    expect(calls[0]!.searchParams.get('DevIDNO')).toBe('GPS1')
+    expect(calls[0]!.searchParams.get('Time')).toBe('60')
   })
 
   it('equipo fuera de línea (result 1) se informa por equipo', async () => {
@@ -87,8 +120,8 @@ describe('comandos de control', () => {
 describe('TTS', () => {
   it('valida, confirma y envía POST /2/5 con bandera y texto codificado', async () => {
     let body: Record<string, unknown> = {}
-    server.use(http.post('/api/gw/user/2/5', async ({ request }) => { body = (await request.json()) as Record<string, unknown>; return HttpResponse.json({ result: 0 }) }))
-    render(<TtsDialog vehicle={v} open onClose={noop} />)
+    server.use(http.post('/api/gw/user/2/5', async ({ request }) => { body = (await request.json()) as Record<string, unknown>; return HttpResponse.json({ result: 0 }) }), ...monitoreoHandlers({ size: 3 }), ...videoHandlers().handlers)
+    renderWithQuery(<TtsDialog vehicle={v} open onClose={noop} />)
     await userEvent.click(screen.getByRole('button', { name: 'Enviar mensaje' }))
     expect(screen.getByRole('alert')).toHaveTextContent('Escribe el mensaje')
     await userEvent.type(screen.getByLabelText('Mensaje'), 'Hola conductor')
@@ -101,6 +134,58 @@ describe('TTS', () => {
     expect(body.Flag).toBe(9)
     expect(body.Text).toBe(encodeURIComponent('Hola conductor'))
     expect(body.vehiIdnos).toBe('ABC123')
+  })
+})
+
+describe('TTS: reglas del CMS real', () => {
+  it('quita los saltos de línea, escapa comillas, acepta hasta 1023 caracteres y sin tipo marcado manda 32768', async () => {
+    const h = videoHandlers()
+    server.use(...monitoreoHandlers({ size: 3 }), ...h.handlers)
+    renderWithQuery(<TtsDialog vehicle={v} open onClose={noop} />)
+    await userEvent.click(screen.getByLabelText('Voz (TTS)'))
+    fireEvent.change(screen.getByLabelText('Mensaje'), { target: { value: 'Línea 1\nDice "hola"' } })
+    expect(screen.getByText(/Sin ningún tipo marcado/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar mensaje' }))
+    await userEvent.click(within(await screen.findByRole('dialog', { name: 'Confirmar mensaje' })).getByRole('button', { name: 'Enviar mensaje' }))
+    await waitFor(() => expect(h.state.commands.find((c) => c.path === 'user/2/5')).toBeDefined())
+    const body = h.state.commands.find((c) => c.path === 'user/2/5')!.body as Record<string, unknown>
+    expect(body.Flag).toBe(32768)
+    expect(decodeURIComponent(String(body.Text))).toBe('Línea 1Dice \\"hola\\"')
+  })
+
+  it('1024 caracteres no se envían; 1023 sí se aceptan', async () => {
+    server.use(...monitoreoHandlers({ size: 3 }), ...videoHandlers().handlers)
+    renderWithQuery(<TtsDialog vehicle={v} open onClose={noop} />)
+    fireEvent.change(screen.getByLabelText('Mensaje'), { target: { value: 'a'.repeat(1024) } })
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar mensaje' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('1023')
+    fireEvent.change(screen.getByLabelText('Mensaje'), { target: { value: 'a'.repeat(1023) } })
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar mensaje' }))
+    expect(await screen.findByRole('dialog', { name: 'Confirmar mensaje' })).toBeInTheDocument()
+  })
+
+  it('frases fijas: se listan, se insertan, se guardan al enviar y se eliminan con confirmación', async () => {
+    const h = videoHandlers()
+    server.use(...monitoreoHandlers({ size: 3 }), ...h.handlers)
+    renderWithQuery(<TtsDialog vehicle={v} open onClose={noop} />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Reduzca la velocidad' }))
+    expect(screen.getByLabelText('Mensaje')).toHaveValue('Reduzca la velocidad')
+    fireEvent.change(screen.getByLabelText('Mensaje'), { target: { value: 'Nueva frase' } })
+    await userEvent.click(screen.getByLabelText('Guardar como frase fija al enviar'))
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar mensaje' }))
+    await userEvent.click(within(await screen.findByRole('dialog', { name: 'Confirmar mensaje' })).getByRole('button', { name: 'Enviar mensaje' }))
+    await waitFor(() => expect(h.state.phrases.map((p) => p.content)).toContain('Nueva frase'))
+  })
+
+  it('vehículo fuera de línea: no se envía y se informa', async () => {
+    const h = videoHandlers()
+    server.use(...monitoreoHandlers({ size: 3 }), ...h.handlers)
+    renderWithQuery(<TtsDialog vehicle={makeVehicle({}, false)} open onClose={noop} />)
+    fireEvent.change(screen.getByLabelText('Mensaje'), { target: { value: 'Hola' } })
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar mensaje' }))
+    await userEvent.click(within(await screen.findByRole('dialog', { name: 'Confirmar mensaje' })).getByRole('button', { name: 'Enviar mensaje' }))
+    expect(await screen.findByText(/fuera de línea, no se envió/)).toBeInTheDocument()
+    expect(h.state.commands.some((c) => c.path === 'user/2/5')).toBe(false)
   })
 })
 
@@ -164,7 +249,7 @@ describe('captura', () => {
   })
 
   it('error del equipo se muestra y no agrega archivo', async () => {
-    server.use(http.get('/api/gw/storage/3/5', () => HttpResponse.json({ result: 1 })))
+    server.use(http.get('/api/gw/storage/3/5', () => HttpResponse.json({ result: 23 })))
     render(<CaptureDialog vehicle={v} open onClose={noop} />)
     await userEvent.click(screen.getByRole('button', { name: 'Capturar imagen' }))
     await userEvent.click(within(await screen.findByRole('dialog', { name: 'Confirmar captura' })).getByRole('button', { name: 'Capturar imagen' }))
@@ -199,7 +284,8 @@ describe('parámetros 808/905', () => {
         return HttpResponse.json({ result: 0 })
       }),
     )
-    render(<><ParamsDialog vehicle={v} open onClose={noop} /><ToastViewport /></>)
+    server.use(...monitoreoHandlers({ size: 3 }))
+    renderWithQuery(<><ParamsDialog vehicle={v} open onClose={noop} /><ToastViewport /></>)
     await userEvent.click(screen.getByRole('button', { name: 'Leer del equipo' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Leer parámetros' }))
     await waitFor(() => expect(screen.getByLabelText('ID provincial')).toHaveValue('44'))
@@ -222,7 +308,8 @@ describe('parámetros 808/905', () => {
   it('905 escribe con el id del vehículo', async () => {
     let q: URLSearchParams | undefined
     server.use(http.post('/api/gw/user/2/74', ({ request }) => { q = new URL(request.url).searchParams; return HttpResponse.json({ result: 0 }) }))
-    render(<ParamsDialog vehicle={v} open onClose={noop} />)
+    server.use(...monitoreoHandlers({ size: 3 }))
+    renderWithQuery(<ParamsDialog vehicle={v} open onClose={noop} />)
     await userEvent.selectOptions(screen.getByLabelText('Protocolo del equipo'), '905')
     const first = screen.getAllByLabelText(/Enviar /, { selector: 'input[type=checkbox]' })[0]!
     await userEvent.click(first)
