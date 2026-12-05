@@ -80,3 +80,11 @@ def test_rest_body_limit_and_unsupported_type(logged, cms):
     assert logged.post("/api/rest/report/x", content=b"x" * 2000).status_code == 413
     r = logged.post("/api/rest/report/x", content=b"x", headers={"content-type": "text/plain"})
     assert r.status_code == 415
+
+
+def test_rest_exact_path_allowed_and_siblings_denied(logged, cms):
+    url = f"{CMS}/808gps/SafeReportPushController_getSafeReportPushConfig.action"
+    route = cms.get(url).respond(json={"result": 0, "responseMap": {"day": "08"}})
+    ok = logged.get("/api/rest/808gps/SafeReportPushController_getSafeReportPushConfig.action")
+    assert ok.status_code == 200 and route.called
+    assert logged.get("/api/rest/808gps/Otra.action").status_code in (400, 403)

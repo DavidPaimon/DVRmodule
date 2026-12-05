@@ -13,9 +13,11 @@ SessionDep = Depends(get_session)
 
 @router.api_route("/{path:path}", methods=["GET", "POST"])
 async def rest(path: str, request: Request, session: Session = SessionDep) -> Response:
-    if not REST_PATH_RE.fullmatch(path):
+    allowed = request.app.state.allowed_rest_prefixes
+    exact = "/" in path and path in allowed  # ruta exacta de la lista (ya validada al cargar)
+    if not exact and not REST_PATH_RE.fullmatch(path):
         raise AppError(400, "invalid_path", "Ruta no permitida.")
-    if path.split("/", 1)[0] not in request.app.state.allowed_rest_prefixes:
+    if not exact and path.split("/", 1)[0] not in allowed:
         raise AppError(403, "path_not_allowed", "Ruta no permitida.")
     cms: CmsClient = request.app.state.cms
     kwargs = await read_gateway_request(request)
