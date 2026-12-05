@@ -2,6 +2,7 @@ LastSafetyAlarm
 after_login
 check_post_info
 common
+check_post_plan_status
 constructionSiteController
 custom
 edu_class
