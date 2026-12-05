@@ -1,12 +1,13 @@
 import ipaddress
 import logging
 import re
+from typing import Literal
 from urllib.parse import urlsplit
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-ACTION_RE = re.compile(r"[A-Za-z0-9]+Action_[A-Za-z0-9_]+")
+ACTION_RE = re.compile(r"[A-Za-z0-9]+(?:Action|Acction|SuBiao)_[A-Za-z0-9_]+")
 ORIGIN_RE = re.compile(r"https?://[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?(:\d{1,5})?")
 REST_PREFIX_RE = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
 GW_TRIPLET_RE = re.compile(r"(gateway|user|storage|login)/\d{1,4}/\d{1,6}")
@@ -33,6 +34,9 @@ class Settings(BaseSettings):
     cms_timeout_seconds: float = 20.0
     max_request_body_bytes: int = 1_048_576
     max_auth_body_bytes: int = 8 * 1024
+    max_upload_bytes: int = Field(default=10 * 1024 * 1024, ge=1024)
+    max_upload_parts: int = Field(default=10, ge=1, le=100)
+    default_body_encoding: Literal["form", "json", "json-field"] = "form"
     max_upstream_json_bytes: int = 20 * 1024 * 1024
     me_cache_ttl_seconds: int = 300
     login_max_attempts: int = 5

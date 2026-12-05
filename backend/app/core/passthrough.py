@@ -7,9 +7,11 @@ from fastapi import Request, Response
 from fastapi.responses import JSONResponse, StreamingResponse
 from starlette.background import BackgroundTask
 
+from app.core.bodyenc import encode_json_body, parse_encoding
 from app.core.cms_client import CmsClient, check_result
 from app.core.crypto import cms_decrypt
 from app.core.errors import AppError
+from app.core.uploads import is_multipart, read_upload
 
 CSP = "default-src 'none'; sandbox"
 ACTIVE_CONTENT = ("html", "svg", "xml")
@@ -76,6 +78,25 @@ async def read_client_request(request: Request) -> tuple[Params, Params | None, 
         elif body:
             raise AppError(415, "unsupported_media_type", "Solo form o JSON.")
     return params, data, json_body
+
+
+async def read_gateway_request(request: Request) -> dict[str, Any]:
+    """Argumentos de `CmsClient.send*` para `/api/cms` y `/api/rest`.
+
+    Multipart se valida y reenvía como archivos; el JSON del cliente se codifica según
+    `X-Body-Encoding` (form|json|json-field) o `DEFAULT_BODY_ENCODING`.
+    """
+    mode = parse_encoding(
+        request.headers.get("x-body-encoding"), request.app.state.settings.default_body_encoding
+    )
+    if request.method == "POST" and is_multipart(request):
+        params = [(k, v) for k, v in request.query_params.multi_items() if not _is_jsession(k)]
+        data, files = await read_upload(request, request.app.state.settings)
+        return {"params": params, "data": data, "files": files}
+    params, data, json_body = await read_client_request(request)
+    if json_body is not None:
+        data, json_body = encode_json_body(json_body, mode)
+    return {"params": params, "data": data, "json_body": json_body}
 
 
 async def relay_response(cms: CmsClient, upstream: httpx.Response) -> Response:

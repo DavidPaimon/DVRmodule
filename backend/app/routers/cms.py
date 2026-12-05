@@ -3,8 +3,9 @@ from fastapi import APIRouter, Depends, Request, Response
 from app.config import ACTION_RE
 from app.core.cms_client import CmsClient
 from app.core.errors import AppError
-from app.core.passthrough import read_client_request, relay_response
+from app.core.passthrough import read_gateway_request, relay_response
 from app.core.session import Session, get_session
+from app.core.uploads import close_upload
 
 router = APIRouter(prefix="/cms")
 SessionDep = Depends(get_session)
@@ -19,8 +20,9 @@ async def gateway(
     if action not in request.app.state.allowed_actions:
         raise AppError(403, "action_not_allowed", "Acción no permitida.")
     cms: CmsClient = request.app.state.cms
-    params, data, json_body = await read_client_request(request)
-    upstream = await cms.send(
-        request.method, action, session=session, params=params, data=data, json_body=json_body
-    )
+    kwargs = await read_gateway_request(request)
+    try:
+        upstream = await cms.send(request.method, action, session=session, **kwargs)
+    finally:
+        await close_upload(request)
     return await relay_response(cms, upstream)
