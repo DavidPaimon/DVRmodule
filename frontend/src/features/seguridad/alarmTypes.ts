@@ -38,6 +38,9 @@ export const ALARM_GROUP_LABEL: Record<AlarmGroupId, string> = {
   other: 'Otras alarmas',
 }
 
+import { ALARM_NAMES_ES } from './alarmNames.es'
+import { GENERATED_ALARMS } from './alarmNames.generated'
+
 const TABLE = new Map<number, AlarmType>()
 
 function add(group: AlarmGroupId, code: number, name: string, level?: 1 | 2 | 3): void {
@@ -217,6 +220,37 @@ add('other', 176, 'Fumar')
 add('other', 404, 'Sin cinturón de seguridad')
 add('other', 638, 'Adjunto de alarma cargado')
 add('other', 688, 'Adjunto de alarma cargado')
+
+// Resto de códigos del CMS (generado desde lang_es/lang_en): nombre del CMS en español o, si falta, traducción propia.
+const GROUP_OF: Record<string, AlarmGroupId> = {
+  adas: 'adas',
+  dsm: 'dsm',
+  bsd: 'bsd',
+  tmps: 'tpms',
+  fd: 'fd',
+  sp: 'sp',
+  ID: 'ide',
+  safetyDriverIdentification: 'identity',
+  safetyVehicleOperationMonitoring: 'operation',
+  safetyEquipmentFailureMonitoring: 'equipment',
+  adas_other: 'adas',
+  aebs: 'adas',
+}
+const LEVEL_RE = /\s+Nivel\s+(uno|dos|3)\s*$/i
+const LEVEL_OF: Record<string, 1 | 2 | 3> = { uno: 1, dos: 2, '3': 3 }
+
+for (const [code, group, es] of GENERATED_ALARMS) {
+  if (TABLE.has(code)) continue
+  let name = ALARM_NAMES_ES[code] ?? es ?? ''
+  let level: 1 | 2 | 3 | undefined
+  const m = LEVEL_RE.exec(name)
+  if (m) {
+    level = LEVEL_OF[(m[1] as string).toLowerCase()]
+    name = name.replace(LEVEL_RE, '')
+  }
+  const g = GROUP_OF[group] ?? 'other'
+  TABLE.set(code, { code, name: name.trim() || `${ALARM_GROUP_LABEL[g]} (código ${code})`, group: g, level })
+}
 
 export const ALARM_TYPES: readonly AlarmType[] = [...TABLE.values()]
 

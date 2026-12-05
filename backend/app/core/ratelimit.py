@@ -1,39 +1,40 @@
-import time
-from collections import defaultdict, deque
+import hashlib
+import unicodedata
 
 from app.core.errors import AppError
+from app.core.store import Store
 
-_PRUNE_AT = 10_000
+
+def normalize_account(account: str) -> str:
+    return unicodedata.normalize("NFKC", account).strip().casefold()
 
 
 class LoginRateLimiter:
-    def __init__(self, max_attempts: int, window_seconds: int):
-        self.max = max_attempts
+    """Ventana fija en el Store; si el Store cae, StoreUnavailable (falla cerrado)."""
+
+    def __init__(
+        self, store: Store, max_per_ip_account: int, max_per_account: int, window_seconds: int
+    ):
+        self.store = store
+        self.max_ip = max_per_ip_account
+        self.max_account = max_per_account
         self.window = window_seconds
-        self._failures: dict[str, deque[float]] = defaultdict(deque)
 
-    def _recent(self, key: str, now: float) -> deque[float]:
-        hits = self._failures[key]
-        while hits and now - hits[0] >= self.window:
-            hits.popleft()
-        return hits
+    @staticmethod
+    def keys(ip: str, account: str) -> tuple[str, str]:
+        digest = hashlib.sha256(normalize_account(account).encode()).hexdigest()[:32]
+        return f"rl:ip:{ip}:{digest}", f"rl:acc:{digest}"
 
-    def check(self, key: str) -> None:
-        now = time.monotonic()
-        hits = self._recent(key, now)
-        if len(hits) >= self.max:
-            retry = max(1, int(self.window - (now - hits[0])) + 1)
-            raise AppError(
-                429, "too_many_attempts", "Demasiados intentos. Intenta más tarde.",
-                extra={"retryAfter": retry}, headers={"Retry-After": str(retry)},
-            )
+    async def reserve(self, ip: str, account: str) -> None:
+        """Consume un intento antes de llamar al CMS (el contador es atómico en el Store)."""
+        pair, acc = self.keys(ip, account)
+        for key, limit in ((pair, self.max_ip), (acc, self.max_account)):
+            count, ttl = await self.store.incr_window(key, self.window)
+            if count > limit:
+                raise AppError(
+                    429, "too_many_attempts", "Demasiados intentos. Intenta más tarde.",
+                    extra={"retryAfter": ttl}, headers={"Retry-After": str(ttl)},
+                )
 
-    def fail(self, key: str) -> None:
-        now = time.monotonic()
-        if len(self._failures) > _PRUNE_AT:
-            for k in [k for k in self._failures if not self._recent(k, now)]:
-                del self._failures[k]
-        self._recent(key, now).append(now)
-
-    def reset(self, key: str) -> None:
-        self._failures.pop(key, None)
+    async def reset(self, ip: str, account: str) -> None:
+        await self.store.delete(*self.keys(ip, account))

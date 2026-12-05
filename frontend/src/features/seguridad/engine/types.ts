@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
+import type { CmsParams } from '../../../shared/api/cms'
 import type { Row } from '../api'
 import type { RangePreset } from '../time'
 
-export type ActionId = 'handle' | 'evidence' | 'appeal' | 'audit' | 'editAppeal' | 'ticket' | 'ticketHandle' | 'identResult'
+export type ActionId = 'handle' | 'evidence' | 'appeal' | 'audit' | 'editAppeal' | 'ticket' | 'ticketHandle' | 'ticketEdit' | 'identResult' | 'requestAttachment' | 'report'
 
 export type FilterDef =
   | { kind: 'dates'; preset?: RangePreset }
@@ -29,8 +30,10 @@ export interface ListConfig {
   columns: ColumnDef[]
   rowKey: (row: Row) => string
   rowActions?: ActionId[]
-  batch?: Array<'handle' | 'ticket'>
+  batch?: Array<'handle' | 'ticket' | 'report'>
   detail?: (row: Row) => ReactNode
+  /** Ajusta los parámetros ya armados a los nombres que usa esta consulta del CMS. */
+  mapParams?: (params: CmsParams) => CmsParams
   /** Contenido sobre la tabla calculado con las filas de la página (gráficas de resumen). */
   summary?: (rows: Row[]) => ReactNode
   pageSize?: number

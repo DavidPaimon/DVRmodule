@@ -31,6 +31,7 @@ def make_settings(**kw) -> Settings:
         "allowed_origins": ["http://front.test"],
         "max_request_body_bytes": 1000,
         "max_upstream_json_bytes": 5000,
+        "extra_allowed_actions": ["StandardVehicleAction_list"],
     }
     return Settings(_env_file=None, **{**base, **kw})
 
@@ -64,3 +65,36 @@ def logged(client, cms):
     assert r.status_code == 200
     client.headers["X-CSRF-Token"] = r.json()["csrfToken"]
     return client
+
+
+@pytest.fixture
+def make_logged(cms):
+    """Fábrica de clientes con sesión iniciada: make_logged(store=..., **settings)."""
+    clients: list[TestClient] = []
+
+    def factory(store=None, **kw) -> TestClient:
+        c = TestClient(create_app(make_settings(**kw), store), raise_server_exceptions=False)
+        c.__enter__()
+        clients.append(c)
+        mock_login(cms)
+        r = c.post("/api/auth/login", json={"account": "admin", "password": "pw"})
+        assert r.status_code == 200, r.text
+        c.headers["X-CSRF-Token"] = r.json()["csrfToken"]
+        return c
+
+    yield factory
+    for c in clients:
+        c.__exit__(None, None, None)
+
+
+@pytest.fixture
+def log_stream():
+    """Captura la salida JSON del handler de la app (pedir DESPUÉS de crear la app)."""
+    import io
+    import logging
+
+    stream = io.StringIO()
+    for handler in logging.getLogger().handlers:
+        if getattr(handler, "_dvr", False):
+            handler.setStream(stream)
+    return stream

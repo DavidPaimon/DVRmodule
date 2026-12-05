@@ -3,21 +3,33 @@ import { render } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import type { ReactElement } from 'react'
 import { MemoryRouter } from 'react-router-dom'
-import { vi } from 'vitest'
+import { beforeEach, vi } from 'vitest'
 import { queryClient } from '../../../shared/api/queryClient'
 import { ToastViewport } from '../../../shared/ui'
 import { server } from '../../../test/server'
+import { meBody } from '../../../test/utils'
+import { useAuth } from '../../auth/store'
 import type { MenuLeaf } from '../../navigation/menuMap'
 
-export const LIST = '/api/cms/StandardReportAlarmSuBiao_detail'
-export const HANDLE = '/api/cms/StandardPositionAction_saveAlarmHandle'
+export const LIST = '/api/rest/report/StandardReportAlarmSuBiao_detail.action'
+export const GW_HANDLE = '/api/gw/user/2/124'
+export const LEGACY_HANDLE = '/api/cms/StandardPositionAction_saveAlarmHandle'
+
+/** Respuestas por defecto (cuenta y frases); cada prueba puede sustituirlas con `server.use` antes de renderizar. */
+beforeEach(() => {
+  server.use(
+    http.get('/api/cms/StandardLoginAction_loadIndexCommData', () => HttpResponse.json({ result: 0, mapConfig: { userId: 7 } })),
+    http.get('/api/cms/StandardTTSAction_getLastMsg', () => HttpResponse.json({ result: 0, infos: [], listTTs: [] })),
+  )
+})
 
 export function setCsrf() {
   document.cookie = 'dvr_csrf=test; Path=/'
 }
 
-export function renderUi(ui: ReactElement) {
+export function renderUi(ui: ReactElement, opts: { privileges?: number[] } = {}) {
   setCsrf()
+  useAuth.setState({ status: 'authenticated', me: meBody({ privileges: opts.privileges ?? [158, 656] }) })
   return render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter>

@@ -1,4 +1,4 @@
-import { ACTIONS, assertOk, callCms, type CmsEnvelope, type Row } from '../api'
+import { ACTIONS, assertOk, call, type CmsEnvelope, type Row } from '../api'
 import { str } from '../rules'
 
 export interface MediaItem {
@@ -21,7 +21,7 @@ export interface Evidence extends CmsEnvelope {
 
 export async function loadEvidence(row: Row, signal?: AbortSignal): Promise<Evidence> {
   return assertOk(
-    await callCms<Evidence>(
+    await call<Evidence>(
       ACTIONS.alarmEvidence,
       { guid: str(row, 'guid'), begintime: str(row, 'bTimeStr'), alarmType: str(row, 'armType'), toMap: 2, language: 'es' },
       { post: true, signal },

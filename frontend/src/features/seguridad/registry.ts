@@ -24,9 +24,6 @@ export const ENGINE_NAMES = [
   'subiao-driverGrade-report',
   'subiao-vehicleGrade-report',
   'subiao-companyGrade-report',
-  'daily_rpt',
-  'weekly_rpt',
-  'monthly_rpt',
 ]
 
 const entries: FeatureEntry[] = [
@@ -34,6 +31,7 @@ const entries: FeatureEntry[] = [
   { names: ENGINE_NAMES, component: lazy(() => import('./screens/EngineScreen')) },
   { names: ['subiao-vehicleRiskPortrait', 'subiao-driverRiskPortrait', 'subiao-corporateRiskPortrait'], component: lazy(() => import('./screens/PortraitScreen')) },
   { names: ['subiao-companyConReport', 'subiao-companySafetyReport', 'subiao-vehicleSafetyReport', 'subiao-companyComplexReport'], component: lazy(() => import('./screens/SafetyReportScreen')) },
+  { names: ['daily_rpt', 'weekly_rpt', 'monthly_rpt'], component: lazy(() => import('./screens/CustomReportScreen')) },
   { names: ['subiao-gradeStandard'], component: lazy(() => import('./screens/GradeStandardScreen')) },
 ]
 

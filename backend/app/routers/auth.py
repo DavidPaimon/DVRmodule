@@ -1,4 +1,3 @@
-import hashlib
 import json
 import logging
 import secrets
@@ -8,15 +7,19 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, Field, StringConstraints
 
+from app.core.clientip import client_ip
 from app.core.cms_client import CmsClient, check_result, extract_jsessionid
-from app.core.crypto import cms_decrypt
+from app.core.crypto import cms_decrypt, csrf_token
 from app.core.errors import AppError
 from app.core.session import (
     Session,
     clear_session_cookies,
     get_session,
+    read_session,
+    revoke,
     set_session_cookies,
 )
+from app.core.store import StoreUnavailable
 
 router = APIRouter(prefix="/auth")
 SessionDep = Depends(get_session)
@@ -34,8 +37,8 @@ class LoginIn(BaseModel):
 async def login(body: LoginIn, request: Request, response: Response) -> dict[str, str]:
     state = request.app.state
     cms: CmsClient = state.cms
-    key = f"{request.client.host if request.client else '-'}|{body.account.lower()}"
-    state.limiter.check(key)
+    ip = client_ip(request)
+    await state.limiter.reserve(ip, body.account)
 
     auth = await cms.call_json(
         "POST", "StandardApiAction_login",
@@ -43,7 +46,6 @@ async def login(body: LoginIn, request: Request, response: Response) -> dict[str
     )
     result = auth.get("result") if isinstance(auth, dict) else None
     if result != 0:
-        state.limiter.fail(key)
         raise AppError(401, "invalid_credentials", "Cuenta o contraseña incorrectas.")
     jsession = auth.get("jsession")
     if not isinstance(jsession, str) or not jsession:
@@ -57,19 +59,28 @@ async def login(body: LoginIn, request: Request, response: Response) -> dict[str
     if not cookie:
         raise AppError(502, "upstream_invalid_response", "Respuesta inválida del CMS.")
 
-    state.limiter.reset(key)
-    exp = int(time.time()) + state.settings.session_ttl_seconds
-    session = Session(account=body.account, jsession=jsession, cookie=cookie, exp=exp)
-    csrf = secrets.token_urlsafe(32)
+    await state.limiter.reset(ip, body.account)
+    now = int(time.time())
+    exp = now + state.settings.session_ttl_seconds
+    session = Session(
+        sid=secrets.token_urlsafe(16), account=body.account, jsession=jsession, cookie=cookie,
+        exp=exp, idle_exp=min(now + state.settings.session_idle_seconds, exp),
+    )
+    csrf = csrf_token(state.settings.session_secret, session.sid)
     set_session_cookies(response, state.settings, state.fernet, session, csrf)
     log.info("login ok account=%s", body.account)
-    return {"account": body.account, "csrfToken": csrf}
+    return {"account": body.account, "csrfToken": csrf, "csrfCookie": state.settings.csrf_cookie}
 
 
 @router.post("/logout", status_code=204)
 async def logout(request: Request) -> Response:
+    state = request.app.state
+    session = await read_session(request)
+    if session:
+        # Sin logout upstream: el jsession es compartido por cuenta y tumbaría a otros clientes.
+        await revoke(state, session)
     response = Response(status_code=204)
-    clear_session_cookies(response, request.app.state.settings)
+    clear_session_cookies(response, state.settings)
     return response
 
 
@@ -127,14 +138,16 @@ async def _build_me(cms: CmsClient, session: Session) -> dict[str, Any]:
 @router.get("/me")
 async def me(request: Request, session: Session = SessionDep) -> dict[str, Any]:
     state = request.app.state
-    ident = f"{session.account}|{session.jsession}|{session.cookie}"
-    key = hashlib.sha256(ident.encode()).hexdigest()
-    now = time.monotonic()
-    hit = state.me_cache.get(key)
-    if hit and hit[0] > now:
-        return hit[1]
+    key = f"me:{session.sid}"
+    try:
+        cached = await state.store.get(key)
+    except StoreUnavailable:
+        cached = None
+    if cached:
+        return json.loads(cached)
     payload = await _build_me(state.cms, session)
-    for k in [k for k, v in state.me_cache.items() if v[0] <= now]:
-        del state.me_cache[k]
-    state.me_cache[key] = (now + state.settings.me_cache_ttl_seconds, payload)
+    try:
+        await state.store.set(key, json.dumps(payload), state.settings.me_cache_ttl_seconds)
+    except StoreUnavailable:
+        pass
     return payload

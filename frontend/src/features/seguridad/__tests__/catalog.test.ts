@@ -46,8 +46,10 @@ describe('reglas de negocio de alarmas', () => {
     expect(canTicket({ handleStatus: 0 })).toBe(true)
     expect(canTicket({ handleStatus: 5 })).toBe(false)
     expect(canTicket({ isGenerateTicket: 1 })).toBe(false)
-    expect(ticketProblem([{ vehiIdno: 'A' }, { vehiIdno: 'B' }])).toMatch(/una sola placa/)
-    expect(ticketProblem([{ vehiIdno: 'A' }, { vehiIdno: 'A' }])).toBeUndefined()
+    expect(ticketProblem([{ vehiId: 1 }, { vehiId: 2 }])).toMatch(/una sola placa/)
+    expect(ticketProblem([{ vehiId: 1 }, { vehiId: 1 }])).toBeUndefined()
+    expect(ticketProblem([{ vehiId: 1, isGenerateTicket: 1 }])).toMatch(/ya tiene ticket/)
+    expect(ticketProblem([{ vehiId: 1, handleStatus: 5 }])).toMatch(/falsos positivos/)
   })
   it('auditoría y edición por estado; texto de manejo con motivo traducido', () => {
     expect(canAudit({ approvalStatus: 2 })).toBe(true)
@@ -55,6 +57,20 @@ describe('reglas de negocio de alarmas', () => {
     expect(canEditAppeal({ approvalStatus: 1 })).toBe(true)
     expect(handleText({ handleStatus: 5, handleContent: '5&badweather' })).toBe('Mal clima')
     expect(handleText({ handleStatus: 8, handleContent: '8&Revisado' })).toBe('Revisado')
+  })
+})
+
+describe('catálogo completo por código', () => {
+  it('ningún tipo se llama «Alarma tipo N», ni marcador del CMS, ni texto en chino', () => {
+    const bad = ALARM_TYPES.filter((t) => !t.name || /^Alarma tipo \d+$/.test(t.name) || /alarm_name|[\u4e00-\u9fff]/.test(t.name))
+    expect(bad.map((t) => t.code)).toEqual([])
+    expect(ALARM_TYPES.length).toBeGreaterThan(400)
+  })
+  it('traduce los códigos que solo existían en inglés', () => {
+    expect(alarmLabel(1400)).toBe('Vuelco por colisión (nivel 1)')
+    expect(alarmLabel(1403)).toBe('Peatones en intersección sin ceder (nivel 2)')
+    expect(alarmName(1416)).toBe('Entrada o salida IO 1')
+    expect(alarmLabel(1602)).toBe('Radar frontal (nivel 3)')
   })
 })
 

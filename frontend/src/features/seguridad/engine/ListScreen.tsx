@@ -5,7 +5,8 @@ import { Button, Dialog, Drawer, PageHeader } from '../../../shared/ui'
 import { useMediaQuery } from '../../../shared/lib/useMediaQuery'
 import { errorText, fetchList, type Row } from '../api'
 import { ActionHost, type ActiveAction } from '../flows/ActionHost'
-import { canHandle, canTicket } from '../rules'
+import { usePerms } from '../identity'
+import { canHandle, str, ticketProblem } from '../rules'
 import { toast } from '../../../shared/ui'
 import { ACTION_META } from './actions'
 import { FilterForm } from './FilterForm'
@@ -14,7 +15,8 @@ import { ServerTable } from './ServerTable'
 import type { ColumnDef, ListConfig } from './types'
 
 function DetailBody({ cfg, row, onAction }: { cfg: ListConfig; row: Row; onAction: (id: NonNullable<ListConfig['rowActions']>[number]) => void }) {
-  const actions = cfg.rowActions ?? []
+  const perms = usePerms()
+  const actions = (cfg.rowActions ?? []).filter((a) => (a === 'appeal' ? perms.appeal : a === 'handle' || a === 'report' ? perms.handle : true))
   const blocked = actions.filter((a) => !ACTION_META[a].enabled(row))
   return (
     <div className="flex flex-col gap-4">
@@ -66,7 +68,10 @@ export function ListScreen({ cfg, intro }: ListScreenProps) {
   const [action, setAction] = useState<ActiveAction>()
   const [picked, setPicked] = useState<Map<string, Row>>(new Map())
 
-  const params = useMemo(() => buildParams(cfg.filters, applied), [cfg.filters, applied])
+  const params = useMemo(() => {
+    const p = buildParams(cfg.filters, applied)
+    return cfg.mapParams ? cfg.mapParams(p) : p
+  }, [cfg, applied])
   const query = useQuery({
     queryKey: ['seg', 'list', cfg.id, params, page],
     queryFn: ({ signal }) => fetchList(cfg.action, { ...cfg.fixedParams, ...params }, page, size, signal),
@@ -98,7 +103,8 @@ export function ListScreen({ cfg, intro }: ListScreenProps) {
     void qc.invalidateQueries({ queryKey: ['seg'] })
   }, [qc])
 
-  const batch = cfg.batch ?? []
+  const perms = usePerms()
+  const batch = (cfg.batch ?? []).filter((b) => (b === 'handle' || b === 'report' ? perms.handle : true))
   const key = cfg.rowKey
   const toggle = (k: string) =>
     setPicked((m) => {
@@ -120,13 +126,18 @@ export function ListScreen({ cfg, intro }: ListScreenProps) {
       return n
     })
 
-  const runBatch = (id: 'handle' | 'ticket') => {
+  const runBatch = (id: 'handle' | 'ticket' | 'report') => {
     const rows = [...picked.values()]
-    const usable = id === 'handle' ? rows.filter(canHandle) : rows
-    if (id === 'ticket' && rows.some((r) => !canTicket(r))) {
-      toast.error('Hay alarmas que no pueden generar ticket (falsos positivos o con ticket previo). Quítalas de la selección.')
+    if (id === 'ticket') {
+      const problem = ticketProblem(rows)
+      if (problem) {
+        toast.error(problem)
+        return
+      }
+      setAction({ id, rows })
       return
     }
+    const usable = id === 'handle' ? rows.filter(canHandle) : rows
     if (usable.length === 0) {
       toast.error('Ninguna de las alarmas seleccionadas se puede manejar: ya fueron procesadas o tienen una apelación en curso.')
       return
@@ -202,6 +213,11 @@ export function ListScreen({ cfg, intro }: ListScreenProps) {
             {picked.size} {picked.size === 1 ? 'seleccionada' : 'seleccionadas'}
           </span>
           {batch.includes('handle') && <Button onClick={() => runBatch('handle')}>Manejar seleccionadas ({picked.size})</Button>}
+          {batch.includes('report') && (
+            <Button variant="secondary" onClick={() => runBatch('report')}>
+              Procesar reporte ({picked.size})
+            </Button>
+          )}
           {batch.includes('ticket') && (
             <Button variant="secondary" onClick={() => runBatch('ticket')}>
               Generar ticket ({picked.size})
@@ -236,7 +252,7 @@ export function ListScreen({ cfg, intro }: ListScreenProps) {
         </Dialog>
       )}
 
-      {action && <ActionHost action={action} onClose={() => setAction(undefined)} onDone={refresh} onOpen={setAction} />}
+      {action && <ActionHost action={action} context={{ begintime: str(params, 'begintime'), endtime: str(params, 'endtime'), type: str(params, 'type') || undefined }} onClose={() => setAction(undefined)} onDone={refresh} onOpen={setAction} />}
     </div>
   )
 }

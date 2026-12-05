@@ -1,55 +1,72 @@
 import { ApiError } from '../../shared/api/ApiError'
 import { readCsrfToken, request } from '../../shared/api/client'
 import { cms, type CmsParams } from '../../shared/api/cms'
-
-/** Acciones del CMS que usa esta feature. Las que no estén en allowed_actions.txt van a docs/acciones-pendientes-seguridad.txt. */
-export const ACTIONS = {
-  alarmList: 'StandardReportAlarmSuBiao_detail',
-  alarmEvidence: 'StandardReportAlarmSuBiao_alarmEvidence',
-  driverDetail: 'StandardReportAlarmSuBiao_driverDetail',
-  mediaGallery: 'StandardReportMediaAction_performanceReportPhotoListSafe',
-  saveAlarmHandle: 'StandardPositionAction_saveAlarmHandle',
-  appealList: 'StandardAlarmAppeal_loadAppealPage',
-  appealSave: 'StandardAlarmAppeal_save',
-  appealAudit: 'StandardAlarmAppeal_audit',
-  ticketList: 'StandardReportTicketHandleAction_loadTickePage',
-  ticketRelation: 'StandardReportTicketHandleAction_loadTickeRelationPage',
-  ticketExists: 'StandardReportTicketHandleAction_judgmentTicketExist',
-  ticketGenerate: 'StandardReportTicketHandleAction_generateTicket',
-  ticketHandle: 'StandardReportTicketHandleAction_handleTicket',
-  unalarmedMileage: 'StandardLastSafetyAlarm_list',
-  companyArm: 'StandardReportAlarmSuBiao_getCompanyArmAnalyze',
-  vehicleArm: 'StandardReportAlarmSuBiao_getVehicleArmAnalyze',
-  driverArm: 'StandardReportAlarmSuBiao_getDriverArmAnalyze',
-  vehicleTypeArm: 'StandardChuanBiaoVehicleTypeAlarm_list',
-  vehicleScore: 'StandardReportAlarmSuBiao_getVehicleScore',
-  driverScore: 'StandardReportAlarmSuBiao_getDriverScore',
-  companyPortrait: 'StandardReportAlarmSuBiao_getCompanyPortrait',
-  driverGrade: 'StandardReportAlarmSuBiao_getDriverGrade',
-  gradeStandard: 'StandardReportAlarmSuBiao_getGradeStandard',
-  saveGradeStandard: 'StandardReportAlarmSuBiao_saveGradeStandard',
-  companyReport: 'StandardReportAlarmSuBiao_getCompanySafetyReportEx',
-  companyConReport: 'StandardReportAlarmSuBiao_getCompanyReportEx',
-  vehicleReport: 'StandardReportAlarmSuBiao_getVehiSafetyReportEx',
-  companyComplexReport: 'StandardReportAlarmSuBiao_getCompanyComplexReportEx',
-} as const
-
-const ACTION_RE = /^[A-Za-z]+Action_[A-Za-z0-9_]+$/
-
-type CallOpts = { post?: boolean; body?: unknown; signal?: AbortSignal }
+import { rest } from '../../shared/api/rest'
 
 /**
- * `cms()` solo acepta `*Action_*`; los informes de seguridad activa del CMS se llaman `Standard…SuBiao_*`.
- * Hasta que la pasarela admita ese patrón se llama a la misma ruta `/api/cms/{acción}` sin la validación local.
+ * Endpoints del CMS. Los que llevan «/» son REST (`rest()` → `/api/rest/...`); el resto son acciones `*Action_*` (`cms()`).
+ * Rutas verificadas contra `.analysis/mirror_auth` (JS de cada pantalla).
  */
-export function callCms<T = CmsEnvelope>(action: string, params?: CmsParams, opts: CallOpts = {}): Promise<T> {
-  if (ACTION_RE.test(action)) return cms<T>(action, params, opts)
+export const ACTIONS = {
+  // Listas y evidencia (REST)
+  alarmList: 'report/StandardReportAlarmSuBiao_detail.action',
+  alarmEvidence: 'report/StandardReportAlarmSuBiao_alarmEvidence.action',
+  driverDetail: 'report/StandardReportAlarmSuBiao_driverDetail.action',
+  companyArm: 'report/StandardReportAlarmSuBiao_getCompanyArmAnalyze.action',
+  vehicleArm: 'report/StandardReportAlarmSuBiao_getVehicleArmAnalyze.action',
+  driverArm: 'report/StandardReportAlarmSuBiao_getDriverArmAnalyze.action',
+  vehicleTypeArm: 'report/ChuanBiaoVehicleTypeAlarmController/list',
+  vehicleScore: 'report/StandardReportAlarmSuBiao_getVehicleScore.action',
+  driverScore: 'report/StandardReportAlarmSuBiao_getDriverScore.action',
+  companyPortrait: 'report/StandardReportAlarmSuBiao_getCompanyPortrait.action',
+  driverGrade: 'report/StandardReportAlarmSuBiao_getDriverGrade.action',
+  gradeStandard: 'report/StandardReportAlarmSuBiao_getGradeStandard.action',
+  saveGradeStandard: 'report/StandardReportAlarmSuBiao_saveGradeStandard.action',
+  companyReport: 'report/StandardReportAlarmSuBiao_getCompanySafetyReportEx.action',
+  companyConReport: 'report/StandardReportAlarmSuBiao_getCompanyReportEx.action',
+  vehicleReport: 'report/StandardReportAlarmSuBiao_getVehiSafetyReportEx.action',
+  companyComplexReport: 'report/StandardReportAlarmSuBiao_getCompanyComplexReportEx.action',
+  userKeyAlarm: 'report/StandardReportAlarmSuBiao_getUserKeyAlarm.action',
+  unalarmedMileage: 'LastSafetyAlarm/list',
+  // Apelaciones (REST)
+  appealList: 'report/alarm_appeal/loadAppealPage',
+  appealById: 'report/alarm_appeal/getAlarmAppealById',
+  appealByGuid: 'report/alarm_appeal/getAlarmAppealByGuid',
+  appealByGuidStr: 'report/alarm_appeal/getAlarmAppealByGuidStr',
+  appealMerge: 'report/alarm_appeal/merge',
+  appealSecond: 'report/alarm_appeal/saveSecondAppeal',
+  appealAudit: 'report/alarm_appeal/audit',
+  // Informes personalizados (REST)
+  rptTasks: 'report/netSafeRpt/queryReportTask',
+  rptQuery: 'report/netSafeRpt/queryDailyRpt',
+  rptCreate: 'report/netSafeRpt/createDailyRpt',
+  rptDownload: 'report/netSafeRpt/download',
+  // Acciones `.action` (cms)
+  mediaGallery: 'StandardReportMediaAction_performanceReportPhotoListSafe',
+  saveAlarmHandle: 'StandardPositionAction_saveAlarmHandle',
+  processingReport: 'StandardReportAlarmAction_rocessingReport',
+  uploadHandleFile: 'StandardReportAlarmAction_uploadAlarmHandlingFileuq',
+  ttsLast: 'StandardTTSAction_getLastMsg',
+  ttsAdd: 'StandardTTSAction_addFixedTtsInfo',
+  ttsDel: 'StandardTTSAction_delFixedTtsInfo',
+  ticketList: 'StandardReportTicketHandleAction_loadTickePage',
+  ticketRelation: 'StandardReportTicketHandleAction_loadTickeRelationPage',
+  ticketGenerate: 'StandardReportTicketHandleAction_generateTicket',
+  ticketHandleUpload: 'StandardReportTicketHandleAction_ticketHandleUpload',
+  indexData: 'StandardLoginAction_loadIndexCommData',
+  uploadAttach: 'WebuploaderAction_ajaxAttachAllFileUploadEx',
+  uploadTicketImg: 'WebuploaderAction_uploadImgV1Ex',
+} as const
+
+type CallOpts = { post?: boolean; body?: unknown; signal?: AbortSignal; query?: CmsParams }
+
+/** Despacha a `rest()` (ruta con «/») o `cms()` (acción). GET con `params` en query; con `post`/`body` va por POST. */
+export function call<T = CmsEnvelope>(endpoint: string, params?: CmsParams, opts: CallOpts = {}): Promise<T> {
   const post = opts.post || opts.body !== undefined
-  return request<T>(`/api/cms/${action}`, {
-    method: post ? 'POST' : 'GET',
-    signal: opts.signal,
-    ...(post ? { body: opts.body ?? params } : { query: params }),
-  })
+  // Acciones que reciben parte en la URL y parte en el cuerpo (p. ej. `?tickteId=` + `{}`): `cms()` no lo permite.
+  if (opts.query && !endpoint.includes('/')) return request<T>(`/api/cms/${endpoint}`, { method: 'POST', query: opts.query, body: opts.body ?? {}, signal: opts.signal })
+  if (endpoint.includes('/')) return post ? rest<T>(endpoint, undefined, opts.body ?? params ?? {}) : rest<T>(endpoint, params)
+  return cms<T>(endpoint, params, opts)
 }
 
 export interface CmsEnvelope {
@@ -89,7 +106,7 @@ export interface ListPage {
 }
 
 export async function fetchList(action: string, params: CmsParams, page: number, size: number, signal?: AbortSignal): Promise<ListPage> {
-  const data = assertOk(await callCms<ListResponse>(action, { ...params, currentPage: page, pageRecords: size }, { post: true, signal }))
+  const data = assertOk(await call<ListResponse>(action, { ...params, currentPage: page, pageRecords: size }, { post: true, signal }))
   const rows = data.infos ?? []
   const p = data.pagination
   return {

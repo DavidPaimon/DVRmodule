@@ -1,3 +1,4 @@
+import type { CmsParams } from '../../../shared/api/cms'
 import type { Row } from '../api'
 import { ACTIONS } from '../api'
 import { alarmName, EVIDENCE_CATEGORY, codesOfGroup, typeParam } from '../alarmTypes'
@@ -6,6 +7,7 @@ import { APPEAL_STATUS, handleText, num, speedText, str, wayLabel } from '../rul
 import { formatDateTime } from '../time'
 import { BarBlock } from './ChartBlocks'
 import { appealStatusCell, dash, durationText, handleStatusCell, levelText, startTime, typeText } from './cells'
+import { AppealInfo } from '../flows/AppealDialogs'
 import { MediaPreview, Thumb, TicketAlarms } from './details'
 
 const plateFilter: FilterDef = { kind: 'text', key: 'vehiIdnos', label: 'Placas', placeholder: 'Vacío = todas; varias separadas por coma', emptyValue: '*' }
@@ -150,16 +152,6 @@ const gradeConfig = (id: string, title: string, objectType: number | undefined, 
   rowKey: (r) => str(r, nameKey) + str(r, 'index'),
 })
 
-const periodConfig = (id: string, title: string, preset: 'today' | 'week' | 'month'): ListConfig => ({
-  ...alarmBase,
-  id,
-  title,
-  description: 'Alarmas del periodo con su estado de manejo.',
-  filters: [{ kind: 'dates', preset }, plateFilter, { kind: 'alarmGroup' }, handleFilter],
-  fixedParams: { isTicket: 'Y' },
-  rowActions: ['evidence'],
-})
-
 const driverFilters: FilterDef[] = [
   { kind: 'dates' },
   plateFilter,
@@ -175,6 +167,18 @@ const driverFilters: FilterDef[] = [
     ],
   },
 ]
+
+const ticketFilters: FilterDef[] = [
+  { kind: 'dates', preset: 'month' },
+  { kind: 'text', key: 'ticketCode', label: 'Código del ticket' },
+  { kind: 'text', key: 'vehino', label: 'Placa' },
+]
+
+/** `loadTickePage` filtra por fechas del ticket y por un JSON con código y placa. */
+const ticketParams = (p: CmsParams): CmsParams => {
+  const { begintime, endtime, ticketCode, vehino, ...rest } = p
+  return { ...rest, ticketTimeStart: begintime, ticketTimeEnd: endtime, json: JSON.stringify({ id: ticketCode ?? '', vehiIdno: vehino ?? '' }) }
+}
 
 const ticketCols = [
   col('code', 'Código', (r) => dash(r.id), { primary: true, priority: true }),
@@ -193,8 +197,8 @@ export const CONFIGS: Record<string, ListConfig> = {
     title: 'Atención de alarmas de seguridad activa',
     description: 'Revisa la evidencia, maneja la alarma, apela o genera un ticket. Marca varias para manejarlas juntas.',
     fixedParams: { objectType: 7, isTicket: 'Y' },
-    rowActions: ['evidence', 'handle', 'appeal', 'ticket'],
-    batch: ['handle', 'ticket'],
+    rowActions: ['evidence', 'handle', 'requestAttachment', 'appeal', 'ticket'],
+    batch: ['handle', 'ticket', 'report'],
   },
   safeAlarmAppeal: {
     id: 'safeAlarmAppeal',
@@ -207,6 +211,7 @@ export const CONFIGS: Record<string, ListConfig> = {
     rowKey: (r) => str(r, 'id') || guidKey(r),
     rowTitle: plateTitle,
     rowActions: ['evidence', 'editAppeal'],
+    detail: (r) => <AppealInfo row={r} />,
   },
   safeAlarmAppealAudit: {
     id: 'safeAlarmAppealAudit',
@@ -219,6 +224,7 @@ export const CONFIGS: Record<string, ListConfig> = {
     rowKey: (r) => str(r, 'id') || guidKey(r),
     rowTitle: plateTitle,
     rowActions: ['audit', 'evidence'],
+    detail: (r) => <AppealInfo row={r} />,
   },
   alarmFalsePositiveQuery: {
     ...alarmBase,
@@ -236,11 +242,12 @@ export const CONFIGS: Record<string, ListConfig> = {
     description: 'Un ticket agrupa las alarmas de una misma placa.',
     action: ACTIONS.ticketList,
     fixedParams: { type: 'handle' },
-    filters: [{ kind: 'dates', preset: 'month' }, plateFilter],
+    filters: ticketFilters,
+    mapParams: ticketParams,
     columns: [...ticketCols, col('state', 'Estado', (r) => (num(r, 'handle') === 1 ? 'Resuelto' : 'Sin resolver'), { priority: true })],
     rowKey: (r) => str(r, 'id'),
     rowTitle: (r) => `Ticket ${str(r, 'id')} · ${str(r, 'vehiIdno')}`,
-    rowActions: ['ticketHandle'],
+    rowActions: ['ticketHandle', 'ticketEdit'],
     detail: (r) => <TicketAlarms row={r} />,
   },
   ticketFile: {
@@ -249,7 +256,8 @@ export const CONFIGS: Record<string, ListConfig> = {
     description: 'Consulta de tickets ya cerrados.',
     action: ACTIONS.ticketList,
     fixedParams: { type: 'file' },
-    filters: [{ kind: 'dates', preset: 'month' }, plateFilter],
+    filters: ticketFilters,
+    mapParams: ticketParams,
     columns: [...ticketCols, col('by', 'Resuelto por', (r) => dash(r.handleUserName)), col('hat', 'Fecha de resolución', (r) => formatDateTime(r.handleTime))],
     rowKey: (r) => str(r, 'id'),
     rowTitle: (r) => `Ticket ${str(r, 'id')} · ${str(r, 'vehiIdno')}`,
@@ -346,9 +354,6 @@ export const CONFIGS: Record<string, ListConfig> = {
   'subiao-driverGrade-report': gradeConfig('subiao-driverGrade-report', 'Calificación del conductor', undefined, 'driverName', 'Conductor'),
   'subiao-vehicleGrade-report': gradeConfig('subiao-vehicleGrade-report', 'Calificación del vehículo', 1, 'vehiIdno', 'Placa'),
   'subiao-companyGrade-report': gradeConfig('subiao-companyGrade-report', 'Calificación de la empresa', 2, 'companyName', 'Empresa'),
-  daily_rpt: periodConfig('daily_rpt', 'Informe diario personalizado', 'today'),
-  weekly_rpt: periodConfig('weekly_rpt', 'Informe semanal personalizado', 'week'),
-  monthly_rpt: periodConfig('monthly_rpt', 'Informe mensual personalizado', 'month'),
   'drivingBehavior-unknow': {
     ...alarmBase,
     id: 'drivingBehavior-unknow',

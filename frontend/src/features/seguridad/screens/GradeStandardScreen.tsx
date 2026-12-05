@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button, ErrorState, PageHeader, Skeleton, toast } from '../../../shared/ui'
-import { ACTIONS, assertOk, callCms, errorText, type CmsEnvelope, type Row } from '../api'
+import { ACTIONS, assertOk, call, errorText, type CmsEnvelope, type Row } from '../api'
 import { alarmLabel } from '../alarmTypes'
 import { errorMessage } from '../flows/errors'
 import { num, str } from '../rules'
@@ -13,7 +13,7 @@ export default function GradeStandardScreen() {
   const qc = useQueryClient()
   const q = useQuery({
     queryKey: ['seg', 'grade-standard'],
-    queryFn: async ({ signal }) => (assertOk(await callCms<CmsEnvelope & { infos?: Row[] }>(ACTIONS.gradeStandard, undefined, { signal })).infos ?? []),
+    queryFn: async ({ signal }) => (assertOk(await call<CmsEnvelope & { infos?: Row[] }>(ACTIONS.gradeStandard, undefined, { signal })).infos ?? []),
   })
   const rows = useMemo(() => q.data ?? [], [q.data])
   const [edits, setEdits] = useState<Record<string, string>>({})
@@ -41,7 +41,7 @@ export default function GradeStandardScreen() {
     setError(undefined)
     try {
       const payload = rows.map((r) => ({ id: r.id, parentId: r.parentId, armType: r.armType, deduction: edits[str(r, 'id')] !== undefined ? Number(edits[str(r, 'id')]) : r.deduction, weights: r.weights }))
-      assertOk(await callCms(ACTIONS.saveGradeStandard, undefined, { body: { gradeStandards: JSON.stringify(payload) } }))
+      assertOk(await call(ACTIONS.saveGradeStandard, undefined, { body: { gradeStandards: JSON.stringify(payload) } }))
       toast.success(`Norma de calificación guardada: ${Object.keys(edits).length} deducciones cambiadas.`)
       setEdits({})
       await qc.invalidateQueries({ queryKey: ['seg', 'grade-standard'] })

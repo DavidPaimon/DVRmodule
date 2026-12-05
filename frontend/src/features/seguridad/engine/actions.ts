@@ -1,4 +1,5 @@
 import type { Row } from '../api'
+import { canRequestAttachment } from '../flows/alarmList'
 import { appealBlockReason, canAppeal, canAudit, canEditAppeal, canHandle, canTicket, isFalsePositive, num } from '../rules'
 import type { ActionId } from './types'
 
@@ -21,5 +22,8 @@ export const ACTION_META: Record<ActionId, Meta> = {
   editAppeal: { label: 'Corregir apelación', enabled: canEditAppeal, why: () => 'solo se corrigen apelaciones devueltas' },
   ticket: { label: 'Generar ticket', enabled: canTicket, why: (r) => (isFalsePositive(r) ? 'los falsos positivos no generan ticket' : 'ya tiene ticket') },
   ticketHandle: { label: 'Manejar ticket', enabled: (r) => num(r, 'handle') !== 1, why: () => 'ya está resuelto' },
+  ticketEdit: { label: 'Corregir ticket', enabled: () => true, why: () => '' },
+  requestAttachment: { label: 'Pedir adjunto al equipo', enabled: canRequestAttachment, why: () => 'necesita adjuntos subidos y un código de adjunto del equipo' },
+  report: { label: 'Procesar reporte', enabled: () => true, why: () => '' },
   identResult: { label: 'Marcar resultado', enabled: () => true, why: () => '' },
 }

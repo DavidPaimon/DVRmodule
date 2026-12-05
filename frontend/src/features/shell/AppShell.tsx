@@ -22,19 +22,19 @@ function SectionLink({ s, collapsed, bottom, onClick }: { s: Section; collapsed?
       to={sectionPath(s.id)}
       end={s.id === 'inicio'}
       onClick={onClick}
-      aria-label={collapsed ? s.label : undefined}
+      aria-label={collapsed || bottom ? s.label : undefined}
       title={collapsed ? s.label : undefined}
       className={({ isActive }) =>
         cn(
           'flex items-center rounded text-sm',
-          bottom ? 'min-h-[56px] flex-1 flex-col justify-center gap-0.5 px-1 text-xs' : 'min-h-touch gap-3 px-3',
+          bottom ? 'min-h-[56px] min-w-0 flex-1 flex-col justify-center gap-0.5 px-1 text-xs' : 'min-h-touch gap-3 px-3',
           collapsed && 'justify-center',
           isActive ? 'bg-subtle font-semibold text-fg' : 'text-muted hover:bg-subtle hover:text-fg',
         )
       }
     >
       <Icon aria-hidden className="h-5 w-5 shrink-0" />
-      {!collapsed && <span className={cn(bottom && 'max-w-full truncate')}>{s.label}</span>}
+      {!collapsed && <span className={cn(bottom && 'max-w-full truncate')}>{bottom ? s.short : s.label}</span>}
     </NavLink>
   )
 }
@@ -108,7 +108,7 @@ export function AppShell() {
           <UserMenu />
         </header>
 
-        <main className="min-w-0 flex-1 px-4 py-6 pb-24 md:px-8 md:pb-8">
+        <main className="min-w-0 max-w-full flex-1 overflow-x-hidden px-4 py-6 pb-24 md:px-8 md:pb-8">
           {sections.length === 0 ? (
             <EmptyState
               icon={<Inbox className="h-8 w-8" />}
@@ -137,7 +137,7 @@ export function AppShell() {
             <button
               type="button"
               onClick={() => setMore(true)}
-              className="flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 rounded px-1 text-xs text-muted hover:bg-subtle"
+              className="flex min-h-[56px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded px-1 text-xs text-muted hover:bg-subtle"
             >
               <Menu aria-hidden className="h-5 w-5" />
               Más

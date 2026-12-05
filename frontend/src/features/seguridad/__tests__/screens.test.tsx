@@ -2,8 +2,6 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useAuth } from '../../auth/store'
-import { meBody } from '../../../test/utils'
 import { server } from '../../../test/server'
 import { EvidenceViewer } from '../flows/EvidenceViewer'
 import { mediaUrl } from '../api'
@@ -15,7 +13,7 @@ import { ListScreen } from '../engine/ListScreen'
 import { CONFIGS } from '../screens/configs'
 import { alarm, desktopViewport, leaf, LIST, mockList, renderUi } from './harness'
 
-const EVIDENCE = '/api/cms/StandardReportAlarmSuBiao_alarmEvidence'
+const EVIDENCE = '/api/rest/report/StandardReportAlarmSuBiao_alarmEvidence.action'
 
 beforeEach(() => desktopViewport())
 afterEach(() => vi.restoreAllMocks())
@@ -83,7 +81,7 @@ describe('visor de evidencia', () => {
 })
 
 describe('retratos', () => {
-  const SCORE = '/api/cms/StandardReportAlarmSuBiao_getVehicleScore'
+  const SCORE = '/api/rest/report/StandardReportAlarmSuBiao_getVehicleScore.action'
   const infos = {
     result: 0,
     infos: {
@@ -129,7 +127,7 @@ describe('retratos', () => {
   })
 
   it('sin datos y sin permiso', async () => {
-    server.use(http.get('/api/cms/StandardReportAlarmSuBiao_getDriverScore', () => HttpResponse.json({ result: 10001 })))
+    server.use(http.get('/api/rest/report/StandardReportAlarmSuBiao_getDriverScore.action', () => HttpResponse.json({ result: 10001 })))
     const user = userEvent.setup()
     renderUi(<PortraitScreen leaf={leaf('subiao-driverRiskPortrait')} />)
     await user.type(screen.getByLabelText('ID del conductor'), '1')
@@ -140,8 +138,8 @@ describe('retratos', () => {
 })
 
 describe('norma de calificación', () => {
-  const GET = '/api/cms/StandardReportAlarmSuBiao_getGradeStandard'
-  const SAVE = '/api/cms/StandardReportAlarmSuBiao_saveGradeStandard'
+  const GET = '/api/rest/report/StandardReportAlarmSuBiao_getGradeStandard.action'
+  const SAVE = '/api/rest/report/StandardReportAlarmSuBiao_saveGradeStandard.action'
   const rows = [
     { id: 1, armType: 706, parentId: 1, deduction: 2, weights: 24 },
     { id: 2, armType: 720, parentId: 3, deduction: 0.5, weights: 22 },
@@ -195,7 +193,7 @@ describe('informes de seguridad', () => {
   it('genera el informe por empresa y muestra la tabla', async () => {
     const calls: URL[] = []
     server.use(
-      http.get('/api/cms/StandardReportAlarmSuBiao_getCompanySafetyReportEx', ({ request }) => (
+      http.get('/api/rest/report/StandardReportAlarmSuBiao_getCompanySafetyReportEx.action', ({ request }) => (
         calls.push(new URL(request.url)),
         HttpResponse.json({ result: 0, infos: { alarmList: [{ armType: 618, count: 4, handleCount: 3, huanbi: '+10%' }, { armType: 721, count: 2, handleCount: 2, huanbi: '-5%' }] } })
       )),
@@ -213,7 +211,7 @@ describe('informes de seguridad', () => {
   })
 
   it('vacío', async () => {
-    server.use(http.get('/api/cms/StandardReportAlarmSuBiao_getVehiSafetyReportEx', () => HttpResponse.json({ result: 0, infos: {} })))
+    server.use(http.get('/api/rest/report/StandardReportAlarmSuBiao_getVehiSafetyReportEx.action', () => HttpResponse.json({ result: 0, infos: {} })))
     const user = userEvent.setup()
     renderUi(<SafetyReportScreen leaf={leaf('subiao-vehicleSafetyReport')} />)
     await user.type(screen.getByLabelText('ID del vehículo'), '7')
@@ -224,7 +222,7 @@ describe('informes de seguridad', () => {
 
 describe('análisis y calificación (motor)', () => {
   it('análisis por empresa calcula alarmas por 100 km cuando el CMS no lo manda', async () => {
-    mockList('/api/cms/StandardReportAlarmSuBiao_getCompanyArmAnalyze', [{ companyName: 'Acme', armCount: 10, liCheng: 500 }])
+    mockList('/api/rest/report/StandardReportAlarmSuBiao_getCompanyArmAnalyze.action', [{ companyName: 'Acme', armCount: 10, liCheng: 500 }])
     renderUi(<ListScreen cfg={CONFIGS['subiao-companyArm-report'] as NonNullable<(typeof CONFIGS)[string]>} />)
     expect(await screen.findByText('Acme')).toBeInTheDocument()
     expect(within(screen.getByRole('table')).getByText('2.00')).toBeInTheDocument()
@@ -233,10 +231,9 @@ describe('análisis y calificación (motor)', () => {
 
 describe('portada de seguridad activa', () => {
   it('muestra la bandeja de pendientes y permite manejar desde ella', async () => {
-    useAuth.setState({ status: 'authenticated', me: meBody() })
     const calls = mockList(LIST, [alarm({ guid: 'p1', vehiIdno: 'PEN001' })], { pagination: { currentPage: 1, totalPages: 1, totalRecords: 12 } })
     const user = userEvent.setup()
-    renderUi(<SeguridadHome />)
+    renderUi(<SeguridadHome />, { privileges: [] })
     expect(await screen.findByText(/PEN001/)).toBeInTheDocument()
     expect(screen.getByText('Alarmas pendientes de hoy (12)')).toBeInTheDocument()
     expect(calls[0]).toMatchObject({ handleStatus: 0, pageRecords: 5 })
@@ -246,9 +243,8 @@ describe('portada de seguridad activa', () => {
   })
 
   it('sin pendientes y con error', async () => {
-    useAuth.setState({ status: 'authenticated', me: meBody() })
     mockList(LIST, [])
-    renderUi(<SeguridadHome />)
+    renderUi(<SeguridadHome />, { privileges: [] })
     expect(await screen.findByText('Sin alarmas pendientes')).toBeInTheDocument()
   })
 })

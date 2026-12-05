@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { NotFoundPage } from '../../../app/NotFoundPage'
 import type { FeatureProps } from '../../../app/featureRegistry'
 import { Button, EmptyState, ErrorState, Input, PageHeader, Select, Skeleton } from '../../../shared/ui'
-import { ACTIONS, assertOk, callCms, errorText, type CmsEnvelope } from '../api'
+import { ACTIONS, assertOk, call, errorText, type CmsEnvelope } from '../api'
 import { alarmName, parseAlarmCode } from '../alarmTypes'
 import { num, str } from '../rules'
 import { inputToServer, rangeFor } from '../time'
@@ -33,7 +33,7 @@ export default function SafetyReportScreen({ leaf }: FeatureProps) {
     queryFn: async ({ signal }) => {
       const a = applied as NonNullable<typeof applied>
       const k = kind as NonNullable<typeof kind>
-      const data = assertOk(await callCms<CmsEnvelope & { infos?: unknown }>(k.action, { [k.param]: a.entity, begintime: inputToServer(a.begin), endtime: inputToServer(a.end, true), rp: a.rp }, { signal }))
+      const data = assertOk(await call<CmsEnvelope & { infos?: unknown }>(k.action, { [k.param]: a.entity, begintime: inputToServer(a.begin), endtime: inputToServer(a.end, true), rp: a.rp }, { signal }))
       return pickRows(data.infos)
     },
   })

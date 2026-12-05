@@ -4,7 +4,7 @@ import { ArrowDown, ArrowUp, Star } from 'lucide-react'
 import { NotFoundPage } from '../../../app/NotFoundPage'
 import type { FeatureProps } from '../../../app/featureRegistry'
 import { Button, EmptyState, ErrorState, Input, PageHeader, Select, Skeleton } from '../../../shared/ui'
-import { ACTIONS, assertOk, callCms, errorText, type CmsEnvelope, type Row } from '../api'
+import { ACTIONS, assertOk, call, errorText, type CmsEnvelope, type Row } from '../api'
 import { alarmName, parseAlarmCode } from '../alarmTypes'
 import { num, str } from '../rules'
 import { inputToServer, rangeFor } from '../time'
@@ -157,7 +157,7 @@ export default function PortraitScreen({ leaf }: FeatureProps) {
     queryKey: ['seg', 'portrait', leaf.name, applied],
     queryFn: async ({ signal }) => {
       const a = applied as NonNullable<typeof applied>
-      const data = assertOk(await callCms<CmsEnvelope & { infos?: Infos }>((kind as Kind).action, { [(kind as Kind).param]: a.entity, begintime: inputToServer(a.begin), endtime: inputToServer(a.end, true), rp: a.rp }, { signal }))
+      const data = assertOk(await call<CmsEnvelope & { infos?: Infos }>((kind as Kind).action, { [(kind as Kind).param]: a.entity, begintime: inputToServer(a.begin), endtime: inputToServer(a.end, true), rp: a.rp }, { signal }))
       return data.infos ?? {}
     },
   })

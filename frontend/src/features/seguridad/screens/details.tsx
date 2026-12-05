@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Skeleton } from '../../../shared/ui'
-import { ACTIONS, assertOk, callCms, errorText, mediaUrl, type CmsEnvelope, type Row } from '../api'
+import { ACTIONS, assertOk, call, errorText, mediaUrl, type CmsEnvelope, type Row } from '../api'
 import { alarmLabel } from '../alarmTypes'
 import { speedText, str } from '../rules'
 import { mediaOf } from './media'
@@ -10,7 +10,7 @@ export function TicketAlarms({ row }: { row: Row }) {
   const id = str(row, 'id')
   const q = useQuery({
     queryKey: ['seg', 'ticket-alarms', id],
-    queryFn: async ({ signal }) => assertOk(await callCms<CmsEnvelope & { infos?: Row[] }>(ACTIONS.ticketRelation, { tickteId: id, toMap: 2 }, { post: true, signal })),
+    queryFn: async ({ signal }) => assertOk(await call<CmsEnvelope & { infos?: Row[] }>(ACTIONS.ticketRelation, undefined, { query: { tickteId: id, toMap: 2 }, signal })),
   })
   return (
     <section aria-label="Alarmas del ticket" className="flex flex-col gap-2">

@@ -97,10 +97,11 @@ export function coord(v: unknown): number | undefined {
   return v == null || v === '' || !Number.isFinite(n) ? undefined : n / 1e6
 }
 
-/** Problema que impide generar un ticket con estas alarmas, o undefined. */
+/** Problema que impide generar un ticket con estas alarmas (mismas comprobaciones que el CMS), o undefined. */
 export function ticketProblem(rows: Row[]): string | undefined {
-  if (new Set(rows.map((r) => str(r, 'vehiIdno'))).size > 1) return 'Un ticket agrupa alarmas de una sola placa. Selecciona alarmas del mismo vehículo.'
-  if (rows.some((r) => str(r, 'isGenerateTicket') === '1')) return 'Alguna alarma ya tiene ticket.'
-  if (rows.some((r) => !canTicket(r))) return 'Los falsos positivos no generan ticket.'
+  const first = rows[0]
+  if (first && rows.some((r) => str(r, 'vehiId') !== str(first, 'vehiId'))) return 'Un ticket agrupa alarmas de una sola placa. Selecciona alarmas del mismo vehículo.'
+  if (rows.some((r) => num(r, 'isGenerateTicket') === 1)) return 'Alguna alarma ya tiene ticket.'
+  if (rows.some((r) => isFalsePositive(r))) return 'Los falsos positivos no generan ticket.'
   return undefined
 }
