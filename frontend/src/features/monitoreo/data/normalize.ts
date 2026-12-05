@@ -87,6 +87,7 @@ export function normalizeFleet(raw: unknown): Fleet {
       channelCount: num(v.chnCount) ?? devices.reduce((a, d) => a + d.channels, 0),
       channelNames: chnName ? chnName.split(',') : [],
       linesOperation: str(v.linesOperation),
+      remark: str(v.remark),
     })
   }
   return { teams, vehicles }

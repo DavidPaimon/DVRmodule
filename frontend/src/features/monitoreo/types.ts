@@ -40,6 +40,8 @@ export interface Vehicle {
   channelCount: number
   channelNames: string[]
   linesOperation: string
+  /** Observación del vehículo; puede traer `chnParse|` (remapeo de canales). */
+  remark?: string
 }
 
 export interface Fleet {

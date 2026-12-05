@@ -31,24 +31,23 @@ describe('LocationPage (escritorio)', () => {
     expect(await screen.findByRole('treeitem', { name: /COPETRAN PASAJES/ })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Mapa de la flota' })).toBeInTheDocument()
     const tabs = screen.getByRole('tablist', { name: 'Paneles de monitoreo' })
-    expect(within(tabs).getAllByRole('tab').map((t) => t.textContent)).toEqual(['Estados', 'Alarmas'])
+    expect(within(tabs).getAllByRole('tab').map((t) => t.textContent?.replace(/\s*\d+\+?$/, ''))).toEqual(['Estados', 'Alarmas'])
     expect(await screen.findByRole('table', { name: 'Estado de los vehículos' })).toBeInTheDocument()
     expect(screen.getByLabelText('Resumen de la flota')).toHaveTextContent('Total30')
   })
 
-  it('la pestaña Alarmas es un placeholder y puede reemplazarse sin editar la pantalla', async () => {
+  it('la pestaña Alarmas (registrada por la feature de alarmas) puede reemplazarse sin editar la pantalla', async () => {
     server.use(...monitoreoHandlers({ size: 10 }))
     renderPage()
     const user = userEvent.setup()
-    await user.click(screen.getByRole('tab', { name: 'Alarmas' }))
-    expect(screen.getByText('Alarmas en tiempo real')).toBeInTheDocument()
+    await user.click(screen.getByRole('tab', { name: /^Alarmas/ }))
     let unregister = () => {}
     act(() => {
       unregister = registerLocationSlot('bottomTabs', { id: 'alarmas', label: 'Alarmas', render: (ctx) => <p>Alarmas reales de {ctx.allVehicles.length} vehículos</p> })
     })
     expect(await screen.findByText('Alarmas reales de 10 vehículos')).toBeInTheDocument()
     act(() => unregister())
-    expect(await screen.findByText('Alarmas en tiempo real')).toBeInTheDocument()
+    expect(screen.queryByText('Alarmas reales de 10 vehículos')).not.toBeInTheDocument()
   })
 
   it('slots: pestaña extra de detalle y overlay del mapa reciben el contexto', async () => {
