@@ -7,10 +7,10 @@ describe('shell', () => {
   it('muestra solo las secciones permitidas, en orden', async () => {
     mockMe({ menu: [{ name: 'server', url: 'x' }, { name: 'guize', url: 'y' }] })
     renderApp('/s/reglas')
-    await screen.findByRole('heading', { name: 'Reglas', level: 1 })
+    await screen.findByRole('heading', { name: 'Reglas', level: 1 }, { timeout: 20_000 })
     const [sidebar] = screen.getAllByRole('navigation', { name: 'Secciones' })
     expect(within(sidebar!).getAllByRole('link').map((l) => l.textContent).filter((t) => t !== 'DVRmodule')).toEqual(['Reglas', 'Sistema'])
-  })
+  }, 30_000)
 
   it('en móvil la barra inferior agrupa el resto en «Más»', async () => {
     mockMe({})

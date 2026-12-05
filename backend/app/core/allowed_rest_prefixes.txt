@@ -1,3 +1,4 @@
+808gps/SafeReportPushController_getSafeReportPushConfig.action
 LastSafetyAlarm
 after_login
 check_post_info
@@ -26,6 +27,7 @@ table_custom_filed
 taxiAndRideHailingScreen
 taxiQueryCount
 taxi_supervision
+test-mailboxAndSMS
 upkeep_manage
 user
 vehicleDrivingSummaryController
