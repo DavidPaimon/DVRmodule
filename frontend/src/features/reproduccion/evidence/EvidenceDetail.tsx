@@ -6,9 +6,13 @@ import { ErrorState } from '../../../shared/ui/ErrorState'
 import { Skeleton } from '../../../shared/ui/Skeleton'
 import { toast } from '../../../shared/ui/toastStore'
 import { friendlyError } from '../api/errors'
-import { formatServer } from '../lib/dates'
+import { formatServer, parseServerDate } from '../lib/dates'
 import { safeFileName, saveBlob } from '../lib/download'
+import { AlarmTrackButton } from '../track/AlarmTrack'
 import { DriverIdentification } from './DriverIdentification'
+import { AlarmHandleDialog } from './AlarmHandle'
+import { TicketButton } from './Ticket'
+import { StatusData } from './StatusData'
 import { exportEvidenceZip, fetchEvidence, type EvidenceItem, type EvidenceMedia } from './api'
 
 export interface EvidenceRef {
@@ -18,8 +22,15 @@ export interface EvidenceRef {
   item?: EvidenceItem | null
 }
 
+/** Reintento mientras el servidor sube medios (indexHandle.js: cada 8 s, durante 60 s desde que se abrió). */
+export const RETRY_EVERY_MS = 8000
+export const RETRY_WINDOW_MS = 60000
+export const mediaPending = (d: { expectedMedia: number; receivedMedia: number } | undefined, openedAt: number, now = Date.now()): boolean =>
+  !!d && d.expectedMedia > d.receivedMedia && now - openedAt < RETRY_WINDOW_MS
+
 export function EvidenceDetail({ ev, isDriver }: { ev: EvidenceRef; isDriver: boolean }) {
-  const q = useQuery({ queryKey: ['reproduccion', 'evidence', ev.guid, ev.alarmType, ev.time], queryFn: ({ signal }) => fetchEvidence({ ...ev, devIdno: ev.item?.devIdno }, signal), retry: false })
+  const [openedAt] = useState(() => Date.now())
+  const q = useQuery({ queryKey: ['reproduccion', 'evidence', ev.guid, ev.alarmType, ev.time], queryFn: ({ signal }) => fetchEvidence({ ...ev, devIdno: ev.item?.devIdno }, signal), retry: false, refetchInterval: (query) => (mediaPending(query.state.data, openedAt) ? RETRY_EVERY_MS : false), refetchIntervalInBackground: false })
   const zip = useMutation({
     mutationFn: () => exportEvidenceZip(ev),
     onSuccess: (blob) => {
@@ -30,6 +41,7 @@ export function EvidenceDetail({ ev, isDriver }: { ev: EvidenceRef; isDriver: bo
   })
   const [media, setMedia] = useState<'video' | 'image'>('video')
   const d = q.data
+  const [handleOpen, setHandleOpen] = useState(false)
   useEffect(() => {
     if (d && d.videos.length === 0 && d.images.length > 0) setMedia('image')
   }, [d])
@@ -61,9 +73,14 @@ export function EvidenceDetail({ ev, isDriver }: { ev: EvidenceRef; isDriver: bo
 
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" onClick={() => zip.mutate()} loading={zip.isPending}><Download aria-hidden className="h-4 w-4" />Descargar evidencia (ZIP)</Button>
+        <Button variant="secondary" onClick={() => setHandleOpen(true)}>Tramitar alarma</Button>
+        <TicketButton guid={ev.guid} alarmType={ev.alarmType} alarmTypeName={ev.item?.alarmTypeName || d.alarmType} time={ev.time} />
+        {d.plate && <AlarmTrackButton plate={d.plate} devIdno={ev.item?.devIdno} time={ev.time} endTime={ev.item?.endTime} />}
         {mapHref && <a href={mapHref} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-touch items-center gap-2 rounded border border-line px-4 text-sm font-medium hover:bg-subtle"><ExternalLink aria-hidden className="h-4 w-4" />Ver ubicación en el mapa</a>}
       </div>
-      {d.hasStatusData && <p className="text-xs text-muted">Esta evidencia incluye datos de estado del equipo (no se muestran aquí).</p>}
+      <AlarmHandleDialog open={handleOpen} plate={d.plate} onClose={() => setHandleOpen(false)} onDone={() => void q.refetch()} target={{ guid: ev.guid, devIdno: ev.item?.devIdno ?? '', recId: d.recId, alarmType: ev.alarmType, desc: ev.item?.alarmTypeName || d.alarmType, timeMs: (parseServerDate(ev.time) ?? new Date()).getTime() }} />
+      {mediaPending(d, openedAt) && <p role="status" className="text-xs text-muted">El equipo aún está subiendo medios ({d.receivedMedia} de {d.expectedMedia}). Se actualiza solo cada 8 segundos durante un minuto.</p>}
+      {d.statusFile && <StatusData did={ev.item?.devIdno ?? ''} file={d.statusFile} />}
     </div>
   )
 }

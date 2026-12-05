@@ -165,3 +165,15 @@ No hay WebSocket ni polling de red. Solo temporizadores locales: espera de carga
 - Existe una copia `SafeDashboardManagement/TrackManagement/TrackSafety.html` fuera de alcance; no comparada.
 - Límite máximo del rango temporal y de puntos aceptado por el servidor: desconocido.
 - Mapa `ttxmap` (iframe) y su API de postMessage/ttxMap.* no analizados (fuera de alcance).
+
+## Correcciones con espejo autenticado
+Fuente: `.analysis/mirror_auth` (JS idéntico al espejo anterior; se añadieron los HTML de diálogos y `settingPlus.js`, `searchParam.js`, `HuanQiIllegalReport.js`).
+- **Coordenadas**: `lng/lat` crudos van en millonésimas (`standardStatus.js`: `jingDu / 1000000`); `mlng/mlat` ya vienen en grados (mapa elegido). Antes se adivinaba por magnitud; ahora `lng/lat` se dividen siempre y `mlng/mlat` se usan tal cual.
+- **Paginación**: `pagination.currentPage` y `pagination.totalPages` confirmados (`trackplay.js`); se pide con `lbShowInvalid` + `cacheKey` y 500 por página. `filterGps` = `filterParam` del usuario (solo recorrido normal).
+- **Más ajustes (`settingPlus`)**: se guardan como `trackBackStyle` por `/user/system/param/list|merge` (REST, no `.action`): `filterParam` (bit0 vel. 0, bit1 lat/lng 0, bit2 sin posición, bit3 fotos), `showType` (bit0 paradas, 1 dirección, 2 alarmas, 3 fotos, 4 vel. y dirección), `parkTime`, `showTrackSummary`, `alarmTypes` (49, 429, 11, 428, 211; obligatorio si se marcan alarmas) y `lineStyle` (`1_hex-ancho$3_hex[-ancho]$4_…$5_…`). Clon: `track/trackSettings.ts`, `SettingsDialog.tsx`; copia local si el servidor no responde.
+- **Informe de infracción** (`HuanQiIllegalReport.js`): `StandardHuanQiViolationRecordAction_saveViolationRecord` con `json={type 1 enviar/2 guardar, vehiId, time, violations (1 sin posición, 2 recorrido sospechoso, 3 sin conexión, 5 exceso de velocidad), overSpeedTimes}`. Clon: `ViolationDialog.tsx` con confirmación.
+- **Línea inicio/fin por menú contextual** (`trackplay.js` `startLinePoint/endLinePoint`): primer punto solo inicio, último solo fin, el mismo punto libera el otro extremo, inicio >= fin es error. Clon: barra «Tramo desde/hasta aquí» (`lineRange.ts`) que resalta el tramo en el mapa.
+- **Permisos por vehículo**: `isSupportTrack` = `privilege` contiene «2»; `isSupportVideoReplay` = contiene «3» (`lib/vehicleRules.ts`). El modelo de Monitoreo aún no expone `privilege/pvg`: si falta, no se bloquea.
+- **AlarmTrack**: consulta el recorrido 30 s antes y después de la alarma (`public.js showAlarmLine`), `parkTime=0`, `distance=0`, `trackType=1`, `requestType=2`, `devIdno`. Clon: `track/AlarmTrack.tsx`, botón en el detalle de la evidencia.
+- **Rutas**: `StandardTrackAction_query|gpstrackExcel` van por `/api/rest/report/<acción>.action` (`actionPath`).
+- Sigue sin cubrir: significado fino de bits de estado/columnas condicionales, límites de rango del servidor, coordenadas de Baidu/otros mapas (el clon usa `toMap=10`).

@@ -38,3 +38,38 @@ export async function controlFtpTask(devIdno: string, sequence: number, action: 
   const r = await gw<ResultBody>('gateway', 2, 85, { DevIDNO: devIdno, SEQUENCE: sequence, TASKTYPE: action === 'resume' ? 1 : action === 'pause' ? 0 : 2 }, {})
   check(r, 'El equipo no aceptó la orden.')
 }
+
+export interface FtpTaskInput {
+  devIdno: string
+  chn: number
+  begin: Date
+  end: Date
+  arm1: number
+  arm2: number
+  res: number
+  stream: number
+  store: number
+  /** Suma: 1 WiFi, 2 cable, 4 móvil. */
+  netMask: number
+}
+
+const secOfDay = (d: Date) => d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()
+
+/** Parámetros de `2/85` TASKTYPE 3 (selectVideoDownload.js). Se exporta para probarlos sin red. */
+export function ftpTaskParams(t: FtpTaskInput): Record<string, number | string> {
+  return {
+    DevIDNO: t.devIdno, TASKTYPE: 3, CHN: t.chn,
+    BEGYEAR: t.begin.getFullYear(), BEGMON: t.begin.getMonth() + 1, BEGDAY: t.begin.getDate(), BEGSEC: secOfDay(t.begin),
+    ENDYEAR: t.end.getFullYear(), ENDMON: t.end.getMonth() + 1, ENDDAY: t.end.getDate(), ENDSEC: secOfDay(t.end),
+    ARM1: t.arm1, ARM2: t.arm2, RES: t.res, STREAM: t.stream, STORE: t.store, NETMASK: t.netMask, WMFLAG: 0,
+  }
+}
+
+/** COMANDO a dispositivo: pide que el equipo suba por FTP el tramo. Devuelve el `SEQUENCE` de la tarea. Confirmar antes. */
+export async function createFtpTask(t: FtpTaskInput): Promise<number> {
+  const r = await gw<ResultBody & { SEQUENCE?: number }>('gateway', 2, 85, ftpTaskParams(t), {})
+  if (r && typeof r.result === 'number' && r.result !== 0) {
+    throw new ApiError(422, 'cms_error', r.result === 8 ? 'Los parámetros de la tarea no son válidos.' : r.result === 3 ? 'El equipo no respondió a la orden. Revisa que esté en línea.' : 'El equipo no aceptó la tarea.', { cmsResult: r.result })
+  }
+  return Number(r?.SEQUENCE ?? 0)
+}

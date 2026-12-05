@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Download as DownloadIcon, Film, ListChecks, Map as MapIcon, Play, Scissors, Tag, Trash2 } from 'lucide-react'
+import { Download as DownloadIcon, Film, Grid2x2, ListChecks, Map as MapIcon, Play, Save, Scissors, Tag, Trash2 } from 'lucide-react'
 import { ApiError } from '../../../shared/api/ApiError'
 import { mediaUrl } from '../../../shared/api/mediaUrl'
 import { cn } from '../../../shared/lib/cn'
@@ -25,7 +25,12 @@ import { useStored } from '../lib/useStored'
 import { TrackMap } from '../track/TrackMap'
 import { deriveStops } from '../track/analysis'
 import { useTrackSearch } from '../track/useTrackSearch'
-import { DeleteFileDialog, RemarkDialog, SegmentDialog, TasksDialog, useFileDownload } from './FileActions'
+import { DeleteFileDialog, RemarkDialog, TasksDialog, useFileDownload } from './FileActions'
+import { FtpTaskDialog } from './FtpTaskDialog'
+import { MultiChannelDialog, hasManyChannels } from './MultiChannel'
+import { SavedTasksDialog } from './SavedTasks'
+import { ACC_OFF_TEXT, FLOW_LIMIT_TEXT, NO_REPLAY_PERMISSION, accOffNotice, flowLimitReached, supportsVideoReplay, vehicleIsJt1078 } from '../lib/vehicleRules'
+import { toast } from '../../../shared/ui/toastStore'
 import {
   ALARM_1078, ALARM_808, FILE_TYPES, LOCATIONS, alarmText808, armMask, durationSec, fileCaps, locationLabel, sizeMb, type MediaFile,
 } from './files'
@@ -69,12 +74,17 @@ export default function VideoView() {
   const [del, setDel] = useState<MediaFile | null>(null)
   const [segment, setSegment] = useState<MediaFile | null>(null)
   const [tasksOpen, setTasksOpen] = useState(false)
+  const [savedOpen, setSavedOpen] = useState(false)
+  const [multi, setMulti] = useState<MediaFile | null>(null)
+  const accWarned = useRef(new Set<number>())
   const [mapOn, setMapOn] = useState(false)
   const [calOpen, setCalOpen] = useState(false)
   const [month, setMonth] = useMonth(new Date())
   const [playMs, setPlayMs] = useState<number | null>(null)
   const download = useFileDownload(vehicle?.plate ?? range?.plate ?? 'video')
-  const crossDays = form.jt1078 || form.loc !== 1
+  const detected1078 = vehicleIsJt1078(vehicle)
+  const jt1078 = form.jt1078 || detected1078
+  const crossDays = jt1078 || form.loc !== 1
 
   useEffect(() => () => ctl.current?.abort(), [])
 
@@ -103,6 +113,7 @@ export default function VideoView() {
     if (!vehicle) e.vehicle = 'Elige un vehículo.'
     else {
       if (vehicle.devIdnos.length === 0) e.vehicle = 'Este vehículo no tiene un equipo de video.'
+      if (!supportsVideoReplay(vehicle)) e.vehicle = NO_REPLAY_PERMISSION
       if (vehicle.usageStatus === 2) e.vehicle = 'El terminal está inhabilitado.'
       if (vehicle.serviceEnd && vehicle.serviceEnd < Date.now()) e.vehicle = 'El servicio de este terminal está vencido.'
     }
@@ -133,7 +144,7 @@ export default function VideoView() {
       devIdno: v.vehicle.devIdnos[0]!, year: s.year, mon: s.mon, day: s.day, beg: s.secOfDay, end: dayDiff > 0 ? e.secOfDay : e.secOfDay,
       ...(dayDiff > 0 ? { yearEnd: e.year, monEnd: e.mon, dayEnd: e.day } : {}),
       loc: form.loc, chn: Number(form.chn), fileAttr: form.fileAttr, recType: form.recType,
-      arm1: form.recType === 1 ? armMask(bits.filter((x) => x < 31)) : 0, arm2: 0, jt1078: form.jt1078,
+      arm1: form.recType === 1 ? armMask(bits.filter((x) => x < 31)) : 0, arm2: 0, jt1078,
     }
     try {
       const list = await searchMediaFiles(search, c.signal)
@@ -151,7 +162,15 @@ export default function VideoView() {
     }
   }
 
+  /** Comprobaciones previas de CMSV6: permiso, límite de datos (archivos del equipo) y aviso de ACC apagado (una vez por vehículo). */
+  const canStart = (f: MediaFile): boolean => {
+    if (!supportsVideoReplay(vehicle)) { toast.error(NO_REPLAY_PERMISSION); return false }
+    if (flowLimitReached(vehicle?.live.device, vehicle, f.loc)) { toast.error(FLOW_LIMIT_TEXT); return false }
+    if (vehicle && accOffNotice(vehicle.live) && !accWarned.current.has(vehicle.id)) { accWarned.current.add(vehicle.id); toast.info(ACC_OFF_TEXT) }
+    return true
+  }
   const play = (f: MediaFile, atMs: number, channel: number) => {
+    if (!canStart(f)) return
     setTarget({ file: f, channel, startSec: Math.max(0, Math.floor((atMs - f.beginMs) / 1000)) })
     setPlayMs(atMs)
   }
@@ -177,7 +196,8 @@ export default function VideoView() {
           <div className="flex flex-wrap gap-1">
             {c.play && <Button variant="secondary" className="px-3" onClick={() => play(f, f.beginMs, f.chn)} aria-label={`Reproducir ${label}`}><Play aria-hidden className="h-4 w-4" />Reproducir</Button>}
             {c.download && <Button variant="secondary" className="px-3" onClick={() => download(f)} aria-label={`Descargar ${label}`}><DownloadIcon aria-hidden className="h-4 w-4" />Descargar</Button>}
-            {c.segmentDownload && <Button variant="secondary" className="px-3" onClick={() => setSegment(f)} aria-label={`Descargar un tramo de ${label}`}><Scissors aria-hidden className="h-4 w-4" />Tramo</Button>}
+            {c.play && hasManyChannels(f) && <Button variant="secondary" className="px-3" onClick={() => canStart(f) && setMulti(f)} aria-label={`Reproducir varios canales de ${label}`}><Grid2x2 aria-hidden className="h-4 w-4" />Varios canales</Button>}
+            {c.segmentDownload && <Button variant="secondary" className="px-3" onClick={() => setSegment(f)} aria-label={`Subir un tramo de ${label} por FTP`}><Scissors aria-hidden className="h-4 w-4" />Subir tramo</Button>}
             {c.remark && <Button variant="secondary" className="px-3" onClick={() => setRemark(f)} aria-label={`Etiquetar ${label}`}><Tag aria-hidden className="h-4 w-4" />Etiquetar</Button>}
             {c.remove && <Button variant="secondary" className="px-3 text-danger" onClick={() => setDel(f)} aria-label={`Borrar ${label}`}><Trash2 aria-hidden className="h-4 w-4" />Borrar</Button>}
           </div>
@@ -186,7 +206,7 @@ export default function VideoView() {
     },
   ]
 
-  const alarmList = form.jt1078 ? ALARM_1078 : form.loc === 1 ? ALARM_808 : []
+  const alarmList = jt1078 ? ALARM_1078 : form.loc === 1 ? ALARM_808 : []
   const activeKey = target?.file.key ?? null
 
   return (
@@ -218,7 +238,7 @@ export default function VideoView() {
           <details>
             <summary className="min-h-touch cursor-pointer py-2 text-sm font-medium text-accent">Más opciones</summary>
             <div className="flex flex-col gap-3 pt-2">
-              <Checkbox label="Equipo JT1078 (permite rangos de varios días)" checked={form.jt1078} onChange={(e) => set({ jt1078: e.target.checked, alarmBits: [] })} />
+              <Checkbox label={detected1078 ? 'Equipo JT1078 (detectado)' : 'Equipo JT1078 (permite rangos de varios días)'} checked={jt1078} disabled={detected1078} onChange={(e) => set({ jt1078: e.target.checked, alarmBits: [] })} />
               {form.recType === 1 && alarmList.length > 0 && (
                 <fieldset>
                   <legend className="mb-1 text-sm font-medium">Filtrar por alarma (vacío = todas)</legend>
@@ -248,6 +268,7 @@ export default function VideoView() {
         <div className="flex flex-wrap gap-2 sm:col-span-2 xl:col-span-4">
           {status === 'searching' ? <Button variant="secondary" onClick={() => ctl.current?.abort()}>Dejar de buscar</Button> : <Button type="submit"><Film aria-hidden className="h-4 w-4" />Buscar grabaciones</Button>}
           <Button variant="secondary" onClick={() => setTasksOpen(true)} disabled={!vehicle}><ListChecks aria-hidden className="h-4 w-4" />Tareas de descarga</Button>
+          <Button variant="secondary" onClick={() => setSavedOpen(true)}><Save aria-hidden className="h-4 w-4" />Tareas guardadas</Button>
           <DownloadsButton />
         </div>
       </form>
@@ -280,7 +301,9 @@ export default function VideoView() {
 
       <RemarkDialog file={remark} onClose={() => setRemark(null)} onSaved={(f, text) => setFiles((l) => l.map((x) => (x.key === f.key ? { ...x, label: text } : x)))} />
       <DeleteFileDialog file={del} plate={plate} onClose={() => setDel(null)} onDeleted={(f) => { setFiles((l) => l.filter((x) => x.key !== f.key)); if (target?.file.key === f.key) setTarget(null) }} />
-      <SegmentDialog file={segment} plate={plate} onClose={() => setSegment(null)} />
+      <FtpTaskDialog file={segment} plate={plate} onClose={() => setSegment(null)} />
+      <MultiChannelDialog file={multi} plate={plate} channelNames={vehicle?.channelNames} jt1078={jt1078} onClose={() => setMulti(null)} />
+      <SavedTasksDialog open={savedOpen} onClose={() => setSavedOpen(false)} devIdnos={vehicle ? vehicle.devIdnos : []} vehicles={vehicles} onPlay={(f) => { setFiles((l) => [f, ...l.filter((x) => x.key !== f.key)]); setRange({ from: f.beginMs, to: f.endMs, plate: vehicle?.plate ?? f.devIdno, devIdno: f.devIdno, vehicleId: vehicle?.id ?? 0 }); setStatus('done'); setTarget({ file: f, channel: f.chn, startSec: 0 }) }} />
       <TasksDialog open={tasksOpen} onClose={() => setTasksOpen(false)} devIdnos={vehicle ? vehicle.devIdnos : []} />
     </div>
   )

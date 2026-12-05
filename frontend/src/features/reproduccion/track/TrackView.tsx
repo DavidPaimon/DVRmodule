@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ChevronsLeft, ChevronsRight, Search } from 'lucide-react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { ChevronsLeft, ChevronsRight, Flag, Search, Settings2, TriangleAlert } from 'lucide-react'
 import { cn } from '../../../shared/lib/cn'
 import { Button } from '../../../shared/ui/Button'
 import { Dialog } from '../../../shared/ui/Dialog'
@@ -14,6 +15,10 @@ import { PlayBar } from './PlayBar'
 import { SearchForm, defaultTrackForm, type TrackFormValues } from './SearchForm'
 import { TrackMap, type FocusMode } from './TrackMap'
 import { TrackTabs } from './TrackTabs'
+import { SettingsDialog } from './SettingsDialog'
+import { ViolationDialog } from './ViolationDialog'
+import { EMPTY_RANGE, lineOptions, markPoint, rangeError, type LineRange } from './lineRange'
+import { DEFAULT_SETTINGS, loadSettings, saveSettings, type TrackSettings } from './trackSettings'
 import type { TrackMode } from './types'
 import { useTrackSearch } from './useTrackSearch'
 import { usePlayer } from './usePlayer'
@@ -34,6 +39,12 @@ export default function TrackView({ mode = 'normal' }: { mode?: TrackMode }) {
   const [highlight, setHighlight] = useState<number | null>(null)
   const [summaryOpen, setSummaryOpen] = useState(false)
   const [mileageOpen, setMileageOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [violationOpen, setViolationOpen] = useState(false)
+  const [range, setRange] = useState<LineRange>(EMPTY_RANGE)
+  const qc = useQueryClient()
+  const settingsQ = useQuery({ queryKey: ['reproduccion', 'trackSettings'], queryFn: ({ signal }) => loadSettings(signal), staleTime: Infinity, retry: false })
+  const settings: TrackSettings = settingsQ.data ?? DEFAULT_SETTINGS
 
   const points = s.points
   const query = s.query
@@ -56,7 +67,8 @@ export default function TrackView({ mode = 'normal' }: { mode?: TrackMode }) {
     saveForm({ vehicleIds: form.vehicleIds, autoPlay: form.autoPlay, showInvalid: form.showInvalid, distanceKm: form.distanceKm, parkTime: form.parkTime })
     setFormOpen(false)
     setHighlight(null)
-    void s.search(q)
+    setRange(EMPTY_RANGE)
+    void s.search({ ...q, filterGps: mode === 'normal' ? settings.filterParam : undefined })
   }
 
   const safetyAlarms = useMemo(
@@ -119,6 +131,8 @@ export default function TrackView({ mode = 'normal' }: { mode?: TrackMode }) {
                 <div className="flex flex-wrap gap-2">
                   <Button variant="secondary" onClick={() => setSummaryOpen(true)} disabled={!hasData}>Resumen completo</Button>
                   <Button variant="secondary" onClick={() => setMileageOpen(true)} disabled={points.length < 2}>Analizar kilometraje</Button>
+                  <Button variant="secondary" onClick={() => setSettingsOpen(true)}><Settings2 aria-hidden className="h-4 w-4" />Más ajustes</Button>
+                  {mode === 'normal' && <Button variant="secondary" onClick={() => setViolationOpen(true)} disabled={!hasData}><TriangleAlert aria-hidden className="h-4 w-4" />Informe de infracción</Button>}
                   <label className="flex min-h-touch items-center gap-2 text-sm"><input type="checkbox" className="h-5 w-5 accent-[rgb(var(--accent))]" checked={showStops} onChange={(e) => setShowStops(e.target.checked)} />Paradas en el mapa</label>
                   <label className="flex min-h-touch items-center gap-2 text-sm"><input type="checkbox" className="h-5 w-5 accent-[rgb(var(--accent))]" checked={showAlarms} onChange={(e) => setShowAlarms(e.target.checked)} />Alarmas en el mapa</label>
                   <label className="flex min-h-touch items-center gap-2 text-sm"><input type="checkbox" className="h-5 w-5 accent-[rgb(var(--accent))]" checked={showDrift} onChange={(e) => setShowDrift(e.target.checked)} />Puntos con deriva</label>
@@ -126,7 +140,8 @@ export default function TrackView({ mode = 'normal' }: { mode?: TrackMode }) {
 
                 <div className={cn('grid gap-4', mode === 'safety' && 'xl:grid-cols-[minmax(0,1fr)_18rem]')}>
                   <div className="overflow-hidden rounded border border-line">
-                    <TrackMap points={points} stops={stops} index={player.index} plate={query.plate} focusMode={focusMode} showStops={showStops} showAlarms={showAlarms} showDrift={showDrift} highlight={highlight} onPointClick={(i) => player.seek(i)} className="h-[55vh] sm:h-[60vh]" />
+                    <TrackMap points={points} stops={stops} index={player.index} plate={query.plate} focusMode={focusMode} showStops={showStops} showAlarms={showAlarms} showDrift={showDrift} highlight={highlight} onPointClick={(i) => player.seek(i)} lineWeight={settings.lines.normal.weight} alarmFilter={settings.showType & 4 ? settings.alarmTypes : undefined} segment={range} className="h-[55vh] sm:h-[60vh]" />
+                    <LineRangeBar range={range} index={player.index} points={points} onChange={setRange} />
                     <PlayBar player={player} points={points} searching={searching} focusMode={focusMode} onFocusMode={setFocusMode} />
                   </div>
                   {mode === 'safety' && (
@@ -175,7 +190,28 @@ export default function TrackView({ mode = 'normal' }: { mode?: TrackMode }) {
           <Row k="Puntos con alarma" v={String(summary.alarmCount)} />
         </dl>
       </Dialog>
+      <SettingsDialog open={settingsOpen} value={settings} onClose={() => setSettingsOpen(false)} onSave={async (v) => { const r = await saveSettings(v); qc.setQueryData(['reproduccion', 'trackSettings'], v); return r }} />
+      {query && <ViolationDialog open={violationOpen} vehicleId={query.vehicleId} plate={query.plate} onClose={() => setViolationOpen(false)} />}
       <MileageDialog open={mileageOpen} onClose={() => setMileageOpen(false)} total={points.length} compute={(a, b) => analyzeMileage(points, a, b)} />
+    </div>
+  )
+}
+
+/** Marcar el tramo desde el punto actual (sustituye al menú contextual del mapa, que en táctil no existe). */
+function LineRangeBar({ range, index, points, onChange }: { range: LineRange; index: number; points: Array<{ index: number }>; onChange: (r: LineRange) => void }) {
+  const opt = lineOptions(range, index, points.length)
+  const err = rangeError(range)
+  const done = range.start !== null && range.end !== null && !err
+  return (
+    <div className="flex flex-wrap items-center gap-2 border-t border-line p-2 text-sm" aria-label="Tramo del recorrido">
+      <Flag aria-hidden className="h-4 w-4" />
+      <span>Punto {index + 1}</span>
+      <Button variant="secondary" disabled={!opt.start} onClick={() => onChange(markPoint(range, 'start', index))}>Tramo desde aquí</Button>
+      <Button variant="secondary" disabled={!opt.end} onClick={() => onChange(markPoint(range, 'end', index))}>Tramo hasta aquí</Button>
+      {(range.start !== null || range.end !== null) && <Button variant="secondary" onClick={() => onChange(EMPTY_RANGE)}>Quitar tramo</Button>}
+      <span role={err ? 'alert' : 'status'} className={err ? 'text-danger' : 'text-muted'}>
+        {err ?? (done ? `Tramo del punto ${range.start! + 1} al ${range.end! + 1}` : range.start !== null ? `Inicio en el punto ${range.start + 1}; falta el final.` : range.end !== null ? `Final en el punto ${range.end + 1}; falta el inicio.` : '')}
+      </span>
     </div>
   )
 }

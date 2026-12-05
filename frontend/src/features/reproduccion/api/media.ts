@@ -5,6 +5,7 @@ import { ApiError } from '../../../shared/api/ApiError'
 import { normalizeMediaFiles, normalizeDownloadTasks, type DownloadTask, type MediaFile } from '../video/files'
 import { normalizeMonthDays, type MonthDays } from '../track/normalize'
 import { cmsResultMessage } from './errors'
+import { toServerString } from '../lib/dates'
 
 export interface FileSearch {
   devIdno: string
@@ -87,4 +88,80 @@ export async function updateMediaRemark(f: MediaFile, remark: string): Promise<v
     { vehiId: f.devIdno, channel: f.chn, fileLocation: f.loc, fileType: f.fileAttr, fileSize: f.len, filePath: f.file, svrId: f.svr, mediaType: f.mediaType, fileTimeI: Math.floor(f.beginMs / 1000), sourceID: f.sourceId, remark },
   )
   if ((r?.result !== undefined && r.result !== 0) || r?.isOk === false) throw new ApiError(422, 'cms_error', 'No se pudo guardar la etiqueta.')
+}
+
+/* ---------- Tareas guardadas (downloadTask.js) ---------- */
+type Raw = Record<string, unknown>
+const n0 = (v: unknown): number | null => { const n = typeof v === 'string' && v.trim() !== '' ? Number(v) : typeof v === 'number' ? v : NaN; return Number.isFinite(n) ? n : null }
+const s0 = (v: unknown): string => (v === null || v === undefined ? '' : String(v))
+
+/** Estado de la tarea: 1 sin descargar, 2 descargando, 3 falló, 4 descargada. */
+export const SAVED_STATUS: Record<number, string> = { 1: 'Sin descargar', 2: 'Descargando', 3: 'Falló la descarga', 4: 'Descargada' }
+export interface SavedTask {
+  id: number
+  devIdno: string
+  status: number
+  label: string
+  /** 0 normal, otro alarma. */
+  videoType: number
+  /** 1 archivo completo, otro por tramos. */
+  downloadType: number
+  channel: number | null
+  sizeBytes: number
+  path: string
+  submitted: number | null
+  fileBegin: string
+  fileEnd: string
+  downBegin: string
+  downEnd: string
+  fileBeginMs: number | null
+  fileEndMs: number | null
+}
+export interface SavedTaskPage { rows: SavedTask[]; total: number; totalPages: number }
+
+/** Fila de `StandardVideoTrackAction_downloadTasklist`: id, did, stu, lab, vtp, dtp, chn, len, dph, ctm, fbtm/fbtmStr… */
+export function normalizeSavedTasks(infos: unknown): SavedTask[] {
+  const out: SavedTask[] = []
+  for (const x of Array.isArray(infos) ? infos : []) {
+    const r = (x && typeof x === 'object' ? x : {}) as Raw
+    const id = n0(r.id)
+    if (id === null) continue
+    out.push({
+      id, devIdno: s0(r.did), status: n0(r.stu) ?? 1, label: s0(r.lab), videoType: n0(r.vtp) ?? 0, downloadType: n0(r.dtp) ?? 2, channel: n0(r.chn),
+      sizeBytes: n0(r.len) ?? 0, path: s0(r.dph), submitted: n0(r.ctm), fileBegin: s0(r.fbtmStr), fileEnd: s0(r.fetmStr), downBegin: s0(r.dbtmStr), downEnd: s0(r.detmStr),
+      fileBeginMs: n0(r.fbtm), fileEndMs: n0(r.fetm),
+    })
+  }
+  return out
+}
+
+export interface SavedTaskQuery { begin: Date; end: Date; status: number; devIdnos: string[]; tag: string; page: number }
+export const SAVED_PAGE = 15
+
+export async function listSavedTasks(q: SavedTaskQuery, signal?: AbortSignal): Promise<SavedTaskPage> {
+  const r = await cmsPost<{ result?: number; infos?: unknown; rows?: unknown; pagination?: Raw }>(
+    'StandardVideoTrackAction_downloadTasklist',
+    { begintime: toServerString(q.begin), endtime: toServerString(q.end), status: q.status, devIdno: q.devIdnos.join(','), taskTag: q.tag, currentPage: q.page, pageRecords: SAVED_PAGE },
+    { signal },
+  )
+  const res = n0(r?.result) ?? 0
+  if (res !== 0) throw new ApiError(422, 'cms_error', cmsResultMessage(res))
+  const rows = normalizeSavedTasks(r?.infos ?? r?.rows)
+  return { rows, total: n0(r?.pagination?.totalRecords) ?? rows.length, totalPages: Math.max(1, n0(r?.pagination?.totalPages) ?? 1) }
+}
+
+/** Etiqueta de una tarea o archivo del servidor (`getVideoTag?id=<fid>` -> `{label}`). */
+export async function getVideoTag(id: number | string, signal?: AbortSignal): Promise<string> {
+  const r = await cmsPost<{ result?: number; label?: unknown }>('StandardVideoTrackAction_getVideoTag', { id }, { signal })
+  return s0(r?.label)
+}
+
+export const MAX_TAG = 240
+/** ESCRIBE la etiqueta (`setVideoTag`: lab, svr = ubicación, id). Obligatoria y de hasta 240 caracteres. */
+export async function setVideoTag(p: { id: number | string; loc: number; label: string }): Promise<void> {
+  const lab = p.label.trim()
+  if (!lab) throw new ApiError(400, 'validation', 'La etiqueta no puede estar vacía.')
+  if (lab.length > MAX_TAG) throw new ApiError(400, 'validation', `La etiqueta admite hasta ${MAX_TAG} caracteres.`)
+  const r = await cmsPost<{ result?: number }>('StandardVideoTrackAction_setVideoTag', { lab, svr: p.loc, id: p.id })
+  if (r?.result !== undefined && r.result !== 0) throw new ApiError(422, 'cms_error', cmsResultMessage(r.result))
 }

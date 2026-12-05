@@ -20,6 +20,12 @@ export interface TrackMapProps {
   /** Punto a resaltar y centrar (por ejemplo, al elegir una parada de la tabla). */
   highlight?: number | null
   onPointClick?: (index: number) => void
+  /** Grosor de la línea (ajustes del usuario). */
+  lineWeight?: number
+  /** Si se indica, solo se marcan alarmas de estos tipos. */
+  alarmFilter?: string[]
+  /** Tramo marcado con «Desde aquí / Hasta aquí» (índices de punto). */
+  segment?: { start: number | null; end: number | null } | null
   className?: string
 }
 
@@ -41,7 +47,7 @@ const arrow = (deg: number) => `<svg width="30" height="30" viewBox="0 0 30 30" 
 const ctrl = 'rounded border border-line bg-surface px-2 text-sm shadow-pop min-h-11'
 
 /** Mapa del recorrido: línea por rangos de velocidad, paradas, alarmas y marcador animado. Necesita contenedor con alto. */
-export function TrackMap({ points, stops, index, plate, focusMode, showStops, showAlarms, showDrift, highlight, onPointClick, className }: TrackMapProps) {
+export function TrackMap({ points, stops, index, plate, focusMode, showStops, showAlarms, showDrift, highlight, onPointClick, lineWeight = 4, alarmFilter, segment, className }: TrackMapProps) {
   const layers = useMemo(() => availableLayers(), [])
   const [layerId, setLayerId] = useState(layers[0]!.id)
   const el = useRef<HTMLDivElement>(null)
@@ -96,7 +102,7 @@ export function TrackMap({ points, stops, index, plate, focusMode, showStops, sh
     let seg: TrackPoint[] = []
     let band = speedBand(drawn[0]!.speed)
     const flush = () => {
-      if (seg.length > 1) L.polyline(seg.map((p) => [p.mapLat, p.mapLng] as [number, number]), { color: SPEED_BANDS[band]!.color, weight: 4, opacity: 0.9 }).addTo(route.current!)
+      if (seg.length > 1) L.polyline(seg.map((p) => [p.mapLat, p.mapLng] as [number, number]), { color: SPEED_BANDS[band]!.color, weight: lineWeight, opacity: 0.9 }).addTo(route.current!)
     }
     for (const p of drawn) {
       const b = speedBand(p.speed)
@@ -119,11 +125,19 @@ export function TrackMap({ points, stops, index, plate, focusMode, showStops, sh
     }
     if (showAlarms) {
       for (const p of drawn) {
-        if (p.alarmTypes.length > 0) L.marker([p.mapLat, p.mapLng], { icon: glyph(ALARM_SVG), title: `Alarma ${p.alarmTypes.join(', ')}` }).on('click', () => clickRef.current?.(p.index)).addTo(extras.current)
+        if (p.alarmTypes.length > 0 && (!alarmFilter || alarmFilter.length === 0 || p.alarmTypes.some((a) => alarmFilter.includes(a)))) L.marker([p.mapLat, p.mapLng], { icon: glyph(ALARM_SVG), title: `Alarma ${p.alarmTypes.join(', ')}` }).on('click', () => clickRef.current?.(p.index)).addTo(extras.current)
       }
     }
+    const sa = segment?.start ?? null
+    const se = segment?.end ?? null
+    if (sa !== null && points[sa]) L.marker([points[sa]!.mapLat, points[sa]!.mapLng], { icon: tag(`Inicio de tramo (punto ${sa + 1})`, 'trk-seg-start'), keyboard: false }).addTo(extras.current)
+    if (se !== null && points[se]) L.marker([points[se]!.mapLat, points[se]!.mapLng], { icon: tag(`Fin de tramo (punto ${se + 1})`, 'trk-seg-end'), keyboard: false }).addTo(extras.current)
+    if (sa !== null && se !== null && sa < se) {
+      const part = points.slice(sa, se + 1).filter((p) => p.valid && !p.drift)
+      if (part.length > 1) L.polyline(part.map((p) => [p.mapLat, p.mapLng] as [number, number]), { color: '#111', weight: lineWeight + 3, opacity: 0.5 }).addTo(extras.current)
+    }
     m.fitBounds(L.latLngBounds(drawn.map((p) => [p.mapLat, p.mapLng] as [number, number])), { padding: [30, 30], maxZoom: 17 })
-  }, [points, stops, showStops, showAlarms, showDrift])
+  }, [points, stops, showStops, showAlarms, showDrift, lineWeight, alarmFilter, segment])
 
   // Marcador actual.
   useEffect(() => {

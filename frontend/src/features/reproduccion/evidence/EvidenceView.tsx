@@ -35,7 +35,7 @@ export default function EvidenceView({ kind }: { kind: EvidenceKind }) {
 
   const list = useQuery({
     queryKey: ['reproduccion', 'evidenceList', kind, submitted?.ids, submitted?.begin.getTime(), submitted?.end.getTime(), page],
-    queryFn: ({ signal }) => listEvidence({ kind, vehicleIds: submitted!.ids, devIdnos: vehicles.filter((v) => submitted!.ids.includes(v.id)).flatMap((v) => v.devIdnos), begin: submitted!.begin, end: submitted!.end, page, pageSize: PAGE_SIZE }, signal),
+    queryFn: ({ signal }) => listEvidence({ kind, vehicleIds: submitted!.ids, devIdnos: [], plates: vehicles.filter((v) => submitted!.ids.includes(v.id)).map((v) => v.plate), begin: submitted!.begin, end: submitted!.end, page, pageSize: PAGE_SIZE }, signal),
     enabled: !!submitted && vehicles.length > 0,
     retry: false,
     placeholderData: (p) => p,

@@ -9,11 +9,12 @@ const num = (v: unknown): number | null => {
 }
 const str = (v: unknown): string => (v === null || v === undefined ? '' : String(v))
 
-/** Grados: algunos servidores envían x1e6 (hueco del análisis 17). */
+/** `lng/lat` crudos del CMS: enteros en millonésimas de grado (standardStatus.js: `jingDu / 1000000`). */
 export function toDegrees(v: number | null): number {
-  if (v === null) return 0
-  return Math.abs(v) > 1000 ? v / 1e6 : v
+  return v === null ? 0 : v / 1e6
 }
+/** `mlng/mlat`: ya vienen en grados, convertidos al mapa elegido (standardStatus.getMapLngLat). */
+const mapDeg = (v: number | null): number | null => (v === null || v === 0 ? null : v)
 
 function toCapture(r: Raw): TrackCapture {
   return {
@@ -52,8 +53,8 @@ export function normalizeTrackPage(infos: unknown, startIndex = 0): TrackPoint[]
     const t = parseServerDate(timeRaw)
     const lat = toDegrees(num(r.lat))
     const lng = toDegrees(num(r.lng))
-    const mapLat = num(r.mlat) !== null ? toDegrees(num(r.mlat)) : lat
-    const mapLng = num(r.mlng) !== null ? toDegrees(num(r.mlng)) : lng
+    const mapLat = mapDeg(num(r.mlat)) ?? lat
+    const mapLng = mapDeg(num(r.mlng)) ?? lng
     const s1 = num(r.s1) ?? 0
     const rt = parseServerDate(str(r.rt))
     out.push({

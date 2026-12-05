@@ -105,4 +105,6 @@ export interface TrackQuery {
   distanceKm: number
   showInvalid: boolean
   mode: TrackMode
+  /** Máscara de filtros del recorrido normal (`filterGps`): bit0 velocidad 0, bit1 lat/lng 0, bit2 sin posición, bit3 fotos. */
+  filterGps?: number
 }

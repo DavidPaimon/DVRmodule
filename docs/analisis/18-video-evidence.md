@@ -239,3 +239,17 @@ Permisos: `isAlarmHandle()` (admin/master o sin privilegio 680), `isTTSSupport()
 - `driver.js`: bug de idioma ES descrito; comportamiento real en producción con `lang=es` no verificado.
 - Reproducción multicanal depende de la API del reproductor (`startVodM`, `setVideoInfo`, `setTagTitle`) no documentada aquí.
 - No se verificó límite de rango de fechas ni de nº de archivos que acepta `3/5`.
+
+## Correcciones con espejo autenticado
+- **Tareas guardadas** (`downloadTask.js`): `StandardVideoTrackAction_downloadTasklist` (`begintime, endtime, status 1-4, devIdno, taskTag`, 15 por página); fila: `id, did, stu, lab, vtp, dtp, chn, len, dph, ctm, fbtm/fetm(+Str), dbtmStr, detmStr`. Descargar usa `loc=4`, reproducir `loc=2`. Clon: `video/SavedTasks.tsx`.
+- **Etiqueta**: `getVideoTag?id` -> `{label}`; `setVideoTag {lab (obligatoria, <=240), svr, id}`.
+- **Tareas FTP `2/85`**: `TASKTYPE` 0 pausar, 1 reanudar (estado 0 o 2), 2 cancelar, **3 crear** (`selectVideoDownload.js`: `DevIDNO, CHN, BEG*/END*, ARM1, ARM2, RES, STREAM, STORE, NETMASK (1 WiFi, 2 cable, 4 móvil), WMFLAG, WMACCOUNT`; respuesta `SEQUENCE`). Clon: `FtpTaskDialog.tsx` con confirmación (reemplaza el «tramo» por `addDownloadTask` para archivos del equipo). `WMFLAG` va en 0 y `WMACCOUNT` se omite (no hay dato del rol).
+- **`deleteDownLoad`**: `?id=<id de fila>` (sin devIdno/sequence); el clon ya lo enviaba así.
+- **ACC apagado / flujo máximo / JT1078** (`videoplay.js`, `standardStatus.js`): aviso (no bloqueo) si el equipo está en línea con ACC apagado (una vez por vehículo); archivos del equipo bloqueados si hay límite (`flowLimitType=1`), `s2` bit 9 u 11 y red 3G/4G/5G; JT1078 = protocolo 6 y `factoryDevType & 0xFF == 3`, con 5 s entre canales. El modelo de Monitoreo no expone `protocol/factoryDevType/flowLimitType`: sin dato no se bloquea.
+- **Multicanal**: archivo con varios bits en `chnMask` -> diálogo con hasta 4 canales (`MultiChannel.tsx`).
+- **Evidencias**: la lista real es `StandardReportAlarmSuBiao_detail` (`objectType=1`, `type` = armTypes de la página: conductor 510,511,699,643,697,698,636,686,646-649,696,664; operación 512-515,523,524; equipos 516-522); fila: `guid, armType, armInfo, param1 (similitud = /100), param3, imgInfo ("captura;referencia", sin extensión -> `_face.jpg`), handleStatus/handleuser/handleTime/handleContent`. `findDriverEx` devuelve `driver.licenseSrc`. `saveAlarmHandle` va como `json=`.
+- **Reintento**: `alarmEvidence` repite cada 8 s durante 60 s mientras `infos.im` > medios recibidos.
+- **Tramitar** (`alarmHandleNew.js`): `2/124` (servidor de usuario): `HandleFlag` bits (1 mensaje, 2 tramitar, 4 informe, 8 cerrar, 16 reintento), `TtsFlag` (suma 1/4/8/16), `HandleInfo <=240`, `HandleWay` (2 voz, 3 teléfono, 4 aviso, 5 falso positivo, 6 otro, 8 confirmada), `FalseArmReason`, `Result` (2/3/4), `LIST[{Guid,DevIDNO,InfoID,ArmType,ArmDesc,Time}]`, `Types`. Permiso: `!isPermit(680)`. Clon: `AlarmHandle.tsx` (confirmación; solo mocks).
+- **Ticket**: `judgmentTicketExist {guids}` (si trae `message` ya existe) y `generateTicket {ticketRelation[{guid,armType,armTypeStr,armTimeStart,handleType 1-6,hangleContent}]}`. Clon: `Ticket.tsx`.
+- **Datos de estado** (`binExport.js`): `parsingBinFile?did&path&pathdown` y `binFileExcel`. Clon: `StatusData.tsx`.
+- Sigue sin cubrir: formas reales de respuesta (sin llamadas en vivo), frases fijas TTS de tramitar (`addFixedTtsInfo`) y subida de archivos de tramitación (`uploadAlarmHandlingFileuq`), `generateTicketFile/printTicket`, retraso de 5 s real entre canales con el reproductor.

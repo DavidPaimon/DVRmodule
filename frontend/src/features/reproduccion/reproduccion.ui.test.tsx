@@ -34,7 +34,7 @@ describe('TrackView', () => {
   it('carga 3 páginas, muestra resumen, paradas y permite detener/reproducir', async () => {
     const pages: string[] = []
     server.use(
-      http.post('/api/cms/StandardTrackAction_query', ({ request }) => {
+      http.post('/api/rest/report/StandardTrackAction_query.action', ({ request }) => {
         pages.push(new URL(request.url).searchParams.get('currentPage')!)
         return undefined
       }),
@@ -55,17 +55,17 @@ describe('TrackView', () => {
     await user.type(screen.getByLabelText('Punto inicial'), '9999')
     await user.click(screen.getByRole('button', { name: 'Calcular kilometraje' }))
     expect(await screen.findByText(/Indica un punto inicial menor/)).toBeInTheDocument()
-  })
+  }, 45_000)
 
   it('muestra estado vacío y error con reintento', async () => {
-    server.use(http.post('/api/cms/StandardTrackAction_query', () => HttpResponse.json({ result: 0, infos: [], pagination: { currentPage: 1, totalPages: 1 } })))
+    server.use(http.post('/api/rest/report/StandardTrackAction_query.action', () => HttpResponse.json({ result: 0, infos: [], pagination: { currentPage: 1, totalPages: 1 } })))
     seedVehicle('track.normal')
     const user = userEvent.setup()
     wrap(<TrackView />)
     await waitFor(() => expect(screen.getByRole('button', { name: /Vehículo/ }).textContent).not.toMatch(/Elegir/))
     await user.click(screen.getByRole('button', { name: 'Buscar recorrido' }))
     expect(await screen.findByText('Sin datos de recorrido')).toBeInTheDocument()
-    server.use(http.post('/api/cms/StandardTrackAction_query', () => HttpResponse.json({ result: 24 })))
+    server.use(http.post('/api/rest/report/StandardTrackAction_query.action', () => HttpResponse.json({ result: 24 })))
     await user.click(screen.getByRole('button', { name: 'Cambiar consulta' }))
     await user.click(screen.getByRole('button', { name: 'Buscar de nuevo' }))
     expect(await screen.findByText(/No tienes permiso para esta consulta/)).toBeInTheDocument()

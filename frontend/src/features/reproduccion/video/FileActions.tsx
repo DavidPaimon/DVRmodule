@@ -175,7 +175,7 @@ export function TasksDialog({ open, onClose, devIdnos }: { open: boolean; onClos
               <span className="text-xs text-muted">{t.progress.toFixed(0)} %{t.estimated ? ` de ${(t.estimated / 1048576).toFixed(1)} MB` : ''}{t.speed ? ` · ${(t.speed / 1024).toFixed(0)} KB/s` : ''}</span>
               <div className="flex flex-wrap gap-2">
                 {t.status === 1 && <Button variant="secondary" onClick={() => ctl.mutate({ task: t, action: 'pause' })} disabled={ctl.isPending}><Pause aria-hidden className="h-4 w-4" />Pausar</Button>}
-                {t.status === 0 && <Button variant="secondary" onClick={() => ctl.mutate({ task: t, action: 'resume' })} disabled={ctl.isPending}><Play aria-hidden className="h-4 w-4" />Continuar</Button>}
+                {(t.status === 0 || t.status === 2) && <Button variant="secondary" onClick={() => ctl.mutate({ task: t, action: 'resume' })} disabled={ctl.isPending}><Play aria-hidden className="h-4 w-4" />Continuar</Button>}
                 {(t.status === 0 || t.status === 1) && <Button variant="secondary" onClick={() => setConfirm({ task: t, kind: 'cancel' })}>Cancelar tarea</Button>}
                 {t.status !== 0 && t.status !== 1 && <Button variant="secondary" onClick={() => setConfirm({ task: t, kind: 'delete' })}>Quitar de la lista</Button>}
               </div>

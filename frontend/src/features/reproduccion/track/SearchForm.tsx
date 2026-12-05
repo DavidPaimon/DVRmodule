@@ -8,6 +8,7 @@ import { Select } from '../../../shared/ui/Select'
 import { VehicleTreeSelect } from '../../monitoreo/fleet/VehicleTreeSelect'
 import { useMonitorVehicles } from '../../monitoreo/data/useMonitorVehicles'
 import { fetchTrackMonthDays } from '../api/track'
+import { NO_TRACK_PERMISSION, supportsTrack } from '../lib/vehicleRules'
 import { endOfDay, formatLocal, fromInputValue, QUICK_RANGES, quickRange, startOfDay, toInputValue, type QuickRange } from '../lib/dates'
 import { MonthCalendar, useMonth } from '../lib/MonthCalendar'
 import type { TrackMode, TrackQuery } from './types'
@@ -84,6 +85,8 @@ export function SearchForm({ values, onChange, mode, searching, hasResults, onSe
 
   const submit = () => {
     const { errors: errs, begin, end } = validateTrackForm(values)
+    setErrors(errs)
+    if (vehicle && !supportsTrack(vehicle)) errs.vehicle = NO_TRACK_PERMISSION
     setErrors(errs)
     if (Object.keys(errs).length > 0 || !vehicle || !begin || !end) return
     const devs = vehicle.devIdnos
